@@ -203,6 +203,26 @@ def main() -> None:
     p_ver.add_argument("--threshold", type=int, default=35, help="Ephemeral bright stroke pixel threshold (default: 35)")
     p_ver.add_argument("--json", action="store_true", help="Print full JSON report")
 
+    # mashup
+    p_msh = sub.add_parser("mashup", help="Build a seamless multi-song DSP mashup audio + synced lyrics project (and optionally render MP4)")
+    p_msh.add_argument("--spec-json", default=None, help="Path to mashup_spec.json defining tracks and options")
+    p_msh.add_argument("--track", action="append", default=[], help="Track spec: source|Title|Artist|start_sec|duration_sec|lrclib_id")
+    p_msh.add_argument("--project-id", default=None)
+    p_msh.add_argument("--title", default=None)
+    p_msh.add_argument("--artist", default=None)
+    p_msh.add_argument("--target-bpm", type=float, default=None)
+    p_msh.add_argument("--crossfade-beats", type=float, default=None)
+    p_msh.add_argument("--lang", choices=["ts", "py"], default=None)
+    p_msh.add_argument("--preset", default=None)
+    p_msh.add_argument("--aspect", choices=["9:16", "16:9", "1:1"], default=None)
+    p_msh.add_argument("--fps", type=int, default=None)
+    p_msh.add_argument("--whisper-model", default="large-v3-turbo")
+    p_msh.add_argument("--render", action="store_true", help="Render final MP4 right after mashup audio & lyrics alignment")
+    p_msh.add_argument("--out", default=None)
+    p_msh.add_argument("--rebuild", action="store_true")
+    p_msh.add_argument("--concurrency", type=int, default=4)
+    _add_fx_cli_args(p_msh)
+
     args = parser.parse_args()
 
     if args.command == "analyze":
@@ -406,6 +426,86 @@ def main() -> None:
             print(f"  VERDICT: {'PASS (0 flashes)' if res['ok'] else 'FAIL (flashes detected)'}")
         if not res["ok"]:
             sys.exit(1)
+        return
+
+    if args.command == "mashup":
+        from .pipeline.mashup_builder import MashupTrackSpec, run_mashup_pipeline
+
+        cfg: dict[str, object] = {}
+        if args.spec_json:
+            cfg = json.loads(Path(args.spec_json).read_text(encoding="utf-8"))
+
+        raw_tracks = list(cfg.get("tracks") or []) if isinstance(cfg.get("tracks"), list) else []
+        for entry in args.track or []:
+            parts = [p.strip() for p in str(entry).split("|")]
+            if len(parts) < 2:
+                raise SystemExit(f"Invalid --track format (expected source|Title|Artist|start_sec|duration_sec|lrclib_id): {entry}")
+            raw_tracks.append(
+                {
+                    "source": parts[0],
+                    "title": parts[1],
+                    "artist": parts[2] if len(parts) > 2 else "",
+                    "start_sec": float(parts[3]) if len(parts) > 3 and parts[3] else None,
+                    "duration_sec": float(parts[4]) if len(parts) > 4 and parts[4] else 18.0,
+                    "lrclib_id": int(parts[5]) if len(parts) > 5 and parts[5] else None,
+                }
+            )
+
+        specs = [
+            MashupTrackSpec(
+                source=str(t["source"]),
+                title=str(t["title"]),
+                artist=str(t.get("artist") or ""),
+                lrclib_id=int(t["lrclib_id"]) if t.get("lrclib_id") is not None else None,
+                start_sec=float(t["start_sec"]) if t.get("start_sec") is not None else None,
+                duration_sec=float(t.get("duration_sec") or 18.0),
+                anchor_lyrics=list(t.get("anchor_lyrics") or []),
+            )
+            for t in raw_tracks
+        ]
+        pid = str(args.project_id or cfg.get("project_id") or "mashup-project")
+        title = str(args.title or cfg.get("title") or "Mashup Lyrics Code")
+        artist = str(args.artist or cfg.get("artist") or "Lyrics Code Studio V4.1")
+        target_bpm = float(args.target_bpm if args.target_bpm is not None else (cfg.get("target_bpm") or 132.0))
+        xfade_beats = float(args.crossfade_beats if args.crossfade_beats is not None else (cfg.get("crossfade_beats") or 4.0))
+        lang = str(args.lang or cfg.get("lang") or "ts")
+        preset = str(args.preset or cfg.get("preset") or "macro-3d-vscode")
+        aspect = str(args.aspect or cfg.get("aspect") or "9:16")
+        fps = int(args.fps if args.fps is not None else (cfg.get("fps") or 60))
+        visual_mode = str(args.visual_mode or cfg.get("visual_mode") or "hybrid")
+
+        proj = run_mashup_pipeline(
+            specs=specs,
+            projects_root=PROJECTS_DIR,
+            cache_dir=CACHE_DIR,
+            project_id=pid,
+            title=title,
+            artist=artist,
+            target_bpm=target_bpm,
+            crossfade_beats=xfade_beats,
+            lang=lang,
+            preset=preset,
+            aspect=aspect,
+            fps=fps,
+            whisper_model_size=args.whisper_model,
+            visual_mode=visual_mode,
+        )
+        pdir = PROJECTS_DIR / proj["projectId"]
+        rep = json.loads((pdir / "mashup_report.json").read_text(encoding="utf-8"))
+        print(f"\n=== MASHUP COMPLETE ===")
+        print(f"Project Dir : {pdir}")
+        print(f"Duration    : {rep['durationSec']}s | {rep['integratedLufs']} LUFS | peak={rep['peakDbtp']} dBTP")
+        print(f"Verified    : {rep['verifiedLines']}/{rep['totalLines']} lines")
+        if args.render:
+            out_mp4 = Path(args.out).resolve() if args.out else pdir / "output.mp4"
+            args.preset = preset
+            args.fps = fps
+            args.aspect = aspect
+            args.start = 0.0
+            args.duration = None
+            args.visual_mode = visual_mode
+            _run_render(args, pdir, out_mp4)
+            print(f"Rendered MP4: {out_mp4}")
         return
 
 

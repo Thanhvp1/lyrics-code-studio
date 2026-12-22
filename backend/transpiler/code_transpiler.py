@@ -86,6 +86,28 @@ def derive_song_identifiers(title: str, lang: str = "ts") -> tuple[str, str]:
     return f"{fn}.ts", fn
 
 
+def derive_chapter_function_name(title: str, lang: str = "ts") -> str:
+    """Derive a clean full chapter function name (e.g. 'Em Thua Cô Ta' -> 'emThuaCoTa')."""
+    raw = unicodedata.normalize("NFC", title or "chapter")
+    raw = re.sub(r"#\S+", " ", raw)
+    raw = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", raw)
+    raw = re.split(r"\s+[-–—|]\s+", raw)[0]
+    raw = re.sub(
+        r"\b(remix|vinahouse|official|mv|lyrics?|tiktok|audio|full|hd|4k|cover|style|"
+        r"huy\s*pt|cm1x|htrol|tuansieu|mee|vt|ver\.?\s*\w*)\b",
+        " ",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    words = [w for w in re.findall(r"[A-Za-zÀ-ỹ0-9]+", raw) if w]
+    if not words:
+        words = ["chapter"]
+    chosen = words if len(words) <= 5 else words[:5]
+    if lang == "py":
+        return _to_snake_case(chosen, max_words=5)
+    return _to_camel_case(chosen, max_words=5)
+
+
 def _safe_str_escape(text: str) -> str:
     return text.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -581,6 +603,30 @@ def _transpile_segment(
     return [entry], indent, lines_since_error + 1, open_blocks
 
 
+def _resolve_chapter_index(
+    seg: LyricSegment,
+    chapters: list[dict[str, Any]],
+    fallback_idx: int,
+) -> int:
+    if not chapters:
+        return 0
+    mt_norm = unidecode((seg.matched_track or "").lower()).strip()
+    if mt_norm:
+        for idx, ch in enumerate(chapters):
+            title_norm = unidecode(str(ch.get("title") or "").lower()).strip()
+            if title_norm and (title_norm in mt_norm or mt_norm in title_norm):
+                return idx
+    # Fall back to timeline bounds if provided
+    best = fallback_idx
+    for idx, ch in enumerate(chapters):
+        c_start = ch.get("vocal_start_ms")
+        if c_start is None:
+            c_start = ch.get("mashup_start_ms", ch.get("start_ms"))
+        if c_start is not None and seg.start_ms + 80 >= int(c_start):
+            best = idx
+    return max(0, min(len(chapters) - 1, best))
+
+
 def build_project_json(
     project_id: str,
     meta: MediaInfo,
@@ -591,21 +637,46 @@ def build_project_json(
     aspect: str = "9:16",
     fps: int = 30,
     fx_config: dict[str, Any] | None = None,
+    chapters: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Compile verified lyric segments and beat analysis into Remotion's single-source-of-truth project.json."""
     from .fx_director import build_fx_plan
 
     display_title = (
-        verified.identified_tracks[0]["track_name"]
-        if verified.identified_tracks and verified.identified_tracks[0].get("track_name")
-        else (meta.track or meta.title or project_id)
+        meta.track or meta.title or project_id
+        if (chapters and len(chapters) >= 2)
+        else (
+            verified.identified_tracks[0]["track_name"]
+            if verified.identified_tracks and verified.identified_tracks[0].get("track_name")
+            else (meta.track or meta.title or project_id)
+        )
     )
     display_artist = (
-        verified.identified_tracks[0]["artist_name"]
-        if verified.identified_tracks and verified.identified_tracks[0].get("artist_name")
-        else meta.artist
+        meta.artist
+        if (chapters and len(chapters) >= 2)
+        else (
+            verified.identified_tracks[0]["artist_name"]
+            if verified.identified_tracks and verified.identified_tracks[0].get("artist_name")
+            else meta.artist
+        )
     )
-    file_name, func_name = derive_song_identifiers(display_title, lang=lang)
+
+    if chapters:
+        ch_funcs = [
+            str(ch.get("function_name") or derive_chapter_function_name(str(ch.get("title") or "chapter"), lang=lang))
+            for ch in chapters
+        ]
+        ch_titles = [unicodedata.normalize("NFC", str(ch.get("title") or display_title)) for ch in chapters]
+        func_name = ch_funcs[0]
+        if len(chapters) >= 2:
+            stem_base = _to_snake_case(["mashup", "lyrics", "code"]) if lang == "py" else _to_camel_case(["mashup", "lyrics", "code"])
+            file_name = f"{stem_base}.{'py' if lang == 'py' else 'ts'}"
+        else:
+            file_name, _ = derive_song_identifiers(ch_titles[0], lang=lang)
+    else:
+        ch_funcs = []
+        ch_titles = []
+        file_name, func_name = derive_song_identifiers(display_title, lang=lang)
 
     width, height = (1080, 1920)
     if aspect == "16:9":
@@ -629,12 +700,13 @@ def build_project_json(
     else:
         opener_start = 0
         opener_end = 90
+    opener_title = ch_titles[0] if ch_titles else display_title
     opener_code = f"async def {func_name}():" if lang == "py" else f"async function {func_name}() {{"
     opener_words = [WordTiming(opener_code, opener_start, opener_end)]
     opener_spans = [(0, len(opener_code), opener_start, opener_end)]
     lines.append(
         _build_line_entry(
-            0, "declaration", 0, opener_code, display_title, opener_words, opener_spans,
+            0, "declaration", 0, opener_code, opener_title, opener_words, opener_spans,
             opener_start, opener_end, 0, lang, "declaration", 100.0,
         )
     )
@@ -642,11 +714,57 @@ def build_project_json(
     open_blocks = 1
     prev_end = opener_end
     last_vocal_end = opener_end
+    cur_chapter_idx = 0
 
     for seg in verified.segments:
+        chapter_switched = False
+        if chapters:
+            target_ch = _resolve_chapter_index(seg, chapters, cur_chapter_idx)
+            if target_ch != cur_chapter_idx and len(lines) > 1:
+                ch_fn = ch_funcs[target_ch]
+                ch_title = ch_titles[target_ch]
+                avail = seg.start_ms - prev_end
+                n_closers = open_blocks if lang == "ts" else 0
+                min_needed = n_closers * 70 + 180
+                if avail >= min_needed:
+                    if lang == "ts":
+                        while open_blocks > 0:
+                            open_blocks -= 1
+                            c_start = prev_end + 35
+                            max_c_end = seg.start_ms - 185 - open_blocks * 70
+                            c_end = max(c_start + 25, min(max_c_end, c_start + 75))
+                            close_entry = _build_line_entry(
+                                len(lines), "closer", open_blocks, "}", "", [], [],
+                                c_start, c_end, prev_end, lang, "declaration", 100.0,
+                            )
+                            lines.append(close_entry)
+                            prev_end = close_entry["endMs"]
+                    rem = seg.start_ms - prev_end
+                    reopen_start = max(prev_end + 35, seg.start_ms - min(820, max(220, int(rem * 0.72))))
+                    reopen_end = max(reopen_start + 120, min(seg.start_ms - 45, reopen_start + 560))
+                    if reopen_end > seg.start_ms - 40:
+                        reopen_start = max(prev_end + 30, seg.start_ms - 120)
+                        reopen_end = max(reopen_start + 40, seg.start_ms - 40)
+                    reopen_code = f"async def {ch_fn}():" if lang == "py" else f"async function {ch_fn}() {{"
+                    decl_entry = _build_line_entry(
+                        len(lines), "declaration", 0, reopen_code, ch_title,
+                        [WordTiming(reopen_code, reopen_start, reopen_end)],
+                        [(0, len(reopen_code), reopen_start, reopen_end)],
+                        reopen_start, reopen_end, prev_end, lang, "declaration", 100.0,
+                    )
+                    lines.append(decl_entry)
+                    indent = 1
+                    open_blocks = 1
+                    lines_since_error = 2
+                    prev_end = decl_entry["endMs"]
+                    chapter_switched = True
+                cur_chapter_idx = target_ch
+
         # Insert section reset opener after a major instrumental break / remix drop (>= 5.5s gap)
         gap = seg.start_ms - last_vocal_end
-        if gap >= 5500 and len(lines) > 2:
+        if not chapter_switched and gap >= 5500 and len(lines) > 2:
+            active_fn = ch_funcs[cur_chapter_idx] if ch_funcs else func_name
+            active_title = ch_titles[cur_chapter_idx] if ch_titles else display_title
             if lang == "ts" and open_blocks > 0:
                 close_start = max(prev_end + 80, last_vocal_end + 250)
                 close_end = close_start + 120
@@ -659,10 +777,10 @@ def build_project_json(
                 prev_end = close_end
             reopen_start = max(prev_end + 200, seg.start_ms - 950)
             reopen_end = max(reopen_start + 450, seg.start_ms - 120)
-            reopen_code = f"async def {func_name}():" if lang == "py" else f"async function {func_name}() {{"
+            reopen_code = f"async def {active_fn}():" if lang == "py" else f"async function {active_fn}() {{"
             lines.append(
                 _build_line_entry(
-                    len(lines), "declaration", 0, reopen_code, display_title,
+                    len(lines), "declaration", 0, reopen_code, active_title,
                     [WordTiming(reopen_code, reopen_start, reopen_end)],
                     [(0, len(reopen_code), reopen_start, reopen_end)],
                     reopen_start, reopen_end, prev_end, lang, "declaration", 100.0,
@@ -711,30 +829,34 @@ def build_project_json(
     }
     fx_plan = build_fx_plan(lines, beats_dict, meta.duration_ms, fx_config=fx_config)
 
+    meta_dict: dict[str, Any] = {
+        "title": display_title,
+        "artist": display_artist,
+        "sourceTitle": meta.title,
+        "sourceUrl": meta.source_url,
+        "fileName": file_name,
+        "functionName": func_name,
+        "language": lang,
+        "preset": preset,
+        "aspect": aspect,
+        "width": width,
+        "height": height,
+        "fps": fps,
+        "durationMs": meta.duration_ms,
+        "bpm": beats.bpm,
+        "audioFile": "master_audio.wav",
+        "verificationConfidence": round(verified.overall_confidence, 2),
+        "verifiedLineCount": verified.verified_line_count,
+        "totalLineCount": verified.total_line_count,
+        "droppedHallucinations": verified.dropped_hallucinations,
+        "fxConfig": fx_plan["config"],
+    }
+    if chapters:
+        meta_dict["chapters"] = chapters
+
     return {
         "projectId": project_id,
-        "meta": {
-            "title": display_title,
-            "artist": display_artist,
-            "sourceTitle": meta.title,
-            "sourceUrl": meta.source_url,
-            "fileName": file_name,
-            "functionName": func_name,
-            "language": lang,
-            "preset": preset,
-            "aspect": aspect,
-            "width": width,
-            "height": height,
-            "fps": fps,
-            "durationMs": meta.duration_ms,
-            "bpm": beats.bpm,
-            "audioFile": "master_audio.wav",
-            "verificationConfidence": round(verified.overall_confidence, 2),
-            "verifiedLineCount": verified.verified_line_count,
-            "totalLineCount": verified.total_line_count,
-            "droppedHallucinations": verified.dropped_hallucinations,
-            "fxConfig": fx_plan["config"],
-        },
+        "meta": meta_dict,
         "beats": beats_dict,
         "lines": lines,
         "fxPlan": fx_plan,

@@ -1086,6 +1086,23 @@ def _project_lines_onto_asr_group(
     return result
 
 
+def _is_bilingual_line(text: str) -> bool:
+    if "," not in text and ";" not in text:
+        return False
+    clauses = [cl.strip() for cl in re.split(r"[,;]", text) if cl.strip()]
+    if len(clauses) < 2:
+        return False
+    langs = {is_probably_english(cl) for cl in clauses}
+    return len(langs) == 2
+
+
+def _is_lang_compatible(asr_text: str, ref_text: str) -> bool:
+    asr_en = is_probably_english(asr_text)
+    if asr_en == is_probably_english(ref_text):
+        return True
+    return asr_en and _is_bilingual_line(ref_text)
+
+
 def reconcile_asr_with_reference(
     asr_segments: list[LyricSegment],
     candidates: list[ReferenceCandidate],
@@ -1126,6 +1143,8 @@ def reconcile_asr_with_reference(
         for seg in asr_segments:
             best_sc = 0.0
             for rl in adapted_lines:
+                if not _is_lang_compatible(seg.raw_asr_text, rl):
+                    continue
                 _, sc = _best_matching_span(seg.raw_asr_text, rl)
                 if sc > best_sc:
                     best_sc = sc
@@ -1208,6 +1227,8 @@ def reconcile_asr_with_reference(
                     # Single ASR segment against single ref line (full line preferred, clean clause sub-span allowed)
                     best_per_j: list[tuple[float, int, int, list[str]]] = []
                     for j, rl in enumerate(ref_lines):
+                        if not _is_lang_compatible(combined_asr, rl):
+                            continue
                         span, sc = _best_matching_span(combined_asr, rl, allow_subspan=True)
                         if sc >= neighbor_floor:
                             # Prefer full reference line if similarity is close (within 3.5 pts and duration >= 2.0s)
@@ -1217,6 +1238,11 @@ def reconcile_asr_with_reference(
 
                     # Also check merged pair of 2 short consecutive ref lines for k=1
                     for j in range(n_ref - 1):
+                        if not (
+                            _is_lang_compatible(combined_asr, ref_lines[j])
+                            and _is_lang_compatible(combined_asr, ref_lines[j + 1])
+                        ):
+                            continue
                         merged_ref = f"{ref_lines[j]} {ref_lines[j + 1]}"
                         if len(merged_ref.split()) <= len(combined_asr.split()) + 3:
                             sc2 = _span_similarity(combined_asr, merged_ref)
@@ -1228,10 +1254,23 @@ def reconcile_asr_with_reference(
                         block_options[i].append((1, c_idx, j0, j1, sc, lines_out, track_lbl, src_lbl))
                 else:
                     # Multi-segment ASR group (k in 2..4) against m in 1..3 consecutive FULL reference lines!
+                    group_langs = [is_probably_english(g.raw_asr_text) for g in group]
+                    mixed_group = len(set(group_langs)) > 1
                     best_multi: list[tuple[float, int, int, list[str]]] = []
                     for m in range(1, min(3, n_ref) + 1):
+                        if mixed_group and m != k and m != 1:
+                            continue
                         for j in range(0, n_ref - m + 1):
                             ref_slice = ref_lines[j : j + m]
+                            ref_langs = [is_probably_english(r) for r in ref_slice]
+                            if mixed_group:
+                                if m == 1:
+                                    if not _is_bilingual_line(ref_slice[0]):
+                                        continue
+                                elif group_langs != ref_langs:
+                                    continue
+                            elif not all(rl_lang == group_langs[0] for rl_lang in ref_langs):
+                                continue
                             joined_ref = " ".join(ref_slice)
                             sc = _span_similarity(combined_asr, joined_ref)
                             # Require multi-segment merge to solidly match the complete reference sentence(s)

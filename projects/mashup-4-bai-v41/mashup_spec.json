@@ -1,0 +1,74 @@
+{
+  "project_id": "mashup-4-bai-v41",
+  "title": "Mashup 4 Bài: Em Thua Cô Ta × Khó Vẽ Nụ Cười × Họ Yêu Ai Mất Rồi × Chia Tay",
+  "artist": "Min Quỳnh Anh × ĐạtG x DuUyên × Doãn Hiếu × Bùi Anh Tuấn",
+  "target_bpm": 132.0,
+  "crossfade_beats": 4.0,
+  "lang": "ts",
+  "preset": "macro-3d-vscode",
+  "aspect": "9:16",
+  "fps": 60,
+  "visual_mode": "code3d",
+  "tracks": [
+    {
+      "source": "https://soundcloud.com/user-69852240/em-thua-c-ta-style-huy-pt",
+      "title": "Em Thua Cô Ta",
+      "artist": "Min Quỳnh Anh",
+      "lrclib_id": 32132637,
+      "start_sec": 30.1,
+      "duration_sec": 17.8,
+      "anchor_lyrics": [
+        "Cô ấy tốt hơn em à",
+        "Cô ta cũng thương anh à",
+        "Bao lâu dựng xây nay phải thua một người thứ ba",
+        "Cô ấy như em vậy à hy sinh cho anh tất cả",
+        "Rồi bị bỏ rơi giống như một nhành hoa"
+      ]
+    },
+    {
+      "source": "https://soundcloud.com/thanh-t-m-tr-n/kho-ve-nu-cuoi-datg-x-duuyen-cm1x-remix",
+      "title": "Khó Vẽ Nụ Cười",
+      "artist": "ĐạtG x DuUyên",
+      "lrclib_id": 41655171,
+      "start_sec": 151.8,
+      "duration_sec": 23.8,
+      "anchor_lyrics": [
+        "Nhiều lần em muốn anh vui mà thôi",
+        "Hoạ vào nét môi anh nở cười tươi",
+        "Dòng lệ rớt rơi phai màu",
+        "Nhoè đi nụ cười khi ấy",
+        "Lòng thì đau đớn trong em khổ đau",
+        "Mà chẳng dám khóc đâu ai hiểu thấu"
+      ]
+    },
+    {
+      "source": "https://soundcloud.com/shrimp-per/ho-ye-u-ai-ma-t-ro-i-tuansieu",
+      "title": "Họ Yêu Ai Mất Rồi",
+      "artist": "Doãn Hiếu",
+      "lrclib_id": 9910532,
+      "start_sec": 55.5,
+      "duration_sec": 27.6,
+      "anchor_lyrics": [
+        "Em ra đi để lại nỗi cô đơn đằng sau",
+        "Mặc cho những vỡ nát nơi anh, em có thấy đâu",
+        "Dù đã biết mãi mãi không thể bên nhau",
+        "Vậy thì ngày đó đừng cố gieo tương tư cho nhau",
+        "Chầm chậm vô tư thế thôi, người mình yêu đã yêu ai mất rồi"
+      ]
+    },
+    {
+      "source": "https://soundcloud.com/b-nh-627289374/chia-tay-bui-anh-tuan",
+      "title": "Chia Tay",
+      "artist": "Bùi Anh Tuấn",
+      "lrclib_id": 31162365,
+      "start_sec": 122.4,
+      "duration_sec": 21.8,
+      "anchor_lyrics": [
+        "Chia tay có như là mình vô tâm chẳng nhớ nhung gì",
+        "Chia tay có giống ánh mắt em khi không còn yêu anh nữa",
+        "Vậy thì ta nên chia tay chia tay nhau nhé",
+        "Vì là có lẽ nếu chúng mình mai đây sẽ sẽ yêu rất nhiều"
+      ]
+    }
+  ]
+}

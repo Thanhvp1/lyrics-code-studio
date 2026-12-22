@@ -1,0 +1,189 @@
+import math
+
+import numpy as np
+
+from backend.pipeline.mashup_builder import (
+    TARGET_SR,
+    compute_tempo_and_pitch_plan,
+    measure_integrated_lufs,
+    mix_stem_aware_mashup,
+)
+from backend.pipeline.models import (
+    BeatAnalysis,
+    LyricSegment,
+    MediaInfo,
+    VerifiedLyricsResult,
+    WordTiming,
+)
+from backend.qa.video_flash_detector import verify_timeline_monotonicity
+from backend.transpiler.code_transpiler import (
+    build_project_json,
+    derive_chapter_function_name,
+)
+
+
+def _mk_tone_stereo(dur_sec: float, freq_hz: float, amp: float = 0.25, sr: int = TARGET_SR) -> np.ndarray:
+    n = int(round(dur_sec * sr))
+    t = np.arange(n, dtype=np.float32) / float(sr)
+    sig = (amp * np.sin(2.0 * math.pi * freq_hz * t)).astype(np.float32)
+    return np.stack([sig, sig], axis=1)
+
+
+def _mk_seg(idx: int, s_ms: int, e_ms: int, text: str, track: str) -> LyricSegment:
+    toks = text.split()
+    step = max(80, (e_ms - s_ms) // max(1, len(toks)))
+    words = [WordTiming(w, s_ms + i * step, s_ms + (i + 1) * step) for i, w in enumerate(toks)]
+    return LyricSegment(
+        index=idx,
+        start_ms=s_ms,
+        end_ms=words[-1].end_ms if words else e_ms,
+        text=text,
+        raw_asr_text=text,
+        words=words,
+        source="reference_verified",
+        match_score=96.0,
+        matched_track=track,
+    )
+
+
+def test_derive_chapter_function_name_vietnamese():
+    assert derive_chapter_function_name("Em Thua Cô Ta", "ts") == "emThuaCoTa"
+    assert derive_chapter_function_name("Khó Vẽ Nụ Cười (CM1X Remix)", "ts") == "khoVeNuCuoi"
+    assert derive_chapter_function_name("Họ Yêu Ai Mất Rồi - Doãn Hiếu", "ts") == "hoYeuAiMatRoi"
+    assert derive_chapter_function_name("Chia Tay", "ts") == "chiaTay"
+    assert derive_chapter_function_name("Em Thua Cô Ta", "py") == "em_thua_co_ta"
+
+
+def test_compute_tempo_and_pitch_plan_bounds():
+    # Double/half octave-aware lock for 132 BPM remix
+    ratio, eff, is_bridge, shift, _ = compute_tempo_and_pitch_plan(66.0, 9, 132.0, 9)
+    assert abs(ratio - 1.0) < 0.01
+    assert not is_bridge
+    assert shift == 0
+
+    # Ballad 85 BPM bridged cleanly to 132 BPM without chipmunking vocals
+    ratio2, eff2, is_bridge2, shift2, _ = compute_tempo_and_pitch_plan(85.0, 10, 132.0, 9)
+    assert is_bridge2 is True
+    assert 0.88 <= ratio2 <= 1.10
+    assert -2 <= shift2 <= 2
+
+
+def test_mix_stem_aware_mashup_zero_vocal_overlap_and_lufs():
+    chapters = []
+    titles = ["Em Thua Cô Ta", "Khó Vẽ Nụ Cười", "Họ Yêu Ai Mất Rồi"]
+    for i, t in enumerate(titles):
+        inst = _mk_tone_stereo(8.0, 110.0 + i * 35.0, amp=0.18)
+        voc = np.zeros_like(inst)
+        s0 = int(1.0 * TARGET_SR)
+        s1 = int(6.0 * TARGET_SR)
+        voc[s0:s1] = _mk_tone_stereo(5.0, 330.0 + i * 50.0, amp=0.22)
+        segs = [
+            _mk_seg(0, 1000, 3200, "Cô ấy tốt hơn em à", t),
+            _mk_seg(1, 3400, 5800, "Cô ta cũng thương anh à", t),
+        ]
+        chapters.append(
+            {
+                "vocals": voc,
+                "inst": inst,
+                "segments": segs,
+                "effective_bpm": 132.0,
+                "is_tempo_bridge": (i == 2),
+                "title": t,
+                "meta": {"title": t},
+            }
+        )
+
+    res = mix_stem_aware_mashup(
+        chapter_arrays=chapters,
+        sr=TARGET_SR,
+        target_bpm=132.0,
+        crossfade_beats=4.0,
+        target_lufs=-14.0,
+        min_vocal_gap_sec=1.18,
+    )
+
+    assert res["master"].shape[1] == 2
+    assert res["peak_linear"] <= 0.90  # <= -0.9 dBFS (target -1.0 dBTP)
+    assert -15.5 <= res["integrated_lufs"] <= -12.5
+    assert len(res["transitions"]) == 2
+    for tr in res["transitions"]:
+        assert tr["vocalOverlapMs"] == 0
+        assert tr["vocalGapMs"] >= 1150
+    measured = measure_integrated_lufs(res["master"], sr=TARGET_SR)
+    assert -15.5 <= measured <= -12.5
+
+
+def test_build_project_json_multi_chapter_monotonic():
+    ch_specs = [
+        {"title": "Em Thua Cô Ta", "artist": "Min Quỳnh Anh", "function_name": "emThuaCoTa", "mashup_start_ms": 0, "vocal_start_ms": 1200},
+        {"title": "Khó Vẽ Nụ Cười", "artist": "ĐạtG x DuUyên", "function_name": "khoVeNuCuoi", "mashup_start_ms": 6200, "vocal_start_ms": 7200},
+        {"title": "Họ Yêu Ai Mất Rồi", "artist": "Doãn Hiếu", "function_name": "hoYeuAiMatRoi", "mashup_start_ms": 12000, "vocal_start_ms": 13200},
+        {"title": "Chia Tay", "artist": "Bùi Anh Tuấn", "function_name": "chiaTay", "mashup_start_ms": 18000, "vocal_start_ms": 19200},
+    ]
+    segs = [
+        _mk_seg(0, 1200, 3200, "Cô ấy tốt hơn em à", "Em Thua Cô Ta"),
+        _mk_seg(1, 3500, 5600, "Bao lâu dựng xây nay phải thua một người thứ ba", "Em Thua Cô Ta"),
+        _mk_seg(2, 7200, 9200, "Nhiều lần em muốn anh vui mà thôi", "Khó Vẽ Nụ Cười"),
+        _mk_seg(3, 9500, 11400, "Hoạ vào nét môi anh nở cười tươi", "Khó Vẽ Nụ Cười"),
+        _mk_seg(4, 13200, 15200, "Em ra đi để lại nỗi cô đơn đằng sau", "Họ Yêu Ai Mất Rồi"),
+        _mk_seg(5, 15500, 17400, "Mặc cho những vỡ nát nơi anh em có thấy đâu", "Họ Yêu Ai Mất Rồi"),
+        _mk_seg(6, 19200, 21400, "Chia tay có như là mình vô tâm chẳng nhớ nhung gì", "Chia Tay"),
+        _mk_seg(7, 21700, 24000, "Vậy thì ta nên chia tay chia tay nhau nhé", "Chia Tay"),
+    ]
+    meta = MediaInfo(
+        source="mashup",
+        is_url=False,
+        title="Mashup 4 Bài",
+        artist="Lyrics Code Studio",
+        track="Mashup 4 Bài",
+        description="",
+        hashtags=[],
+        duration_ms=26000,
+        master_audio_path="",
+        analysis_16k_path="",
+        audio_sha256="abc123",
+    )
+    ver = VerifiedLyricsResult(
+        language="vi",
+        segments=segs,
+        identified_tracks=[{"track_name": c["title"], "artist_name": c["artist"]} for c in ch_specs],
+        queries_used=[],
+        sources_queried=["lrclib"],
+        overall_confidence=96.0,
+        verified_line_count=len(segs),
+        total_line_count=len(segs),
+        dropped_hallucinations=0,
+    )
+    beats = BeatAnalysis(
+        bpm=132.0,
+        beats_ms=list(range(0, 26000, 455)),
+        drop_ms=[7200, 13200, 19200],
+        fps=60,
+        bass_envelope=[40] * 1560,
+        mid_envelope=[30] * 1560,
+        high_envelope=[20] * 1560,
+    )
+
+    proj = build_project_json(
+        project_id="test-mashup-4",
+        meta=meta,
+        verified=ver,
+        beats=beats,
+        lang="ts",
+        preset="macro-3d-vscode",
+        aspect="9:16",
+        fps=60,
+        chapters=ch_specs,
+    )
+
+    decls = [ln["rawCode"] for ln in proj["lines"] if ln["kind"] == "declaration"]
+    assert decls == [
+        "async function emThuaCoTa() {",
+        "async function khoVeNuCuoi() {",
+        "async function hoYeuAiMatRoi() {",
+        "async function chiaTay() {",
+    ]
+    assert proj["meta"]["fileName"] == "mashupLyricsCode.ts"
+
+    tl_check = verify_timeline_monotonicity(proj, fps_list=(30, 60), subframes=2)
+    assert tl_check["ok"] is True, f"Timeline violations found: {tl_check['violations'][:5]}"

@@ -949,6 +949,107 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
     return {"job_id": job_id, "project_id": project_id}
 
 
+class MashupTrackBody(BaseModel):
+    source: str
+    title: str
+    artist: str = ""
+    lrclib_id: int | None = None
+    start_sec: float | None = None
+    duration_sec: float = 18.0
+    anchor_lyrics: list[str] = []
+
+
+class MashupBuildBody(BaseModel):
+    tracks: list[MashupTrackBody]
+    project_id: str | None = None
+    title: str = "Mashup Lyrics Code"
+    artist: str = "Lyrics Code Studio V4.1"
+    target_bpm: float = 132.0
+    crossfade_beats: float = 4.0
+    lang: str = "ts"
+    preset: str = "macro-3d-vscode"
+    aspect: str = "9:16"
+    fps: int = 60
+    visual_mode: str = "hybrid"
+    whisper_model: str = "large-v3-turbo"
+
+
+@app.post("/api/projects/mashup")
+def create_mashup_endpoint(body: MashupBuildBody) -> dict[str, Any]:
+    if len(body.tracks) < 2:
+        raise HTTPException(status_code=400, detail="Cần ít nhất 2 bài hát để tạo mashup.")
+    pid = body.project_id or slugify_project_id(body.title or "mashup")
+    job_id = uuid.uuid4().hex[:10]
+    with JOBS_LOCK:
+        JOB_CANCEL_EVENTS[job_id] = threading.Event()
+    _set_job(
+        job_id,
+        job_id=job_id,
+        type="mashup",
+        status="running",
+        stage="init",
+        progress=2,
+        message=f"Đang khởi tạo mashup {len(body.tracks)} bài hát...",
+        project_id=pid,
+        error=None,
+    )
+
+    def worker() -> None:
+        try:
+            from .pipeline.mashup_builder import MashupTrackSpec, run_mashup_pipeline
+
+            specs = [
+                MashupTrackSpec(
+                    source=t.source,
+                    title=t.title,
+                    artist=t.artist,
+                    lrclib_id=t.lrclib_id,
+                    start_sec=t.start_sec,
+                    duration_sec=t.duration_sec,
+                    anchor_lyrics=list(t.anchor_lyrics or []),
+                )
+                for t in body.tracks
+            ]
+
+            def on_prog(stage: str, pct: int, msg: str) -> None:
+                _set_job(job_id, stage=stage, progress=pct, message=msg)
+
+            proj = run_mashup_pipeline(
+                specs=specs,
+                projects_root=PROJECTS_DIR,
+                cache_dir=CACHE_DIR,
+                project_id=pid,
+                title=body.title,
+                artist=body.artist,
+                target_bpm=body.target_bpm,
+                crossfade_beats=body.crossfade_beats,
+                lang=body.lang,
+                preset=body.preset,
+                aspect=body.aspect,
+                fps=body.fps,
+                whisper_model_size=body.whisper_model,
+                visual_mode=body.visual_mode,
+                on_progress=on_prog,
+            )
+            _set_job(
+                job_id,
+                status="done",
+                stage="done",
+                progress=100,
+                message=f"Hoàn tất mashup {len(specs)} bài ({proj['meta']['durationMs']/1000:.1f}s)!",
+                project_id=pid,
+            )
+        except Exception as exc:
+            logger.exception("Mashup job %s failed", job_id)
+            _set_job(job_id, status="error", stage="error", error=str(exc), message=str(exc))
+        finally:
+            with JOBS_LOCK:
+                JOB_CANCEL_EVENTS.pop(job_id, None)
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id, "project_id": pid}
+
+
 @app.get("/legacy-code-studio")
 def legacy_code_studio() -> FileResponse:
     legacy_html = DIST_DIR / "legacy.html"
