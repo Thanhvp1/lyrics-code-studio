@@ -254,3 +254,75 @@ def test_fx_director_loading_interludes_on_gaps():
 
     tl_check = verify_timeline_monotonicity(proj, fps_list=(30, 60), subframes=2)
     assert tl_check["ok"] is True, f"Timeline violations found: {tl_check['violations'][:5]}"
+
+
+def test_solve_single_tonic_key_chain_locks_all_chapters_to_dm():
+    from backend.pipeline.mashup_builder import solve_single_tonic_key_chain
+
+    # D#m(3), C#m(1), Fm(5), Bm(11) -> Dm(2) with shifts [-1, +1, -3, +3]
+    pcs = [3, 1, 5, 11]
+    tonic_pc, shifts = solve_single_tonic_key_chain(pcs, max_shift=3)
+    assert tonic_pc == 2
+    assert shifts == [-1, 1, -3, 3]
+    assert all((pc + sh) % 12 == 2 for pc, sh in zip(pcs, shifts))
+
+
+def test_harmonic_locked_f0_octave_folding_preserves_pitch_class():
+    from backend.pipeline.vocal_unifier import compute_harmonic_locked_f0
+
+    # Two phrases one octave apart (~185 Hz male + ~370 Hz female) with 25-frame silent gap
+    p1 = np.full(40, 185.0, dtype=np.float32)
+    gap = np.zeros(25, dtype=np.float32)
+    p2 = np.full(40, 370.0, dtype=np.float32)
+    raw_f0 = np.concatenate([p1, gap, p2])
+
+    shift_harmonic = 1
+    ref_med = 196.0
+    locked, octs = compute_harmonic_locked_f0(raw_f0, shift_harmonic=shift_harmonic, ref_median_f0_hz=ref_med)
+
+    assert len(octs) == 2
+    assert octs == [0, -1]
+    voiced = raw_f0 > 1.0
+    shifted_only = raw_f0[voiced] * (2.0 ** (shift_harmonic / 12.0))
+    # Both phrases land within +-2 semitones of ref_med
+    semi_dist = np.abs(12.0 * np.log2(locked[voiced] / ref_med))
+    assert float(np.max(semi_dist)) <= 2.0
+    # Pitch-class deviation vs shifted_only must be 0.00 cents (mod 1200)
+    cents_diff = np.abs(1200.0 * np.log2(locked[voiced] / shifted_only))
+    pc_err = np.minimum(cents_diff % 1200.0, 1200.0 - (cents_diff % 1200.0))
+    assert float(np.max(pc_err)) < 1e-3
+
+
+def test_ltas_spectral_matching_reduces_centroid_spread():
+    from scipy.signal import butter, sosfiltfilt
+
+    from backend.pipeline.vocal_unifier import (
+        compute_ltas_profile_db,
+        match_ltas_spectral_envelope,
+        measure_f0_and_centroid,
+    )
+
+    sr = TARGET_SR
+    dur = 2.5
+    t = np.arange(int(sr * dur), dtype=np.float64) / float(sr)
+    # Rich harmonic source (~220 Hz) shaped into dark vs bright vocal-like spectra
+    base = sum((1.0 / (k ** 0.7)) * np.sin(2.0 * math.pi * 220.0 * k * t) for k in range(1, 28))
+    sos_dark = butter(2, 1600.0 / (0.5 * sr), btype="lowpass", output="sos")
+    sos_bright = butter(2, 1400.0 / (0.5 * sr), btype="highpass", output="sos")
+    dark = sosfiltfilt(sos_dark, base).astype(np.float32)
+    bright = (0.35 * base + 0.9 * sosfiltfilt(sos_bright, base)).astype(np.float32)
+    target = (0.75 * base).astype(np.float32)
+
+    dark_m = match_ltas_spectral_envelope(dark, compute_ltas_profile_db(target, sr=sr), sr=sr, max_gain_db=4.5)
+    bright_m = match_ltas_spectral_envelope(bright, compute_ltas_profile_db(target, sr=sr), sr=sr, max_gain_db=4.5)
+
+    _, c_dark_raw = measure_f0_and_centroid(dark, sr=sr)
+    _, c_bright_raw = measure_f0_and_centroid(bright, sr=sr)
+    _, c_dark_new = measure_f0_and_centroid(dark_m, sr=sr)
+    _, c_bright_new = measure_f0_and_centroid(bright_m, sr=sr)
+
+    raw_spread = abs(c_bright_raw - c_dark_raw)
+    new_spread = abs(c_bright_new - c_dark_new)
+    assert raw_spread > 800.0
+    assert new_spread < raw_spread * 0.65, f"Expected substantial LTAS convergence: {raw_spread} -> {new_spread}"
+

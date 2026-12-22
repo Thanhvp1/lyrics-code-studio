@@ -435,8 +435,26 @@ async function main() {
     }
   }
 
+  // Auto-use /dev/shm RAM disk for temporary seek2mp4/Chromium files when >= 2.5 GiB free on Linux
+  let shmScratchDir = null;
+  if (process.platform === 'linux' && fs.existsSync('/dev/shm')) {
+    try {
+      const st = fs.statfsSync('/dev/shm');
+      const freeBytes = Number(st.bavail) * Number(st.bsize);
+      if (freeBytes >= 2.5 * 1024 * 1024 * 1024) {
+        const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
+        shmScratchDir = path.join('/dev/shm', `lcs-scratch-${uid}`);
+        fs.mkdirSync(shmScratchDir, { recursive: true });
+        process.env.TMPDIR = shmScratchDir;
+      }
+    } catch {
+      shmScratchDir = null;
+    }
+  }
+
   const outMp4 = path.resolve(String(args.out || path.join(projectDir, 'output.mp4')));
-  const silentMp4 = path.join(path.dirname(outMp4), `.silent_${path.basename(outMp4)}`);
+  const silentBaseDir = shmScratchDir || path.dirname(outMp4);
+  const silentMp4 = path.join(silentBaseDir, `.silent_${path.basename(outMp4)}_${process.pid}.mp4`);
   fs.mkdirSync(path.dirname(outMp4), { recursive: true });
 
   const tRender0 = performance.now();
@@ -447,7 +465,7 @@ async function main() {
     if (visualMode === 'jizura' && jizuraProject) {
       const runnerPath = writeJizuraSeekRunner(projectDir, jizuraProject, project.beats, startSec);
       console.log(
-        `[SEEK2MP4] Rendering JIZURA Canvas2D ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, workers=${workers}, subframes=${subframes}, crf=${crf})...`,
+        `[SEEK2MP4] Rendering JIZURA Canvas2D ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, workers=${workers}, subframes=${subframes}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
       );
       let lastLoggedPct = -10;
       seekRes = await seekRender({
@@ -459,6 +477,7 @@ async function main() {
         duration: exactDurationSec,
         seek: 'custom',
         workers,
+        segmentSeconds: 'auto',
         subframes,
         shutter,
         crf,
@@ -475,7 +494,7 @@ async function main() {
       // SECURITY: Only pass our locally built Remotion bundle entry to seek2mp4.
       const bundleEntry = path.join(BUNDLE_CACHE, 'index.html');
       console.log(
-        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf})...`,
+        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
       );
       let lastLoggedPct = -10;
       seekRes = await seekRender({
@@ -491,6 +510,7 @@ async function main() {
           props: inputProps,
         },
         workers,
+        segmentSeconds: 'auto',
         subframes,
         shutter,
         crf,
@@ -604,7 +624,16 @@ async function main() {
     execFileSync(ffmpegBin, ffArgs, { stdio: 'inherit' });
     fs.unlinkSync(silentMp4);
   } else {
-    fs.renameSync(silentMp4, outMp4);
+    try {
+      fs.renameSync(silentMp4, outMp4);
+    } catch (err) {
+      if (err && err.code === 'EXDEV') {
+        fs.copyFileSync(silentMp4, outMp4);
+        fs.unlinkSync(silentMp4);
+      } else {
+        throw err;
+      }
+    }
   }
   const muxWallMs = performance.now() - tMux0;
   const totalWallMs = bundleWallMs + renderWallMs + muxWallMs;

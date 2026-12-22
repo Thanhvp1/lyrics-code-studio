@@ -9,6 +9,10 @@
   "aspect": "9:16",
   "fps": 60,
   "visual_mode": "code3d",
+  "voice_mode": "unified_svc",
+  "voice_profile": "male_warm",
+  "reference_voice": null,
+  "key_mode": "single_tonic",
   "tracks": [
     {
       "source": "https://soundcloud.com/alexxlofi/em-thua-co-ta-lofi-ver-min-quynh-anh",

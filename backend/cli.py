@@ -217,6 +217,10 @@ def main() -> None:
     p_msh.add_argument("--aspect", choices=["9:16", "16:9", "1:1"], default=None)
     p_msh.add_argument("--fps", type=int, default=None)
     p_msh.add_argument("--whisper-model", default="large-v3-turbo")
+    p_msh.add_argument("--voice-mode", choices=["unified_svc", "dsp_match", "original"], default=None, help="Vocal unification mode (default: unified_svc)")
+    p_msh.add_argument("--voice-profile", choices=["male_warm", "female_emotional", "tenor_ballad", "custom"], default=None, help="Target unified singer profile")
+    p_msh.add_argument("--reference-voice", default=None, help="Optional path to a custom clean reference vocal WAV/MP3")
+    p_msh.add_argument("--key-mode", choices=["single_tonic", "camelot_chain"], default=None, help="Harmonic key unification mode (default: single_tonic)")
     p_msh.add_argument("--render", action="store_true", help="Render final MP4 right after mashup audio & lyrics alignment")
     p_msh.add_argument("--out", default=None)
     p_msh.add_argument("--rebuild", action="store_true")
@@ -472,7 +476,11 @@ def main() -> None:
         preset = str(args.preset or cfg.get("preset") or "macro-3d-vscode")
         aspect = str(args.aspect or cfg.get("aspect") or "9:16")
         fps = int(args.fps if args.fps is not None else (cfg.get("fps") or 60))
-        visual_mode = str(args.visual_mode or cfg.get("visual_mode") or "hybrid")
+        visual_mode = str(args.visual_mode or cfg.get("visual_mode") or "code3d")
+        voice_mode = str(args.voice_mode or cfg.get("voice_mode") or "unified_svc")
+        voice_profile = str(args.voice_profile or cfg.get("voice_profile") or "male_warm")
+        reference_voice = str(args.reference_voice or cfg.get("reference_voice") or "") or None
+        key_mode = str(args.key_mode or cfg.get("key_mode") or "single_tonic")
 
         proj = run_mashup_pipeline(
             specs=specs,
@@ -489,6 +497,10 @@ def main() -> None:
             fps=fps,
             whisper_model_size=args.whisper_model,
             visual_mode=visual_mode,
+            voice_mode=voice_mode,
+            voice_profile=voice_profile,
+            reference_voice=reference_voice,
+            key_mode=key_mode,
         )
         pdir = PROJECTS_DIR / proj["projectId"]
         rep = json.loads((pdir / "mashup_report.json").read_text(encoding="utf-8"))

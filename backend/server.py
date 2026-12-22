@@ -970,8 +970,12 @@ class MashupBuildBody(BaseModel):
     preset: str = "macro-3d-vscode"
     aspect: str = "9:16"
     fps: int = 60
-    visual_mode: str = "hybrid"
+    visual_mode: str = "code3d"
     whisper_model: str = "large-v3-turbo"
+    voice_mode: str = "unified_svc"
+    voice_profile: str = "male_warm"
+    reference_voice: str | None = None
+    key_mode: str = "single_tonic"
 
 
 @app.post("/api/projects/mashup")
@@ -1029,6 +1033,10 @@ def create_mashup_endpoint(body: MashupBuildBody) -> dict[str, Any]:
                 fps=body.fps,
                 whisper_model_size=body.whisper_model,
                 visual_mode=body.visual_mode,
+                voice_mode=body.voice_mode,
+                voice_profile=body.voice_profile,
+                reference_voice=body.reference_voice,
+                key_mode=body.key_mode,
                 on_progress=on_prog,
             )
             _set_job(

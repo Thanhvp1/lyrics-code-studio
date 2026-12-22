@@ -28,383 +28,384 @@
     "lrclib",
     "htdemucs",
     "faster-whisper",
-    "stable-ts"
+    "stable-ts",
+    "seed-vc-44k"
   ],
-  "overall_confidence": 94.36,
+  "overall_confidence": 94.96,
   "verified_line_count": 22,
   "total_line_count": 22,
   "dropped_hallucinations": 0,
   "lines": [
     {
       "index": 0,
-      "start_ms": 160,
-      "end_ms": 5180,
+      "start_ms": 240,
+      "end_ms": 5200,
       "text": "Cô ấy tốt hơn em à Cô ta cũng thương anh à",
-      "raw_asr_text": "Vui có thân em mà cô ta cũng thương anh là",
+      "raw_asr_text": "Cuối tốt hơn đêm mà cô ta cũng thương anh à",
       "words": [
         {
           "word": "Cô",
-          "start_ms": 160,
-          "end_ms": 460,
-          "confidence": 0.22861860506236553
+          "start_ms": 240,
+          "end_ms": 440,
+          "confidence": 0.3103066310286522
         },
         {
           "word": "ấy",
-          "start_ms": 460,
-          "end_ms": 700,
-          "confidence": 0.8935021162033081
+          "start_ms": 440,
+          "end_ms": 680,
+          "confidence": 0.8123870491981506
         },
         {
           "word": "tốt",
-          "start_ms": 700,
-          "end_ms": 1060,
-          "confidence": 0.007337639877465089
+          "start_ms": 680,
+          "end_ms": 1100,
+          "confidence": 0.0590647898097482
         },
         {
           "word": "hơn",
-          "start_ms": 1060,
-          "end_ms": 1560,
-          "confidence": 0.01430046372115612
+          "start_ms": 1100,
+          "end_ms": 1640,
+          "confidence": 0.46084943413734436
         },
         {
           "word": "em",
-          "start_ms": 1560,
-          "end_ms": 2160,
-          "confidence": 0.7472514510154724
+          "start_ms": 1640,
+          "end_ms": 2120,
+          "confidence": 0.886031985282898
         },
         {
           "word": "à",
-          "start_ms": 2160,
-          "end_ms": 2740,
-          "confidence": 0.017561983317136765
+          "start_ms": 2120,
+          "end_ms": 2720,
+          "confidence": 0.004092731978744268
         },
         {
           "word": "Cô",
-          "start_ms": 2740,
-          "end_ms": 3060,
-          "confidence": 0.5022075800225139
+          "start_ms": 2720,
+          "end_ms": 3080,
+          "confidence": 0.4985727611929178
         },
         {
           "word": "ta",
-          "start_ms": 3060,
+          "start_ms": 3080,
           "end_ms": 3420,
-          "confidence": 0.00274739193264395
+          "confidence": 0.0011899822857230902
         },
         {
           "word": "cũng",
           "start_ms": 3420,
-          "end_ms": 3700,
-          "confidence": 0.8774481415748596
+          "end_ms": 3720,
+          "confidence": 0.968605637550354
         },
         {
           "word": "thương",
-          "start_ms": 3700,
-          "end_ms": 4180,
-          "confidence": 0.24826406792271882
+          "start_ms": 3720,
+          "end_ms": 4200,
+          "confidence": 0.29702829897238797
         },
         {
           "word": "anh",
-          "start_ms": 4180,
-          "end_ms": 4660,
-          "confidence": 0.9873190522193909
+          "start_ms": 4200,
+          "end_ms": 4680,
+          "confidence": 0.9812938570976257
         },
         {
           "word": "à",
-          "start_ms": 4660,
-          "end_ms": 5180,
-          "confidence": 0.07613533735275269
+          "start_ms": 4680,
+          "end_ms": 5200,
+          "confidence": 0.1573108285665512
         }
       ],
       "source": "manual",
-      "match_score": 82.15,
+      "match_score": 90.14,
       "matched_track": "Em Thua Cô Ta - Min Quỳnh Anh",
       "is_english": false
     },
     {
       "index": 1,
-      "start_ms": 5180,
-      "end_ms": 10000,
+      "start_ms": 5200,
+      "end_ms": 10020,
       "text": "Bao lâu dựng xây nay phải thua một người thứ ba",
       "raw_asr_text": "Bao lâu rừng xây nơi phải thua một người thứ ba",
       "words": [
         {
           "word": "Bao",
-          "start_ms": 5180,
+          "start_ms": 5200,
           "end_ms": 5700,
-          "confidence": 0.3803120255470276
+          "confidence": 0.139986053109169
         },
         {
           "word": "lâu",
           "start_ms": 5700,
-          "end_ms": 6120,
-          "confidence": 0.976727157831192
+          "end_ms": 6140,
+          "confidence": 0.9909494519233704
         },
         {
           "word": "dựng",
-          "start_ms": 6120,
+          "start_ms": 6140,
           "end_ms": 6460,
-          "confidence": 0.4080019952574124
+          "confidence": 0.5084664990815023
         },
         {
           "word": "xây",
           "start_ms": 6460,
-          "end_ms": 6940,
-          "confidence": 0.6136733144521713
+          "end_ms": 6960,
+          "confidence": 0.6341674774885178
         },
         {
           "word": "nay",
-          "start_ms": 6940,
-          "end_ms": 7440,
-          "confidence": 0.015136572532355785
+          "start_ms": 6960,
+          "end_ms": 7460,
+          "confidence": 0.07535389065742493
         },
         {
           "word": "phải",
-          "start_ms": 7440,
+          "start_ms": 7460,
           "end_ms": 7800,
-          "confidence": 0.670272946357727
+          "confidence": 0.6438072323799133
         },
         {
           "word": "thua",
           "start_ms": 7800,
           "end_ms": 8180,
-          "confidence": 0.32696158372952294
+          "confidence": 0.32915108280788746
         },
         {
           "word": "một",
           "start_ms": 8180,
-          "end_ms": 8440,
-          "confidence": 0.8611856698989868
+          "end_ms": 8460,
+          "confidence": 0.9096726179122925
         },
         {
           "word": "người",
-          "start_ms": 8440,
-          "end_ms": 8840,
-          "confidence": 0.9692050218582153
+          "start_ms": 8460,
+          "end_ms": 8860,
+          "confidence": 0.9908766150474548
         },
         {
           "word": "thứ",
-          "start_ms": 8840,
+          "start_ms": 8860,
           "end_ms": 9300,
-          "confidence": 0.010819905767069335
+          "confidence": 0.006025510208322278
         },
         {
           "word": "ba",
           "start_ms": 9300,
-          "end_ms": 10000,
-          "confidence": 0.6529889702796936
+          "end_ms": 10020,
+          "confidence": 0.7133388519287109
         }
       ],
       "source": "manual",
-      "match_score": 97.42,
+      "match_score": 96.97,
       "matched_track": "Em Thua Cô Ta - Min Quỳnh Anh",
       "is_english": false
     },
     {
       "index": 2,
-      "start_ms": 10000,
-      "end_ms": 16020,
+      "start_ms": 10020,
+      "end_ms": 16040,
       "text": "Cô ấy như em vậy à, hy sinh cho anh tất cả",
-      "raw_asr_text": "Cô anh như em vậy à, hỷ sinh cho anh tất cả",
+      "raw_asr_text": "Cuối như em vậy à, hy sinh cho anh tất cả",
       "words": [
         {
           "word": "Cô",
-          "start_ms": 10000,
-          "end_ms": 10680,
-          "confidence": 0.786239355802536
+          "start_ms": 10020,
+          "end_ms": 10700,
+          "confidence": 0.87815722823143
         },
         {
           "word": "ấy",
-          "start_ms": 11300,
+          "start_ms": 11320,
           "end_ms": 11560,
-          "confidence": 0.9283379912376404
+          "confidence": 0.926811933517456
         },
         {
           "word": "như",
           "start_ms": 11560,
-          "end_ms": 11920,
-          "confidence": 0.7158930897712708
+          "end_ms": 11900,
+          "confidence": 0.7378914952278137
         },
         {
           "word": "em",
-          "start_ms": 11920,
-          "end_ms": 12580,
-          "confidence": 0.9853866100311279
+          "start_ms": 11900,
+          "end_ms": 12600,
+          "confidence": 0.9886464476585388
         },
         {
           "word": "vậy",
-          "start_ms": 12580,
-          "end_ms": 13040,
-          "confidence": 0.17473888397216797
+          "start_ms": 12600,
+          "end_ms": 13060,
+          "confidence": 0.07441724091768265
         },
         {
           "word": "à,",
-          "start_ms": 13040,
-          "end_ms": 13760,
-          "confidence": 0.4788195490837097
+          "start_ms": 13060,
+          "end_ms": 13800,
+          "confidence": 0.45312993042171
         },
         {
           "word": "hy",
-          "start_ms": 13780,
-          "end_ms": 13840,
-          "confidence": 0.00016243614663835615
+          "start_ms": 13860,
+          "end_ms": 13895,
+          "confidence": 0.0002212857361882925
         },
         {
           "word": "sinh",
-          "start_ms": 13840,
-          "end_ms": 14260,
-          "confidence": 0.7531133890151978
+          "start_ms": 13895,
+          "end_ms": 14300,
+          "confidence": 0.7157720029354095
         },
         {
           "word": "cho",
-          "start_ms": 14260,
-          "end_ms": 14700,
-          "confidence": 0.8297256231307983
+          "start_ms": 14300,
+          "end_ms": 14720,
+          "confidence": 0.9930498600006104
         },
         {
           "word": "anh",
-          "start_ms": 14700,
-          "end_ms": 15080,
-          "confidence": 0.9716828465461731
+          "start_ms": 14720,
+          "end_ms": 15060,
+          "confidence": 0.9775915145874023
         },
         {
           "word": "tất",
-          "start_ms": 15080,
-          "end_ms": 15460,
-          "confidence": 0.09882579161785543
+          "start_ms": 15060,
+          "end_ms": 15480,
+          "confidence": 0.12306388915991799
         },
         {
           "word": "cả",
-          "start_ms": 15460,
-          "end_ms": 16020,
-          "confidence": 0.7656455636024475
+          "start_ms": 15480,
+          "end_ms": 16040,
+          "confidence": 0.7211262583732605
         }
       ],
       "source": "manual",
-      "match_score": 97.42,
+      "match_score": 96.97,
       "matched_track": "Em Thua Cô Ta - Min Quỳnh Anh",
       "is_english": false
     },
     {
       "index": 3,
-      "start_ms": 16020,
-      "end_ms": 21620,
+      "start_ms": 16040,
+      "end_ms": 21720,
       "text": "Rồi bị bỏ rơi giống như một nhành hoa",
-      "raw_asr_text": "Rồi bị bỏ rời giống như một ngành hoa",
+      "raw_asr_text": "Rồi bị bỏ rơi giống như một ngành hoa",
       "words": [
         {
           "word": "Rồi",
-          "start_ms": 16020,
-          "end_ms": 16680,
-          "confidence": 0.8512274622917175
+          "start_ms": 16040,
+          "end_ms": 16660,
+          "confidence": 0.8014161586761475
         },
         {
           "word": "bị",
-          "start_ms": 16680,
-          "end_ms": 17020,
-          "confidence": 0.8909287452697754
+          "start_ms": 16660,
+          "end_ms": 17000,
+          "confidence": 0.45299023389816284
         },
         {
           "word": "bỏ",
-          "start_ms": 17020,
+          "start_ms": 17000,
           "end_ms": 17340,
-          "confidence": 0.8430953323841095
+          "confidence": 0.9539483487606049
         },
         {
           "word": "rơi",
           "start_ms": 17340,
-          "end_ms": 17880,
-          "confidence": 0.4084734357893467
+          "end_ms": 17900,
+          "confidence": 0.4279508665204048
         },
         {
           "word": "giống",
-          "start_ms": 17880,
-          "end_ms": 18560,
-          "confidence": 0.874547690153122
+          "start_ms": 17900,
+          "end_ms": 18580,
+          "confidence": 0.775619626045227
         },
         {
           "word": "như",
-          "start_ms": 18560,
-          "end_ms": 19080,
-          "confidence": 0.9315619468688965
+          "start_ms": 18580,
+          "end_ms": 19100,
+          "confidence": 0.9380917549133301
         },
         {
           "word": "một",
-          "start_ms": 19080,
-          "end_ms": 19440,
-          "confidence": 0.9312594532966614
+          "start_ms": 19100,
+          "end_ms": 19400,
+          "confidence": 0.9535014033317566
         },
         {
           "word": "nhành",
-          "start_ms": 19500,
-          "end_ms": 19740,
-          "confidence": 0.11815536767244339
+          "start_ms": 19460,
+          "end_ms": 19720,
+          "confidence": 0.5448238104581833
         },
         {
           "word": "hoa",
-          "start_ms": 19740,
-          "end_ms": 21620,
-          "confidence": 0.9304068982601166
+          "start_ms": 19720,
+          "end_ms": 21720,
+          "confidence": 0.9080206155776978
         }
       ],
       "source": "manual",
-      "match_score": 97.42,
+      "match_score": 96.97,
       "matched_track": "Em Thua Cô Ta - Min Quỳnh Anh",
       "is_english": false
     },
     {
       "index": 4,
-      "start_ms": 24333,
+      "start_ms": 24363,
       "end_ms": 28623,
       "text": "Nhiều lần em muốn anh vui mà thôi",
       "raw_asr_text": "Nhiều lần em muốn anh vui mà thôi",
       "words": [
         {
           "word": "Nhiều",
-          "start_ms": 24333,
-          "end_ms": 25013,
-          "confidence": 0.12287381570786238
+          "start_ms": 24363,
+          "end_ms": 25043,
+          "confidence": 0.09510331849257152
         },
         {
           "word": "lần",
-          "start_ms": 25423,
+          "start_ms": 25403,
           "end_ms": 25803,
-          "confidence": 0.9545307755470276
+          "confidence": 0.9183374047279358
         },
         {
           "word": "em",
           "start_ms": 25803,
           "end_ms": 26283,
-          "confidence": 0.9358669519424438
+          "confidence": 0.9414224624633789
         },
         {
           "word": "muốn",
           "start_ms": 26283,
-          "end_ms": 26703,
-          "confidence": 0.02852723002433777
+          "end_ms": 26603,
+          "confidence": 0.04310669004917145
         },
         {
           "word": "anh",
-          "start_ms": 26703,
-          "end_ms": 27083,
-          "confidence": 0.9567843675613403
+          "start_ms": 26603,
+          "end_ms": 27103,
+          "confidence": 0.8254646062850952
         },
         {
           "word": "vui",
-          "start_ms": 27083,
+          "start_ms": 27103,
           "end_ms": 27543,
-          "confidence": 0.5144733618944883
+          "confidence": 0.3051780038513243
         },
         {
           "word": "mà",
           "start_ms": 27543,
           "end_ms": 27943,
-          "confidence": 0.2166656255722046
+          "confidence": 0.8385698199272156
         },
         {
           "word": "thôi",
           "start_ms": 27943,
           "end_ms": 28623,
-          "confidence": 0.17007468380081883
+          "confidence": 0.3045069309065968
         }
       ],
       "source": "reference_verified",
@@ -414,58 +415,58 @@
     },
     {
       "index": 5,
-      "start_ms": 28623,
-      "end_ms": 32143,
+      "start_ms": 28883,
+      "end_ms": 31983,
       "text": "Hoạ vào nét môi anh nở cười tươi",
       "raw_asr_text": "Hoạ vào nét môi anh nở cười tươi",
       "words": [
         {
           "word": "Hoạ",
-          "start_ms": 28623,
-          "end_ms": 29383,
-          "confidence": 0.0004420650075189769
+          "start_ms": 28883,
+          "end_ms": 29363,
+          "confidence": 0.016035156149882823
         },
         {
           "word": "vào",
-          "start_ms": 29383,
+          "start_ms": 29363,
           "end_ms": 29683,
-          "confidence": 0.00029626089963130653
+          "confidence": 0.07724229246377945
         },
         {
           "word": "nét",
           "start_ms": 29683,
           "end_ms": 29983,
-          "confidence": 0.2145518697798252
+          "confidence": 0.21351535618305206
         },
         {
           "word": "môi",
           "start_ms": 29983,
-          "end_ms": 30303,
-          "confidence": 0.5523005798459053
+          "end_ms": 30323,
+          "confidence": 0.4958077184855938
         },
         {
           "word": "anh",
-          "start_ms": 30303,
+          "start_ms": 30323,
           "end_ms": 30723,
-          "confidence": 0.9708883166313171
+          "confidence": 0.9764862656593323
         },
         {
           "word": "nở",
           "start_ms": 30723,
-          "end_ms": 31043,
-          "confidence": 0.035513466224074364
+          "end_ms": 31023,
+          "confidence": 0.027122563682496548
         },
         {
           "word": "cười",
-          "start_ms": 31043,
-          "end_ms": 31443,
-          "confidence": 0.5994858667254448
+          "start_ms": 31023,
+          "end_ms": 31403,
+          "confidence": 0.48822079598903656
         },
         {
           "word": "tươi",
-          "start_ms": 31443,
-          "end_ms": 32143,
-          "confidence": 0.24946962316005283
+          "start_ms": 31403,
+          "end_ms": 31983,
+          "confidence": 0.21901444744059972
         }
       ],
       "source": "reference_verified",
@@ -475,46 +476,46 @@
     },
     {
       "index": 6,
-      "start_ms": 32143,
-      "end_ms": 35003,
+      "start_ms": 31983,
+      "end_ms": 34923,
       "text": "Dòng lệ rớt rơi phai màu",
       "raw_asr_text": "Dòng lệ rớt rơi phai màu",
       "words": [
         {
           "word": "Dòng",
-          "start_ms": 32143,
+          "start_ms": 31983,
           "end_ms": 32923,
-          "confidence": 0.217855803668499
+          "confidence": 0.3538742661476135
         },
         {
           "word": "lệ",
           "start_ms": 32923,
           "end_ms": 33263,
-          "confidence": 0.44501172564923763
+          "confidence": 0.3955564294010401
         },
         {
           "word": "rớt",
           "start_ms": 33263,
-          "end_ms": 33583,
-          "confidence": 0.49593130747477215
+          "end_ms": 33603,
+          "confidence": 0.4760485738515854
         },
         {
           "word": "rơi",
-          "start_ms": 33583,
+          "start_ms": 33623,
           "end_ms": 33923,
-          "confidence": 0.7439690828323364
+          "confidence": 0.7906506359577179
         },
         {
           "word": "phai",
           "start_ms": 33923,
           "end_ms": 34283,
-          "confidence": 0.7714569270610809
+          "confidence": 0.56852126121521
         },
         {
           "word": "màu",
           "start_ms": 34283,
-          "end_ms": 35003,
-          "confidence": 0.5822226703166962
+          "end_ms": 34923,
+          "confidence": 0.5598811879754066
         }
       ],
       "source": "reference_verified",
@@ -524,46 +525,46 @@
     },
     {
       "index": 7,
-      "start_ms": 35143,
-      "end_ms": 37403,
+      "start_ms": 35123,
+      "end_ms": 37383,
       "text": "Nhoè đi nụ cười khi ấy",
       "raw_asr_text": "Nhoè đi nụ cười khi ấy",
       "words": [
         {
           "word": "Nhoè",
-          "start_ms": 35143,
+          "start_ms": 35123,
           "end_ms": 35423,
-          "confidence": 0.06631403788924217
+          "confidence": 0.050666097551584244
         },
         {
           "word": "đi",
           "start_ms": 35423,
-          "end_ms": 35723,
-          "confidence": 0.9211656451225281
+          "end_ms": 35763,
+          "confidence": 0.9908815622329712
         },
         {
           "word": "nụ",
-          "start_ms": 35723,
+          "start_ms": 35763,
           "end_ms": 36023,
-          "confidence": 0.8811036944389343
+          "confidence": 0.8902350068092346
         },
         {
           "word": "cười",
           "start_ms": 36023,
-          "end_ms": 36443,
-          "confidence": 0.7259950935840607
+          "end_ms": 36463,
+          "confidence": 0.6038049533963203
         },
         {
           "word": "khi",
-          "start_ms": 36443,
-          "end_ms": 36883,
-          "confidence": 0.5378818511962891
+          "start_ms": 36463,
+          "end_ms": 36803,
+          "confidence": 0.06649845093488693
         },
         {
           "word": "ấy",
-          "start_ms": 36883,
-          "end_ms": 37403,
-          "confidence": 0.015758316963911057
+          "start_ms": 36803,
+          "end_ms": 37383,
+          "confidence": 0.05094626545906067
         }
       ],
       "source": "reference_verified",
@@ -573,58 +574,58 @@
     },
     {
       "index": 8,
-      "start_ms": 37403,
-      "end_ms": 42843,
+      "start_ms": 37383,
+      "end_ms": 42863,
       "text": "Lòng thì đau đớn trong em khổ đau",
       "raw_asr_text": "Lòng thì đau đớn trong em khổ đau",
       "words": [
         {
           "word": "Lòng",
-          "start_ms": 37403,
-          "end_ms": 38083,
-          "confidence": 0.6405362635850906
+          "start_ms": 37383,
+          "end_ms": 38063,
+          "confidence": 0.6136602982878685
         },
         {
           "word": "thì",
-          "start_ms": 39843,
-          "end_ms": 40283,
-          "confidence": 0.0066478528557733325
+          "start_ms": 39823,
+          "end_ms": 40223,
+          "confidence": 0.0019117188357995474
         },
         {
           "word": "đau",
-          "start_ms": 40283,
-          "end_ms": 40763,
-          "confidence": 0.37578045204281807
+          "start_ms": 40223,
+          "end_ms": 40743,
+          "confidence": 0.7919126451015472
         },
         {
           "word": "đớn",
-          "start_ms": 40763,
-          "end_ms": 41243,
-          "confidence": 0.6622215981284777
+          "start_ms": 40743,
+          "end_ms": 41223,
+          "confidence": 0.5691242652634779
         },
         {
           "word": "trong",
-          "start_ms": 41243,
+          "start_ms": 41223,
           "end_ms": 41623,
-          "confidence": 0.15715795094123072
+          "confidence": 0.20002957694002058
         },
         {
           "word": "em",
           "start_ms": 41623,
           "end_ms": 42043,
-          "confidence": 0.005086623132228851
+          "confidence": 0.01335147861391306
         },
         {
           "word": "khổ",
           "start_ms": 42043,
           "end_ms": 42483,
-          "confidence": 0.7068793028593063
+          "confidence": 0.32094548642635345
         },
         {
           "word": "đau",
           "start_ms": 42483,
-          "end_ms": 42843,
-          "confidence": 0.6197397857904434
+          "end_ms": 42863,
+          "confidence": 0.6256140023469925
         }
       ],
       "source": "reference_verified",
@@ -635,7 +636,7 @@
     {
       "index": 9,
       "start_ms": 43333,
-      "end_ms": 46499,
+      "end_ms": 46459,
       "text": "Mà chẳng dám khóc đâu ai hiểu thấu",
       "raw_asr_text": "Mà chẳng dám khóc đâu ai hiểu thấu",
       "words": [
@@ -643,49 +644,49 @@
           "word": "Mà",
           "start_ms": 43333,
           "end_ms": 43819,
-          "confidence": 0.6963449716567993
+          "confidence": 0.6056515499949455
         },
         {
           "word": "chẳng",
           "start_ms": 43819,
-          "end_ms": 44199,
-          "confidence": 0.9271580874919891
+          "end_ms": 44179,
+          "confidence": 0.941693127155304
         },
         {
           "word": "dám",
-          "start_ms": 44199,
+          "start_ms": 44179,
           "end_ms": 44499,
-          "confidence": 0.3478824347257614
+          "confidence": 0.5419730246067047
         },
         {
           "word": "khóc",
           "start_ms": 44499,
-          "end_ms": 44819,
-          "confidence": 0.8059146702289581
+          "end_ms": 44799,
+          "confidence": 0.9215300679206848
         },
         {
           "word": "đâu",
-          "start_ms": 44819,
+          "start_ms": 44799,
           "end_ms": 45139,
-          "confidence": 0.4054386615753174
+          "confidence": 0.31879597902297974
         },
         {
           "word": "ai",
           "start_ms": 45139,
-          "end_ms": 45559,
-          "confidence": 0.994342565536499
+          "end_ms": 45579,
+          "confidence": 0.9756372570991516
         },
         {
           "word": "hiểu",
-          "start_ms": 45559,
-          "end_ms": 46059,
-          "confidence": 0.9549241364002228
+          "start_ms": 45579,
+          "end_ms": 46039,
+          "confidence": 0.47070930339396
         },
         {
           "word": "thấu",
-          "start_ms": 46059,
-          "end_ms": 46499,
-          "confidence": 0.0018603020214603323
+          "start_ms": 46039,
+          "end_ms": 46459,
+          "confidence": 0.0062550326219934504
         }
       ],
       "source": "reference_verified",
@@ -695,58 +696,58 @@
     },
     {
       "index": 10,
-      "start_ms": 46499,
-      "end_ms": 50799,
+      "start_ms": 46459,
+      "end_ms": 50659,
       "text": "Vẫn hoạ thêm chiếc môi cười tiếp theo",
       "raw_asr_text": "Vẫn hoạ thêm chiếc môi cười tiếp theo",
       "words": [
         {
           "word": "Vẫn",
-          "start_ms": 46499,
-          "end_ms": 47179,
-          "confidence": 0.620942547917366
+          "start_ms": 46459,
+          "end_ms": 47139,
+          "confidence": 0.4828518182039261
         },
         {
           "word": "hoạ",
-          "start_ms": 47459,
+          "start_ms": 47439,
           "end_ms": 47779,
-          "confidence": 0.26611776277422905
+          "confidence": 0.1749163754284382
         },
         {
           "word": "thêm",
           "start_ms": 47779,
           "end_ms": 48039,
-          "confidence": 0.32516738763899866
+          "confidence": 0.32541126552477334
         },
         {
           "word": "chiếc",
           "start_ms": 48039,
           "end_ms": 48539,
-          "confidence": 0.7334317862987518
+          "confidence": 0.762583871682485
         },
         {
           "word": "môi",
           "start_ms": 48539,
           "end_ms": 48799,
-          "confidence": 0.61996790766716
+          "confidence": 0.6015655100345612
         },
         {
           "word": "cười",
           "start_ms": 48799,
-          "end_ms": 49159,
-          "confidence": 0.9482136070728302
+          "end_ms": 49179,
+          "confidence": 0.9567914009094238
         },
         {
           "word": "tiếp",
-          "start_ms": 49159,
-          "end_ms": 49939,
-          "confidence": 0.492415567738135
+          "start_ms": 49179,
+          "end_ms": 49959,
+          "confidence": 0.4822881570644313
         },
         {
           "word": "theo",
-          "start_ms": 49939,
-          "end_ms": 50799,
-          "confidence": 0.000857210012327414
+          "start_ms": 49959,
+          "end_ms": 50659,
+          "confidence": 0.30663454948141106
         }
       ],
       "source": "reference_verified",
@@ -756,34 +757,34 @@
     },
     {
       "index": 11,
-      "start_ms": 50799,
+      "start_ms": 50659,
       "end_ms": 54483,
       "text": "Nhưng đau thấu trời",
       "raw_asr_text": "Nhưng đau thấu trời",
       "words": [
         {
           "word": "Nhưng",
-          "start_ms": 50799,
+          "start_ms": 50659,
           "end_ms": 51059,
-          "confidence": 0.9147278070449829
+          "confidence": 0.8460904955863953
         },
         {
           "word": "đau",
           "start_ms": 51059,
           "end_ms": 51459,
-          "confidence": 0.7011024206876755
+          "confidence": 0.5528934374451637
         },
         {
           "word": "thấu",
           "start_ms": 51459,
           "end_ms": 52019,
-          "confidence": 0.02436576158894847
+          "confidence": 0.053637266405227514
         },
         {
           "word": "trời",
           "start_ms": 52019,
           "end_ms": 54483,
-          "confidence": 0.20785006678973636
+          "confidence": 0.25823179360789555
         }
       ],
       "source": "reference_verified",
@@ -793,149 +794,149 @@
     },
     {
       "index": 12,
-      "start_ms": 57080,
-      "end_ms": 61010,
+      "start_ms": 57070,
+      "end_ms": 61050,
       "text": "Em ra đi để lại nỗi cô đơn đằng sau",
-      "raw_asr_text": "Em ra đi, để lại đôi cô đơn nào sao",
+      "raw_asr_text": "Về ra đi, để lại đôi cô đơn đằng sau",
       "words": [
         {
           "word": "Em",
-          "start_ms": 57080,
-          "end_ms": 57390,
-          "confidence": 0.039213020354509354
+          "start_ms": 57070,
+          "end_ms": 57330,
+          "confidence": 0.007033185102045536
         },
         {
           "word": "ra",
-          "start_ms": 57390,
-          "end_ms": 57810,
-          "confidence": 0.032623812556266785
+          "start_ms": 57330,
+          "end_ms": 57790,
+          "confidence": 0.2536211907863617
         },
         {
           "word": "đi",
-          "start_ms": 57810,
-          "end_ms": 58470,
-          "confidence": 0.7415177226066589
+          "start_ms": 57790,
+          "end_ms": 58070,
+          "confidence": 0.8927151560783386
         },
         {
           "word": "để",
           "start_ms": 58590,
-          "end_ms": 58810,
-          "confidence": 0.0741262435913086
+          "end_ms": 58770,
+          "confidence": 0.23312728106975555
         },
         {
           "word": "lại",
-          "start_ms": 58810,
+          "start_ms": 58770,
           "end_ms": 58970,
-          "confidence": 0.604766309261322
+          "confidence": 0.9528912901878357
         },
         {
           "word": "nỗi",
           "start_ms": 58970,
-          "end_ms": 59290,
-          "confidence": 0.03944308124482632
+          "end_ms": 59330,
+          "confidence": 0.147817000746727
         },
         {
           "word": "cô",
-          "start_ms": 59290,
+          "start_ms": 59330,
           "end_ms": 59710,
-          "confidence": 0.3996414244174957
+          "confidence": 0.5929257869720459
         },
         {
           "word": "đơn",
           "start_ms": 59710,
-          "end_ms": 60070,
-          "confidence": 0.43730659782886505
+          "end_ms": 59970,
+          "confidence": 0.15047401562333107
         },
         {
           "word": "đằng",
-          "start_ms": 60070,
-          "end_ms": 60470,
-          "confidence": 0.06565951881930232
+          "start_ms": 59970,
+          "end_ms": 60490,
+          "confidence": 0.12073901295661926
         },
         {
           "word": "sau",
-          "start_ms": 60470,
-          "end_ms": 61010,
-          "confidence": 0.14156997203826904
+          "start_ms": 60490,
+          "end_ms": 61050,
+          "confidence": 0.9442098736763
         }
       ],
       "source": "manual",
-      "match_score": 85.8,
+      "match_score": 92.0,
       "matched_track": "Họ Yêu Ai Mất Rồi - Doãn Hiếu",
       "is_english": false
     },
     {
       "index": 13,
-      "start_ms": 63880,
-      "end_ms": 68810,
+      "start_ms": 63870,
+      "end_ms": 68830,
       "text": "Mặc cho những vỡ nát nơi anh, em có thấy đâu",
-      "raw_asr_text": "Mặc cho những bơ đàn nơi anh, em có tay đâu",
+      "raw_asr_text": "Mặc cho những bơ đàn lời anh, em có tay đâu",
       "words": [
         {
           "word": "Mặc",
-          "start_ms": 63880,
-          "end_ms": 64090,
-          "confidence": 0.3783573843538761
+          "start_ms": 63870,
+          "end_ms": 64070,
+          "confidence": 0.25794439762830734
         },
         {
           "word": "cho",
-          "start_ms": 64090,
+          "start_ms": 64070,
           "end_ms": 64610,
-          "confidence": 0.8500697612762451
+          "confidence": 0.834131121635437
         },
         {
           "word": "những",
           "start_ms": 64610,
-          "end_ms": 65030,
-          "confidence": 0.965347170829773
+          "end_ms": 65010,
+          "confidence": 0.968295693397522
         },
         {
           "word": "vỡ",
-          "start_ms": 65030,
-          "end_ms": 65530,
-          "confidence": 0.6611829275886217
+          "start_ms": 65010,
+          "end_ms": 65550,
+          "confidence": 0.5870839407046636
         },
         {
           "word": "nát",
-          "start_ms": 65530,
+          "start_ms": 65550,
           "end_ms": 65930,
-          "confidence": 0.0019758389244088903
+          "confidence": 0.003575512680981774
         },
         {
           "word": "nơi",
           "start_ms": 65930,
-          "end_ms": 66390,
-          "confidence": 0.7806215882301331
+          "end_ms": 66410,
+          "confidence": 0.5051520839333534
         },
         {
           "word": "anh,",
-          "start_ms": 66390,
-          "end_ms": 67110,
-          "confidence": 0.34919705241918564
+          "start_ms": 66410,
+          "end_ms": 67030,
+          "confidence": 0.6205006241798401
         },
         {
           "word": "em",
-          "start_ms": 67190,
-          "end_ms": 67370,
-          "confidence": 0.296077162027359
+          "start_ms": 67210,
+          "end_ms": 67390,
+          "confidence": 0.22160013020038605
         },
         {
           "word": "có",
-          "start_ms": 67370,
+          "start_ms": 67390,
           "end_ms": 67830,
-          "confidence": 0.9960582256317139
+          "confidence": 0.9981334805488586
         },
         {
           "word": "thấy",
           "start_ms": 67830,
-          "end_ms": 68390,
-          "confidence": 0.17944564744257954
+          "end_ms": 68370,
+          "confidence": 0.05314761611768878
         },
         {
           "word": "đâu",
-          "start_ms": 68390,
-          "end_ms": 68810,
-          "confidence": 0.9526022672653198
+          "start_ms": 68370,
+          "end_ms": 68830,
+          "confidence": 0.9388597011566162
         }
       ],
       "source": "manual",
@@ -945,64 +946,64 @@
     },
     {
       "index": 14,
-      "start_ms": 69270,
+      "start_ms": 68830,
       "end_ms": 75390,
       "text": "Dù đã biết mãi mãi không thể bên nhau",
-      "raw_asr_text": "Dù đã biết mãi mắt không thể mệt nhau",
+      "raw_asr_text": "Dù đã biết mãi mãi không thể mệt nhau",
       "words": [
         {
           "word": "Dù",
-          "start_ms": 69270,
-          "end_ms": 69950,
-          "confidence": 0.38464637121069245
+          "start_ms": 68830,
+          "end_ms": 69510,
+          "confidence": 0.48960335640003905
         },
         {
           "word": "đã",
-          "start_ms": 71810,
-          "end_ms": 72370,
-          "confidence": 0.08065811544656754
+          "start_ms": 71830,
+          "end_ms": 72330,
+          "confidence": 0.02991173043847084
         },
         {
           "word": "biết",
-          "start_ms": 72370,
-          "end_ms": 72730,
-          "confidence": 0.055926136672496796
+          "start_ms": 72330,
+          "end_ms": 72750,
+          "confidence": 0.9250348210334778
         },
         {
           "word": "mãi",
-          "start_ms": 72730,
-          "end_ms": 73310,
-          "confidence": 0.5972780808806419
+          "start_ms": 72750,
+          "end_ms": 73290,
+          "confidence": 0.5049448320642114
         },
         {
           "word": "mãi",
-          "start_ms": 73310,
-          "end_ms": 73670,
-          "confidence": 0.49235834926366806
+          "start_ms": 73290,
+          "end_ms": 73630,
+          "confidence": 0.4995185751467943
         },
         {
           "word": "không",
-          "start_ms": 73670,
+          "start_ms": 73690,
           "end_ms": 74010,
-          "confidence": 0.931086003780365
+          "confidence": 0.9780938029289246
         },
         {
           "word": "thể",
           "start_ms": 74010,
           "end_ms": 74550,
-          "confidence": 6.342541443397447e-05
+          "confidence": 0.0004878309252186834
         },
         {
           "word": "bên",
           "start_ms": 74550,
-          "end_ms": 74930,
-          "confidence": 0.008046017028391361
+          "end_ms": 74910,
+          "confidence": 0.028722431510686874
         },
         {
           "word": "nhau",
-          "start_ms": 74930,
+          "start_ms": 74910,
           "end_ms": 75390,
-          "confidence": 0.9576365649700165
+          "confidence": 0.9938201308250427
         }
       ],
       "source": "manual",
@@ -1013,7 +1014,7 @@
     {
       "index": 15,
       "start_ms": 75390,
-      "end_ms": 79450,
+      "end_ms": 79470,
       "text": "Vậy thì ngày đó đừng cố gieo tương tư cho nhau",
       "raw_asr_text": "Vậy thì ngay đó đừng cố gieo tương tư cho nhau",
       "words": [
@@ -1021,527 +1022,527 @@
           "word": "Vậy",
           "start_ms": 75390,
           "end_ms": 75830,
-          "confidence": 0.5305413752794266
+          "confidence": 0.6542024612426758
         },
         {
           "word": "thì",
           "start_ms": 75830,
           "end_ms": 76090,
-          "confidence": 0.2621849272120092
+          "confidence": 0.31555724822627934
         },
         {
           "word": "ngày",
           "start_ms": 76090,
-          "end_ms": 76330,
-          "confidence": 0.039441097527742386
+          "end_ms": 76290,
+          "confidence": 0.08286406099796295
         },
         {
           "word": "đó",
-          "start_ms": 76330,
-          "end_ms": 76730,
-          "confidence": 0.95882648229599
+          "start_ms": 76290,
+          "end_ms": 76670,
+          "confidence": 0.9894296526908875
         },
         {
           "word": "đừng",
-          "start_ms": 76730,
-          "end_ms": 77210,
-          "confidence": 0.3712690568063408
+          "start_ms": 76670,
+          "end_ms": 77090,
+          "confidence": 0.8253247737884521
         },
         {
           "word": "cố",
-          "start_ms": 77210,
-          "end_ms": 77470,
-          "confidence": 0.800165593624115
+          "start_ms": 77150,
+          "end_ms": 77490,
+          "confidence": 0.9142978191375732
         },
         {
           "word": "gieo",
-          "start_ms": 77470,
+          "start_ms": 77490,
           "end_ms": 77970,
-          "confidence": 0.5437688132127126
+          "confidence": 0.4927685211102168
         },
         {
           "word": "tương",
           "start_ms": 77970,
           "end_ms": 78270,
-          "confidence": 0.0988193478994314
+          "confidence": 0.2730037086031795
         },
         {
           "word": "tư",
           "start_ms": 78270,
-          "end_ms": 78490,
-          "confidence": 0.048299340453619756
+          "end_ms": 78510,
+          "confidence": 0.10667838038352784
         },
         {
           "word": "cho",
-          "start_ms": 78490,
-          "end_ms": 78910,
-          "confidence": 0.47056639194488525
+          "start_ms": 78510,
+          "end_ms": 78930,
+          "confidence": 0.6858153343200684
         },
         {
           "word": "nhau",
-          "start_ms": 78910,
-          "end_ms": 79450,
-          "confidence": 0.9930440485477448
+          "start_ms": 78930,
+          "end_ms": 79470,
+          "confidence": 0.9949599802494049
         }
       ],
       "source": "manual",
-      "match_score": 98.95,
+      "match_score": 98.59,
       "matched_track": "Họ Yêu Ai Mất Rồi - Doãn Hiếu",
       "is_english": false
     },
     {
       "index": 16,
-      "start_ms": 80020,
-      "end_ms": 82370,
+      "start_ms": 79810,
+      "end_ms": 82390,
       "text": "Chầm chậm vô tư thế thôi",
-      "raw_asr_text": "Trầm trầm vô tư thế thôi",
+      "raw_asr_text": "Chẳng chẳng vô tư thế thôi",
       "words": [
         {
           "word": "Chầm",
-          "start_ms": 80020,
+          "start_ms": 79810,
           "end_ms": 80190,
-          "confidence": 0.40405955413977307
+          "confidence": 0.46608423193295795
         },
         {
           "word": "chậm",
-          "start_ms": 80210,
-          "end_ms": 80670,
-          "confidence": 0.6055915150791407
+          "start_ms": 80190,
+          "end_ms": 80590,
+          "confidence": 0.6357517344101021
         },
         {
           "word": "vô",
-          "start_ms": 80730,
-          "end_ms": 80970,
-          "confidence": 0.6904128193855286
+          "start_ms": 80750,
+          "end_ms": 80950,
+          "confidence": 0.908827543258667
         },
         {
           "word": "tư",
-          "start_ms": 80970,
-          "end_ms": 81250,
-          "confidence": 0.1902701798438405
+          "start_ms": 80950,
+          "end_ms": 81210,
+          "confidence": 0.06537061783213478
         },
         {
           "word": "thế",
-          "start_ms": 81250,
-          "end_ms": 81870,
-          "confidence": 0.2740041404852794
+          "start_ms": 81210,
+          "end_ms": 81830,
+          "confidence": 0.2918082944330915
         },
         {
           "word": "thôi",
-          "start_ms": 81870,
-          "end_ms": 82370,
-          "confidence": 0.31652429730411313
+          "start_ms": 81830,
+          "end_ms": 82390,
+          "confidence": 0.3146503163899676
         }
       ],
       "source": "manual",
-      "match_score": 98.95,
+      "match_score": 98.59,
       "matched_track": "Họ Yêu Ai Mất Rồi - Doãn Hiếu",
       "is_english": false
     },
     {
       "index": 17,
-      "start_ms": 82370,
-      "end_ms": 86610,
+      "start_ms": 83180,
+      "end_ms": 86590,
       "text": "Người mình yêu đã yêu ai mất rồi",
       "raw_asr_text": "Người mình yêu đã yêu ai mất rồi",
       "words": [
         {
           "word": "Người",
-          "start_ms": 82370,
-          "end_ms": 83050,
-          "confidence": 0.4934905990958214
+          "start_ms": 83180,
+          "end_ms": 83390,
+          "confidence": 0.7630683183670044
         },
         {
           "word": "mình",
-          "start_ms": 83370,
-          "end_ms": 83650,
-          "confidence": 0.9865346550941467
+          "start_ms": 83390,
+          "end_ms": 83670,
+          "confidence": 0.9903723001480103
         },
         {
           "word": "yêu",
-          "start_ms": 83650,
+          "start_ms": 83670,
           "end_ms": 84090,
-          "confidence": 0.9299659132957458
+          "confidence": 0.9754754304885864
         },
         {
           "word": "đã",
           "start_ms": 84090,
-          "end_ms": 84430,
-          "confidence": 0.9709848165512085
+          "end_ms": 84470,
+          "confidence": 0.9812848567962646
         },
         {
           "word": "yêu",
-          "start_ms": 84430,
-          "end_ms": 84790,
-          "confidence": 0.9959709048271179
+          "start_ms": 84470,
+          "end_ms": 84810,
+          "confidence": 0.9927157759666443
         },
         {
           "word": "ai",
-          "start_ms": 84790,
+          "start_ms": 84810,
           "end_ms": 85130,
-          "confidence": 0.10739303380250931
+          "confidence": 0.7737213969230652
         },
         {
           "word": "mất",
           "start_ms": 85130,
-          "end_ms": 85630,
-          "confidence": 0.5353323370218277
+          "end_ms": 85590,
+          "confidence": 0.6966246068477631
         },
         {
           "word": "rồi",
-          "start_ms": 85630,
-          "end_ms": 86610,
-          "confidence": 0.9860621094703674
+          "start_ms": 85590,
+          "end_ms": 86590,
+          "confidence": 0.9624819755554199
         }
       ],
       "source": "manual",
-      "match_score": 98.95,
+      "match_score": 98.59,
       "matched_track": "Họ Yêu Ai Mất Rồi - Doãn Hiếu",
       "is_english": false
     },
     {
       "index": 18,
       "start_ms": 89582,
-      "end_ms": 94162,
+      "end_ms": 94222,
       "text": "Chia tay có như là mình vô tâm chẳng nhớ nhung gì",
-      "raw_asr_text": "Chia tay có như là mình vô tâm chức nhớ những gì",
+      "raw_asr_text": "Chia tay có như là mình vô tâm chẳng nhớ những gì",
       "words": [
         {
           "word": "Chia",
           "start_ms": 89582,
-          "end_ms": 89762,
-          "confidence": 0.1407214254140854
+          "end_ms": 89742,
+          "confidence": 0.1784607209265232
         },
         {
           "word": "tay",
-          "start_ms": 89762,
+          "start_ms": 89742,
           "end_ms": 90102,
-          "confidence": 0.04774819086802987
+          "confidence": 0.009236986105368791
         },
         {
           "word": "có",
           "start_ms": 90102,
           "end_ms": 90442,
-          "confidence": 0.07783789932727814
+          "confidence": 0.39066219329833984
         },
         {
           "word": "như",
           "start_ms": 90442,
-          "end_ms": 90762,
-          "confidence": 0.035480789840221405
+          "end_ms": 90722,
+          "confidence": 0.046975113451480865
         },
         {
           "word": "là",
-          "start_ms": 90762,
+          "start_ms": 90722,
           "end_ms": 91102,
-          "confidence": 0.9941960573196411
+          "confidence": 0.9295325875282288
         },
         {
           "word": "mình",
           "start_ms": 91102,
           "end_ms": 91402,
-          "confidence": 0.9210749268531799
+          "confidence": 0.21383564174175262
         },
         {
           "word": "vô",
           "start_ms": 91402,
-          "end_ms": 91742,
-          "confidence": 0.37080068141222
+          "end_ms": 91762,
+          "confidence": 0.658684566617012
         },
         {
           "word": "tâm",
-          "start_ms": 91742,
-          "end_ms": 92102,
-          "confidence": 0.024336825520246446
+          "start_ms": 91762,
+          "end_ms": 92122,
+          "confidence": 0.005201194144547117
         },
         {
           "word": "chẳng",
-          "start_ms": 92102,
-          "end_ms": 92522,
-          "confidence": 0.7761142924427986
+          "start_ms": 92122,
+          "end_ms": 92562,
+          "confidence": 0.8552131205797195
         },
         {
           "word": "nhớ",
-          "start_ms": 92522,
-          "end_ms": 92922,
-          "confidence": 0.9739556908607483
+          "start_ms": 92562,
+          "end_ms": 92982,
+          "confidence": 0.9231172502040863
         },
         {
           "word": "nhung",
-          "start_ms": 92922,
-          "end_ms": 93582,
-          "confidence": 0.16611210396513343
+          "start_ms": 92982,
+          "end_ms": 93642,
+          "confidence": 0.22885234316345304
         },
         {
           "word": "gì",
-          "start_ms": 93582,
-          "end_ms": 94162,
-          "confidence": 0.06481920927762985
+          "start_ms": 93642,
+          "end_ms": 94222,
+          "confidence": 0.9026044607162476
         }
       ],
       "source": "manual",
-      "match_score": 93.99,
+      "match_score": 99.18,
       "matched_track": "Chia Tay - Bùi Anh Tuấn",
       "is_english": false
     },
     {
       "index": 19,
-      "start_ms": 94162,
-      "end_ms": 99562,
+      "start_ms": 94222,
+      "end_ms": 99602,
       "text": "Chia tay có giống ánh mắt em khi không còn yêu anh nữa",
-      "raw_asr_text": "Chia tay có sống ánh mắt em khi không còn yêu anh nữa",
+      "raw_asr_text": "Chia tay có sống ánh mắt em khi không có điều anh nữa",
       "words": [
         {
           "word": "Chia",
-          "start_ms": 94162,
-          "end_ms": 94842,
-          "confidence": 0.5992675125598907
+          "start_ms": 94222,
+          "end_ms": 95162,
+          "confidence": 0.6194535493850708
         },
         {
           "word": "tay",
           "start_ms": 95162,
           "end_ms": 95562,
-          "confidence": 0.7129471053679785
+          "confidence": 0.6927040368318558
         },
         {
           "word": "có",
           "start_ms": 95562,
           "end_ms": 95782,
-          "confidence": 0.9382987022399902
+          "confidence": 0.9750701189041138
         },
         {
           "word": "giống",
           "start_ms": 95782,
-          "end_ms": 96202,
-          "confidence": 0.2582011967897415
+          "end_ms": 96222,
+          "confidence": 0.4383188709616661
         },
         {
           "word": "ánh",
-          "start_ms": 96202,
+          "start_ms": 96222,
           "end_ms": 96642,
-          "confidence": 0.516257606446743
+          "confidence": 0.5036566741764545
         },
         {
           "word": "mắt",
           "start_ms": 96642,
           "end_ms": 96922,
-          "confidence": 0.9176836013793945
+          "confidence": 0.7606711387634277
         },
         {
           "word": "em",
-          "start_ms": 97022,
+          "start_ms": 96982,
           "end_ms": 97222,
-          "confidence": 0.7191842794418335
+          "confidence": 0.7411944270133972
         },
         {
           "word": "khi",
           "start_ms": 97222,
           "end_ms": 97482,
-          "confidence": 0.8547909259796143
+          "confidence": 0.8561336398124695
         },
         {
           "word": "không",
           "start_ms": 97482,
           "end_ms": 97862,
-          "confidence": 0.9933063387870789
+          "confidence": 0.990736186504364
         },
         {
           "word": "còn",
           "start_ms": 97862,
-          "end_ms": 98282,
-          "confidence": 0.451425701379776
+          "end_ms": 98242,
+          "confidence": 0.012930813245475292
         },
         {
           "word": "yêu",
-          "start_ms": 98282,
-          "end_ms": 98582,
-          "confidence": 0.5109562277793884
+          "start_ms": 98242,
+          "end_ms": 98602,
+          "confidence": 0.036799196153879166
         },
         {
           "word": "anh",
-          "start_ms": 98582,
+          "start_ms": 98602,
           "end_ms": 98942,
-          "confidence": 0.9713428020477295
+          "confidence": 0.9712990522384644
         },
         {
           "word": "nữa",
           "start_ms": 98942,
-          "end_ms": 99562,
-          "confidence": 0.9972103238105774
+          "end_ms": 99602,
+          "confidence": 0.9912694692611694
         }
       ],
       "source": "manual",
-      "match_score": 93.31,
+      "match_score": 92.04,
       "matched_track": "Chia Tay - Bùi Anh Tuấn",
       "is_english": false
     },
     {
       "index": 20,
-      "start_ms": 99562,
-      "end_ms": 103902,
+      "start_ms": 99602,
+      "end_ms": 103782,
       "text": "Vậy thì ta nên chia tay, chia tay nhau nhé",
-      "raw_asr_text": "Vậy thì ta nên chia tay chia tay ngầu để",
+      "raw_asr_text": "Vậy thì ta nên chia tay chia tay ngầu nề",
       "words": [
         {
           "word": "Vậy",
-          "start_ms": 99562,
+          "start_ms": 99602,
           "end_ms": 100262,
-          "confidence": 0.9199106693267822
+          "confidence": 0.6799080073833466
         },
         {
           "word": "thì",
           "start_ms": 100262,
-          "end_ms": 100562,
-          "confidence": 0.29910585649928595
+          "end_ms": 100542,
+          "confidence": 0.29834579223201274
         },
         {
           "word": "ta",
-          "start_ms": 100562,
+          "start_ms": 100542,
           "end_ms": 101002,
-          "confidence": 0.022045996178349014
+          "confidence": 0.0023532833001809195
         },
         {
           "word": "nên",
           "start_ms": 101002,
           "end_ms": 101202,
-          "confidence": 0.8939179182052612
+          "confidence": 0.9240581393241882
         },
         {
           "word": "chia",
           "start_ms": 101202,
-          "end_ms": 101542,
-          "confidence": 0.8705498576164246
+          "end_ms": 101562,
+          "confidence": 0.8985865116119385
         },
         {
           "word": "tay,",
-          "start_ms": 101542,
+          "start_ms": 101562,
           "end_ms": 102122,
-          "confidence": 0.36766152020330384
+          "confidence": 0.34448990597593365
         },
         {
           "word": "chia",
-          "start_ms": 102222,
-          "end_ms": 102262,
-          "confidence": 0.478511780500412
+          "start_ms": 102242,
+          "end_ms": 102282,
+          "confidence": 0.25834837555885315
         },
         {
           "word": "tay",
-          "start_ms": 102262,
+          "start_ms": 102282,
           "end_ms": 102662,
-          "confidence": 0.7888180116812388
+          "confidence": 0.8486284017562866
         },
         {
           "word": "nhau",
           "start_ms": 102662,
           "end_ms": 103102,
-          "confidence": 0.45966855995357037
+          "confidence": 0.4615119593217969
         },
         {
           "word": "nhé",
           "start_ms": 103102,
-          "end_ms": 103902,
-          "confidence": 0.26724900864064693
+          "end_ms": 103782,
+          "confidence": 0.32898307498544455
         }
       ],
       "source": "manual",
-      "match_score": 93.31,
+      "match_score": 92.04,
       "matched_track": "Chia Tay - Bùi Anh Tuấn",
       "is_english": false
     },
     {
       "index": 21,
-      "start_ms": 103902,
+      "start_ms": 104492,
       "end_ms": 111622,
       "text": "Vì là có lẽ nếu chúng mình mai đây sẽ, sẽ yêu rất nhiều",
-      "raw_asr_text": "Vì là bố lên bước chung mừng bay đây sẽ, sẽ yêu rất nhiều",
+      "raw_asr_text": "Vì là con em yêu chung bởi đây sẽ, sẽ yêu rất nhiều",
       "words": [
         {
           "word": "Vì",
-          "start_ms": 103902,
+          "start_ms": 104492,
           "end_ms": 104622,
-          "confidence": 0.6164975017309189
+          "confidence": 0.7298607230186462
         },
         {
           "word": "là",
           "start_ms": 104622,
           "end_ms": 104742,
-          "confidence": 0.9733579158782959
+          "confidence": 0.9596363306045532
         },
         {
           "word": "có",
-          "start_ms": 104742,
-          "end_ms": 105002,
-          "confidence": 0.05134239047765732
+          "start_ms": 104862,
+          "end_ms": 105022,
+          "confidence": 0.6296584010124207
         },
         {
           "word": "lẽ",
-          "start_ms": 105002,
+          "start_ms": 105022,
           "end_ms": 105342,
-          "confidence": 0.32867901492863894
+          "confidence": 0.22295096330344677
         },
         {
           "word": "nếu",
           "start_ms": 105342,
-          "end_ms": 105682,
-          "confidence": 0.08143145963549614
+          "end_ms": 105702,
+          "confidence": 0.17275410145521164
         },
         {
           "word": "chúng",
-          "start_ms": 105682,
-          "end_ms": 105962,
-          "confidence": 0.3897581100463867
+          "start_ms": 105702,
+          "end_ms": 106002,
+          "confidence": 0.08450265228748322
         },
         {
           "word": "mình",
-          "start_ms": 105962,
-          "end_ms": 106342,
-          "confidence": 0.013034166768193245
+          "start_ms": 106002,
+          "end_ms": 106422,
+          "confidence": 0.01682245172560215
         },
         {
           "word": "mai",
-          "start_ms": 106342,
+          "start_ms": 106422,
           "end_ms": 106762,
-          "confidence": 0.00017728192324284464
+          "confidence": 0.0003125345101580024
         },
         {
           "word": "đây",
           "start_ms": 106762,
           "end_ms": 107022,
-          "confidence": 0.4079894423484802
+          "confidence": 0.19892092049121857
         },
         {
           "word": "sẽ,",
           "start_ms": 107022,
-          "end_ms": 107972,
-          "confidence": 0.5764396041631699
+          "end_ms": 107872,
+          "confidence": 0.6077021360397339
         },
         {
           "word": "sẽ",
-          "start_ms": 108342,
-          "end_ms": 108822,
-          "confidence": 0.9336338043212891
+          "start_ms": 108362,
+          "end_ms": 108802,
+          "confidence": 0.9332435727119446
         },
         {
           "word": "yêu",
-          "start_ms": 108822,
-          "end_ms": 109602,
-          "confidence": 0.9687209129333496
+          "start_ms": 108802,
+          "end_ms": 109622,
+          "confidence": 0.9759833216667175
         },
         {
           "word": "rất",
-          "start_ms": 109602,
-          "end_ms": 110122,
-          "confidence": 0.003894302761182189
+          "start_ms": 109622,
+          "end_ms": 110142,
+          "confidence": 0.0049507878720760345
         },
         {
           "word": "nhiều",
-          "start_ms": 110122,
+          "start_ms": 110142,
           "end_ms": 111622,
-          "confidence": 0.6774100661277771
+          "confidence": 0.8747867941856384
         }
       ],
       "source": "manual",
-      "match_score": 93.31,
+      "match_score": 92.04,
       "matched_track": "Chia Tay - Bùi Anh Tuấn",
       "is_english": false
     }

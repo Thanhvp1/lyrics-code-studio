@@ -168,6 +168,34 @@ def snap_to_vocal_onsets(
     return snapped_segments
 
 
+_ALIGN_MODEL_CACHE: dict[str, tuple[Any, str]] = {}
+
+
+def _get_stable_ts_aligner(stable_whisper: Any) -> tuple[Any, str]:
+    if "small" in _ALIGN_MODEL_CACHE:
+        return _ALIGN_MODEL_CACHE["small"]
+    align_model = None
+    align_dev = "cpu"
+    try:
+        import ctranslate2
+
+        if int(ctranslate2.get_cuda_device_count()) > 0:
+            logger.info("Loading stable-ts faster-whisper aligner ('small' CUDA float16)...")
+            align_model = stable_whisper.load_faster_whisper("small", device="cuda", compute_type="float16")
+            align_dev = "cuda"
+    except Exception as cuda_exc:
+        logger.warning("CUDA stable-ts load skipped (%s); falling back to CPU int8...", cuda_exc)
+        align_model = None
+
+    if align_model is None:
+        logger.info("Loading stable-ts faster-whisper aligner ('small' CPU int8 for fast forced alignment)...")
+        align_model = stable_whisper.load_faster_whisper("small", device="cpu", compute_type="int8", cpu_threads=4)
+        align_dev = "cpu"
+
+    _ALIGN_MODEL_CACHE["small"] = (align_model, align_dev)
+    return align_model, align_dev
+
+
 def align_verified_lyrics(
     vocals_wav: Path,
     verified_segments: list[LyricSegment],
@@ -187,23 +215,7 @@ def align_verified_lyrics(
         try:
             import stable_whisper
 
-            align_model = None
-            align_dev = "cpu"
-            try:
-                import ctranslate2
-
-                if int(ctranslate2.get_cuda_device_count()) > 0:
-                    logger.info("Loading stable-ts faster-whisper aligner ('small' CUDA float16)...")
-                    align_model = stable_whisper.load_faster_whisper("small", device="cuda", compute_type="float16")
-                    align_dev = "cuda"
-            except Exception as cuda_exc:
-                logger.warning("CUDA stable-ts load skipped (%s); falling back to CPU int8...", cuda_exc)
-                align_model = None
-
-            if align_model is None:
-                logger.info("Loading stable-ts faster-whisper aligner ('small' CPU int8 for fast forced alignment)...")
-                align_model = stable_whisper.load_faster_whisper("small", device="cpu", compute_type="int8", cpu_threads=4)
-                align_dev = "cpu"
+            align_model, align_dev = _get_stable_ts_aligner(stable_whisper)
 
             from math import gcd
             from scipy.signal import resample_poly

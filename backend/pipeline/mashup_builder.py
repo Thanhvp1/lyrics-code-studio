@@ -8,6 +8,7 @@ import math
 import re
 import subprocess
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -101,6 +102,8 @@ class MashupChapterInfo:
     shifted_key: str = ""
     uncovered_vocal_ms: int = 0
     coverage_ok: bool = True
+    vocal_median_f0_hz: float = 0.0
+    spectral_centroid_hz: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -711,6 +714,30 @@ def solve_optimal_key_chain(native_minor_pcs: list[int], max_shift: int = 2) -> 
     return out
 
 
+def solve_single_tonic_key_chain(
+    native_minor_pcs: list[int],
+    max_shift: int = 3,
+    target_minor_pc: int | None = None,
+) -> tuple[int, list[int]]:
+    """Find ONE single tonic minor pitch-class K* minimizing max shift and sum-of-squares across all chapters."""
+    if not native_minor_pcs:
+        return 0, []
+    candidates = [int(target_minor_pc) % 12] if target_minor_pc is not None else list(range(12))
+    best_pc = candidates[0]
+    best_shifts = [0] * len(native_minor_pcs)
+    best_cost: tuple[int, float] = (999, 1e18)
+    for cand_pc in candidates:
+        shifts = [((cand_pc - int(pc) + 6) % 12) - 6 for pc in native_minor_pcs]
+        max_abs = max((abs(s) for s in shifts), default=0)
+        sum_sq = float(sum(s * s for s in shifts))
+        score = (0 if max_abs <= max_shift else max_abs, sum_sq)
+        if score < best_cost:
+            best_cost = score
+            best_pc = cand_pc
+            best_shifts = shifts
+    return int(best_pc), best_shifts
+
+
 def compute_natural_tempo_plan(
     native_bpm: float,
     target_bpm: float,
@@ -894,18 +921,27 @@ def stretch_and_pitch_stem(
     tempo_ratio: float,
     semitones: int,
     target_sr: int = TARGET_SR,
+    is_vocal: bool = False,
 ) -> None:
-    """Apply identical formant-preserving time-stretch and pitch-shift to a stem WAV (48kHz stereo float32)."""
+    """Apply studio phase-locked time-stretch and pitch-shift to a stem WAV (48kHz stereo float32)."""
     ffmpeg_bin = find_ffmpeg() or "ffmpeg"
     pitch_ratio = 2.0 ** (float(semitones) / 12.0)
 
     if abs(tempo_ratio - 1.0) < 0.002 and semitones == 0:
         af = f"aresample={target_sr}"
     elif _ffmpeg_has_rubberband():
-        af = (
-            f"rubberband=tempo={tempo_ratio:.6f}:pitch={pitch_ratio:.6f}:"
-            f"transients=crisp:detector=compound:formant=preserved,aresample={target_sr}"
-        )
+        if is_vocal:
+            af = (
+                f"rubberband=tempo={tempo_ratio:.6f}:pitch={pitch_ratio:.6f}:"
+                f"transients=smooth:detector=soft:pitchq=quality:smoothing=on:"
+                f"formant=preserved:channels=together,aresample={target_sr}"
+            )
+        else:
+            af = (
+                f"rubberband=tempo={tempo_ratio:.6f}:pitch={pitch_ratio:.6f}:"
+                f"transients=crisp:detector=compound:pitchq=quality:window=long:"
+                f"formant=shifted:channels=together,aresample={target_sr}"
+            )
     else:
         net_tempo = tempo_ratio / pitch_ratio
         af = f"asetrate={target_sr}*{pitch_ratio:.6f},aresample={target_sr},{_build_atempo_chain(net_tempo)}"
@@ -1355,10 +1391,15 @@ def run_mashup_pipeline(
     whisper_model_size: str = "large-v3-turbo",
     visual_mode: str = "code3d",
     min_vocal_gap_sec: float = 2.45,
+    voice_mode: str = "unified_svc",
+    voice_profile: str = "male_warm",
+    reference_voice: str | None = None,
+    key_mode: str = "single_tonic",
+    svc_diffusion_steps: int = 10,
     on_progress: ProgressCallback | None = None,
 ) -> dict[str, Any]:
-    """End-to-end multi-song DSP mashup builder with DP Camelot key matching, 8-beat 3-band EQ
-    crossfades, pivot-chord pad glue, and vocal-island verified lyric alignment.
+    """End-to-end multi-song DSP/SVC mashup builder with single-tonic key locking, Seed-VC neural singing
+    voice unification, 8-beat 3-band EQ crossfades, pivot-chord pad glue, and vocal-island verified lyrics.
     """
     ensure_runtime_env()
     if len(specs) < 2:
@@ -1389,6 +1430,10 @@ def run_mashup_pipeline(
                 "aspect": aspect,
                 "fps": fps,
                 "visual_mode": visual_mode,
+                "voice_mode": voice_mode,
+                "voice_profile": voice_profile,
+                "reference_voice": reference_voice,
+                "key_mode": key_mode,
                 "tracks": [s.to_dict() for s in specs],
             },
             ensure_ascii=False,
@@ -1492,20 +1537,34 @@ def run_mashup_pipeline(
             }
         )
 
-    # Solve globally optimal Camelot Circle-of-Fifths shifts across all chapters (0 dissonant clashes!)
-    optimal_shifts = solve_optimal_key_chain([m["native_minor_pc"] for m in sliced_meta], max_shift=2)
-    logger.info(
-        "Optimal Camelot key chain: %s",
-        " -> ".join(
-            f"{m['native_key']}({s:+d}st=>{_PITCH_NAMES[(m['native_minor_pc'] + s) % 12]}m)"
-            for m, s in zip(sliced_meta, optimal_shifts)
-        ),
-    )
+    native_pcs = [m["native_minor_pc"] for m in sliced_meta]
+    if key_mode == "single_tonic":
+        tonic_pc, optimal_shifts = solve_single_tonic_key_chain(native_pcs, max_shift=3)
+        unified_tonic_key = f"{_PITCH_NAMES[tonic_pc]}m"
+        logger.info(
+            "Single-tonic harmonic key lock (%s): %s",
+            unified_tonic_key,
+            " -> ".join(
+                f"{m['native_key']}({s:+d}st=>{_PITCH_NAMES[(m['native_minor_pc'] + s) % 12]}m)"
+                for m, s in zip(sliced_meta, optimal_shifts)
+            ),
+        )
+    else:
+        optimal_shifts = solve_optimal_key_chain(native_pcs, max_shift=2)
+        unified_tonic_key = ""
+        logger.info(
+            "Optimal Camelot key chain: %s",
+            " -> ".join(
+                f"{m['native_key']}({s:+d}st=>{_PITCH_NAMES[(m['native_minor_pc'] + s) % 12]}m)"
+                for m, s in zip(sliced_meta, optimal_shifts)
+            ),
+        )
 
-    chapter_raw: list[dict[str, Any]] = []
+    # Compute tempo plans & stretch all 2*N stems in parallel on 4 physical CPU cores
+    report("stretch", 49, f"[3/6] Đang căn nhịp & dịch cung nhạc nền về {unified_tonic_key or 'Camelot'} (rubberband HQ, 4 luồng)...")
+    chapter_plans: list[dict[str, Any]] = []
+    stretch_jobs: list[tuple[Path, Path, float, int, bool]] = []
     for i, (m, shift_st) in enumerate(zip(sliced_meta, optimal_shifts)):
-        sp = m["spec"]
-        ref = m["ref"]
         tempo_ratio, eff_bpm, grid_bpm, is_bridge = compute_natural_tempo_plan(
             native_bpm=m["native_bpm"],
             target_bpm=target_bpm,
@@ -1513,11 +1572,46 @@ def run_mashup_pipeline(
         )
         shifted_pc = (m["native_minor_pc"] + shift_st) % 12
         shifted_key_label = f"{_PITCH_NAMES[shifted_pc]}m"
-
         v_str_p = work_dir / f"ch{i + 1}_vocals.wav"
         i_str_p = work_dir / f"ch{i + 1}_inst.wav"
-        stretch_and_pitch_stem(m["v_raw_p"], v_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
-        stretch_and_pitch_stem(m["i_raw_p"], i_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
+        vocal_semi = 0 if voice_mode == "unified_svc" else int(shift_st)
+        stretch_jobs.append((m["v_raw_p"], v_str_p, tempo_ratio, vocal_semi, True))
+        stretch_jobs.append((m["i_raw_p"], i_str_p, tempo_ratio, int(shift_st), False))
+        chapter_plans.append(
+            {
+                "m": m,
+                "shift_st": int(shift_st),
+                "tempo_ratio": tempo_ratio,
+                "eff_bpm": eff_bpm,
+                "grid_bpm": grid_bpm,
+                "is_bridge": is_bridge,
+                "shifted_key_label": shifted_key_label,
+                "v_str_p": v_str_p,
+                "i_str_p": i_str_p,
+            }
+        )
+
+    with ThreadPoolExecutor(max_workers=min(4, len(stretch_jobs))) as pool:
+        futs = [
+            pool.submit(stretch_and_pitch_stem, src_p, dst_p, tr, st, TARGET_SR, is_v)
+            for (src_p, dst_p, tr, st, is_v) in stretch_jobs
+        ]
+        for fut in futs:
+            fut.result()
+
+    chapter_raw: list[dict[str, Any]] = []
+    for i, plan in enumerate(chapter_plans):
+        m = plan["m"]
+        shift_st = plan["shift_st"]
+        tempo_ratio = plan["tempo_ratio"]
+        eff_bpm = plan["eff_bpm"]
+        grid_bpm = plan["grid_bpm"]
+        is_bridge = plan["is_bridge"]
+        shifted_key_label = plan["shifted_key_label"]
+        v_str_p = plan["v_str_p"]
+        i_str_p = plan["i_str_p"]
+        sp = m["spec"]
+        ref = m["ref"]
 
         # Save core vocal slice (without silent overhang) for island transcription & vocal coverage audit
         v_str_np, _ = sf.read(str(v_str_p), dtype="float32", always_2d=True)
@@ -1721,6 +1815,38 @@ def run_mashup_pipeline(
 
     gc.collect()
 
+    # Phase 3.5: Zero-shot singing voice unification (Seed-VC + harmonic-locked octave folding + LTAS + shared plate reverb)
+    from .vocal_unifier import release_svc_engine, unify_mashup_chapter_vocals
+
+    report("svc", 81, f"[4.5/6] Đồng nhất 1 giọng hát duy nhất ({voice_mode}/{voice_profile}, key={unified_tonic_key or 'camelot'})...")
+    unified_cores, svc_report = unify_mashup_chapter_vocals(
+        chapter_vocals_core_48k=[ch["v_core_str_np"] for ch in chapter_raw],
+        chapter_metas=[ca["meta"] for ca in chapter_arrays],
+        harmonic_shifts=[ch["pitch_shift_semitones"] for ch in chapter_raw],
+        cache_dir=cache_dir,
+        voice_mode=voice_mode,
+        voice_profile=voice_profile,
+        reference_voice_path=reference_voice,
+        diffusion_steps=svc_diffusion_steps,
+        on_progress=report,
+    )
+    release_svc_engine()
+
+    per_f0 = svc_report.get("perChapterMedianF0Hz") or [0.0] * len(chapter_arrays)
+    per_cent = svc_report.get("perChapterCentroidHz") or [0.0] * len(chapter_arrays)
+    for i, (ca, u_core) in enumerate(zip(chapter_arrays, unified_cores)):
+        v_buf = np.zeros_like(ca["vocals"], dtype=np.float32)
+        copy_n = min(len(v_buf), len(u_core))
+        v_buf[:copy_n] = u_core[:copy_n]
+        ca["vocals"] = v_buf
+        ca["meta"]["vocal_median_f0_hz"] = float(per_f0[i]) if i < len(per_f0) else 0.0
+        ca["meta"]["spectral_centroid_hz"] = float(per_cent[i]) if i < len(per_cent) else 0.0
+        if voice_mode == "unified_svc":
+            # Also save unified vocal core for inspection/metrics
+            sf.write(str(work_dir / f"ch{i + 1}_vocals_unified_core.wav"), u_core, TARGET_SR, subtype="FLOAT")
+
+    gc.collect()
+
     # Phase 4: 8-beat 3-band EQ crossfade + ambient pivot-chord pad + -14 LUFS mastering
     report("mix", 84, "[5/6] Đang hòa âm 4 chương (8-beat 3-band EQ + Pivot-Chord Pad + -14 LUFS)...")
     mix = mix_stem_aware_mashup(
@@ -1783,6 +1909,8 @@ def run_mashup_pipeline(
             shifted_key=m["shifted_key"],
             uncovered_vocal_ms=m["uncovered_vocal_ms"],
             coverage_ok=m["coverage_ok"],
+            vocal_median_f0_hz=float(m.get("vocal_median_f0_hz") or 0.0),
+            spectral_centroid_hz=float(m.get("spectral_centroid_hz") or 0.0),
         )
         chapters_info.append(info.to_dict())
 
@@ -1791,7 +1919,7 @@ def run_mashup_pipeline(
         segments=unified_segs,
         identified_tracks=[{"track_name": c["title"], "artist_name": c["artist"]} for c in chapters_info],
         queries_used=[s.source for s in specs],
-        sources_queried=["lrclib", "htdemucs", "faster-whisper", "stable-ts"],
+        sources_queried=["lrclib", "htdemucs", "faster-whisper", "stable-ts", "seed-vc-44k"] if voice_mode == "unified_svc" else ["lrclib", "htdemucs", "faster-whisper", "stable-ts"],
         overall_confidence=overall_conf,
         verified_line_count=ver_cnt,
         total_line_count=tot_cnt,
@@ -1850,8 +1978,18 @@ def run_mashup_pipeline(
         "peakLinear": mix["peak_linear"],
         "peakDbtp": mix["peak_dbtp"],
         "rubberbandUsed": _ffmpeg_has_rubberband(),
+        "keyMode": key_mode,
+        "unifiedTonicKey": unified_tonic_key or (chapters_info[0]["shifted_key"] if chapters_info else ""),
         "keyChain": " -> ".join(c["shifted_key"] for c in chapters_info),
         "camelotClashCount": clash_count,
+        "voiceMode": voice_mode,
+        "voiceProfile": voice_profile,
+        "referenceVoiceLabel": svc_report.get("referenceLabel"),
+        "f0SpreadSemitones": svc_report.get("f0SpreadSemitones"),
+        "spectralCentroidSpreadHz": svc_report.get("spectralCentroidSpreadHz"),
+        "speakerCosineSimilarityMin": svc_report.get("speakerCosineSimilarityMin"),
+        "speakerCosineSimilarityMean": svc_report.get("speakerCosineSimilarityMean"),
+        "vocalUnification": svc_report,
         "verifiedLines": ver_cnt,
         "totalLines": tot_cnt,
         "loadingInterludeCount": len((project_json.get("fxPlan") or {}).get("interludes") or []),
@@ -1885,6 +2023,6 @@ def run_mashup_pipeline(
     report(
         "done",
         100,
-        f"Hoàn tất mashup V2 {len(specs)} bài ({mix['duration_ms']/1000:.2f}s, {mix['integrated_lufs']:.1f} LUFS, key={mashup_report['keyChain']}, {ver_cnt}/{tot_cnt} dòng xác thực)!",
+        f"Hoàn tất mashup V3 {len(specs)} bài ({mix['duration_ms']/1000:.2f}s, {mix['integrated_lufs']:.1f} LUFS, key={mashup_report['keyChain']}, F0_spread={svc_report.get('f0SpreadSemitones')}st, {ver_cnt}/{tot_cnt} dòng xác thực)!",
     )
     return project_json
