@@ -339,17 +339,28 @@ def build_fx_plan(
             if kind not in ("closer", "declaration") and e_ms < duration_ms:
                 events.append({"timeMs": e_ms, "durationMs": 620, "type": "impactRing", "amp": 1.0 if role == "kime" else 0.72, "lineIndex": line_index})
 
-    # Detect instrumental interlude gaps >= 1800ms between vocal lines
-    vocal_lines = [ln for ln in lines if ln.get("kind") not in ("declaration", "closer")]
-    for i in range(1, len(vocal_lines)):
-        prev_end = int(vocal_lines[i - 1].get("endMs", 0))
-        cur_start = int(vocal_lines[i].get("startMs", 0))
-        if cur_start - prev_end >= 1800:
+    # Detect empty instrumental gaps >= 1150ms across intro, between any lines, and outro
+    if lines and int(lines[0].get("startMs", 0)) >= 1300:
+        interludes.append({
+            "startMs": 120,
+            "endMs": int(lines[0].get("startMs", 0)) - 110,
+            "label": "LOADING",
+        })
+    for i in range(1, len(lines)):
+        prev_end = int(lines[i - 1].get("endMs", 0))
+        cur_start = int(lines[i].get("startMs", 0))
+        if cur_start - prev_end >= 1150:
             interludes.append({
-                "startMs": prev_end + 150,
-                "endMs": cur_start - 150,
-                "label": "INTERLUDE // BEAT DROP",
+                "startMs": prev_end + 90,
+                "endMs": cur_start - 90,
+                "label": "LOADING",
             })
+    if lines and duration_ms - int(lines[-1].get("endMs", 0)) >= 1500:
+        interludes.append({
+            "startMs": int(lines[-1].get("endMs", 0)) + 120,
+            "endMs": duration_ms - 200,
+            "label": "LOADING",
+        })
 
     # Beat drop impact events
     if mood != "minimal-clean":

@@ -344,7 +344,8 @@ export const InterludeProgressRow: React.FC<{
   const totalBlocks = 10;
   const filled = Math.min(totalBlocks, Math.floor(prog * (totalBlocks + 0.35)));
   const fade = Math.min(1, Math.min((timeMs - interlude.startMs) / 220, (interlude.endMs - timeMs) / 220));
-  const label = interlude.label.toLowerCase().includes('drop') ? '// loading...' : '// syncing...';
+  const dotCycle = (Math.floor(Math.max(0, timeMs - interlude.startMs) / 240) % 6) + 1;
+  const label = `// loading${'.'.repeat(dotCycle).padEnd(6, ' ')}`;
 
   const rowContent = (
     <div style={{ display: 'inline-flex', alignItems: 'center', fontFamily: FONT_STACK, fontSize, lineHeight: `${lineHeightPx}px`, whiteSpace: 'pre' }}>

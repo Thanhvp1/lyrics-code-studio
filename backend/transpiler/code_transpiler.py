@@ -730,8 +730,8 @@ def build_project_json(
                     if lang == "ts":
                         while open_blocks > 0:
                             open_blocks -= 1
-                            c_start = prev_end + 35
-                            max_c_end = seg.start_ms - 185 - open_blocks * 70
+                            c_start = prev_end + 40
+                            max_c_end = seg.start_ms - 200 - open_blocks * 70
                             c_end = max(c_start + 25, min(max_c_end, c_start + 75))
                             close_entry = _build_line_entry(
                                 len(lines), "closer", open_blocks, "}", "", [], [],
@@ -740,8 +740,13 @@ def build_project_json(
                             lines.append(close_entry)
                             prev_end = close_entry["endMs"]
                     rem = seg.start_ms - prev_end
-                    reopen_start = max(prev_end + 35, seg.start_ms - min(820, max(220, int(rem * 0.72))))
-                    reopen_end = max(reopen_start + 120, min(seg.start_ms - 45, reopen_start + 560))
+                    if rem >= 1750:
+                        # Close '}' promptly after previous song and leave a clean >=1150ms window for // loading......
+                        reopen_start = max(prev_end + 35, seg.start_ms - 600)
+                        reopen_end = max(reopen_start + 140, seg.start_ms - 70)
+                    else:
+                        reopen_start = max(prev_end + 35, seg.start_ms - min(820, max(220, int(rem * 0.72))))
+                        reopen_end = max(reopen_start + 120, min(seg.start_ms - 45, reopen_start + 560))
                     if reopen_end > seg.start_ms - 40:
                         reopen_start = max(prev_end + 30, seg.start_ms - 120)
                         reopen_end = max(reopen_start + 40, seg.start_ms - 40)

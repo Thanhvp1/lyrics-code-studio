@@ -187,3 +187,70 @@ def test_build_project_json_multi_chapter_monotonic():
 
     tl_check = verify_timeline_monotonicity(proj, fps_list=(30, 60), subframes=2)
     assert tl_check["ok"] is True, f"Timeline violations found: {tl_check['violations'][:5]}"
+
+
+def test_solve_optimal_key_chain_camelot_zero_clash():
+    from backend.pipeline.mashup_builder import camelot_step_cost, solve_optimal_key_chain
+
+    # G#m(8), C#m(1), Fm(5), Bm(11) -> shift [0, 0, +1, 0] => G#m -> C#m -> F#m -> Bm (all -1 Camelot steps!)
+    pcs = [8, 1, 5, 11]
+    shifts = solve_optimal_key_chain(pcs, max_shift=2)
+    assert shifts == [0, 0, 1, 0]
+    shifted = [(p + s) % 12 for p, s in zip(pcs, shifts)]
+    for a, b in zip(shifted, shifted[1:]):
+        assert camelot_step_cost(a, b) <= 0.6
+
+
+def test_fx_director_loading_interludes_on_gaps():
+    ch_specs = [
+        {"title": "Em Thua Cô Ta", "artist": "Min Quỳnh Anh", "function_name": "emThuaCoTa", "mashup_start_ms": 0, "vocal_start_ms": 1800},
+        {"title": "Khó Vẽ Nụ Cười", "artist": "ĐạtG x DuUyên", "function_name": "khoVeNuCuoi", "mashup_start_ms": 5000, "vocal_start_ms": 8200},
+    ]
+    segs = [
+        _mk_seg(0, 1800, 4200, "Cô ấy tốt hơn em à", "Em Thua Cô Ta"),
+        _mk_seg(1, 8200, 10800, "Nhiều lần em muốn anh vui mà thôi", "Khó Vẽ Nụ Cười"),
+    ]
+    meta = MediaInfo(
+        source="mashup",
+        is_url=False,
+        title="Mashup Loading Test",
+        artist="Test",
+        track="Mashup Loading Test",
+        description="",
+        hashtags=[],
+        duration_ms=14000,
+        master_audio_path="",
+        analysis_16k_path="",
+        audio_sha256="def456",
+    )
+    ver = VerifiedLyricsResult(
+        language="vi",
+        segments=segs,
+        identified_tracks=[],
+        queries_used=[],
+        sources_queried=["lrclib"],
+        overall_confidence=99.0,
+        verified_line_count=2,
+        total_line_count=2,
+        dropped_hallucinations=0,
+    )
+    beats = BeatAnalysis(
+        bpm=88.0,
+        beats_ms=list(range(0, 14000, 682)),
+        drop_ms=[],
+        fps=60,
+        bass_envelope=[35] * 840,
+        mid_envelope=[30] * 840,
+        high_envelope=[20] * 840,
+    )
+    proj = build_project_json("test-loading", meta, ver, beats, lang="ts", fps=60, chapters=ch_specs)
+    interludes = proj["fxPlan"]["interludes"]
+    assert len(interludes) >= 2
+    assert all(sp["label"] == "LOADING" for sp in interludes)
+    # Ensure no LOADING interlude overlaps any code line
+    for sp in interludes:
+        for ln in proj["lines"]:
+            assert sp["endMs"] <= ln["startMs"] or sp["startMs"] >= ln["endMs"], f"Overlap {sp} with {ln['rawCode']}"
+
+    tl_check = verify_timeline_monotonicity(proj, fps_list=(30, 60), subframes=2)
+    assert tl_check["ok"] is True, f"Timeline violations found: {tl_check['violations'][:5]}"

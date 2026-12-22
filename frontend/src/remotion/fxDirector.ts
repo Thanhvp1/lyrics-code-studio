@@ -356,15 +356,31 @@ export function resolveFxPlan(project: ProjectData, override?: Partial<FxConfig>
     }
   }
 
-  const vocal = lines.filter((l) => l.kind !== 'declaration' && l.kind !== 'closer');
-  for (let i = 1; i < vocal.length; i++) {
-    if (vocal[i].startMs - vocal[i - 1].endMs >= 1800) {
+  // Detect empty instrumental gaps >= 1150ms across intro, between any lines, and outro
+  if (lines.length > 0 && lines[0].startMs >= 1300) {
+    interludes.push({
+      startMs: 120,
+      endMs: lines[0].startMs - 110,
+      label: 'LOADING',
+    });
+  }
+  for (let i = 1; i < lines.length; i++) {
+    const prevEnd = lines[i - 1].endMs;
+    const curStart = lines[i].startMs;
+    if (curStart - prevEnd >= 1150) {
       interludes.push({
-        startMs: vocal[i - 1].endMs + 150,
-        endMs: vocal[i].startMs - 150,
-        label: 'INTERLUDE // BEAT DROP',
+        startMs: prevEnd + 90,
+        endMs: curStart - 90,
+        label: 'LOADING',
       });
     }
+  }
+  if (lines.length > 0 && durationMs - lines[lines.length - 1].endMs >= 1500) {
+    interludes.push({
+      startMs: lines[lines.length - 1].endMs + 120,
+      endMs: durationMs - 200,
+      label: 'LOADING',
+    });
   }
 
   if (cfg.mood !== 'minimal-clean') {

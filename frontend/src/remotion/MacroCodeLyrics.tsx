@@ -188,6 +188,16 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
 
   const activeIdx = getActiveLineIndexSmooth(lines, timeMs);
   const activeLine = lines[activeIdx];
+  const activeFunctionName = useMemo(() => {
+    for (let i = activeIdx; i >= 0; i--) {
+      const ln = lines[i];
+      if (ln && ln.kind === 'declaration') {
+        const m = /\b(?:function|def)\s+([A-Za-z0-9_]+)/.exec(ln.rawCode || '');
+        if (m && m[1]) return m[1];
+      }
+    }
+    return project.meta.functionName;
+  }, [lines, activeIdx, project.meta.functionName]);
   const floatChars = getContinuousCharProgress(activeLine, timeMs);
   const activeChoreo = activeLine ? choreoByLine.get(activeLine.lineIndex) : undefined;
   const isKime = activeChoreo?.role === 'kime' || activeLine?.kind === 'error';
@@ -770,7 +780,7 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
             <span style={{ opacity: 0.5 }}>›</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
               <span style={{ color: isHologram ? '#ff6b4a' : '#c099ff', fontStyle: 'italic', fontWeight: 700 }}>ƒ</span>
-              <span>{project.meta.functionName}</span>
+              <span>{activeFunctionName}</span>
             </span>
           </div>
 

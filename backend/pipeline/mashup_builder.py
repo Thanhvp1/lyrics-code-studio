@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gc
+import hashlib
 import json
 import logging
 import math
@@ -97,6 +98,9 @@ class MashupChapterInfo:
     vocal_end_ms: int
     verified_lines: int
     total_lines: int
+    shifted_key: str = ""
+    uncovered_vocal_ms: int = 0
+    coverage_ok: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -620,7 +624,7 @@ def locate_chorus_window(
 
 
 def estimate_key_and_bpm(inst_slice_stereo: np.ndarray, sr: int = TARGET_SR) -> tuple[float, int, str]:
-    """Estimate native BPM and relative-minor pitch class (0..11) from an instrumental slice."""
+    """Estimate native BPM and relative-minor pitch class (0..11) from a band-limited instrumental slice."""
     mono = inst_slice_stereo.mean(axis=1).astype(np.float32)
     tgt = 22050
     if sr != tgt:
@@ -634,9 +638,13 @@ def estimate_key_and_bpm(inst_slice_stereo: np.ndarray, sr: int = TARGET_SR) -> 
     if not math.isfinite(bpm) or bpm < 40.0 or bpm > 220.0:
         bpm = 120.0
 
-    # Key detection via Krumhansl-Schmuckler chroma correlation
+    # Key detection via 110Hz-3600Hz band-limited Krumhansl-Schmuckler chroma correlation
+    # (prevents sub-bass kick resonance from skewing tonal center)
     try:
-        y_harm = librosa.effects.harmonic(y)
+        nyq = 0.5 * tgt
+        sos_bp = butter(3, [110.0 / nyq, min(0.48, 3600.0 / nyq)], btype="bandpass", output="sos")
+        y_bp = sosfiltfilt(sos_bp, y.astype(np.float64)).astype(np.float32)
+        y_harm = librosa.effects.harmonic(y_bp)
         chroma = librosa.feature.chroma_cqt(y=y_harm, sr=tgt)
         profile = np.mean(chroma, axis=1).astype(np.float64)
         best_corr = -1e9
@@ -662,14 +670,79 @@ def estimate_key_and_bpm(inst_slice_stereo: np.ndarray, sr: int = TARGET_SR) -> 
     return round(bpm, 2), best_minor_pc, best_label
 
 
+def camelot_step_cost(pc_prev: int, pc_cur: int) -> float:
+    """Cost of moving between two minor pitch classes on the Camelot Circle of Fifths."""
+    d = (int(pc_cur) - int(pc_prev)) % 12
+    if d == 0:
+        return 0.0   # Unison (same key)
+    if d in (5, 7):
+        return 0.6   # Perfect fourth / fifth (±1 Camelot step, shares 6/7 notes)
+    if d in (3, 9):
+        return 8.0   # Minor-third jump
+    return 50.0      # Dissonant whole-step / tritone clash
+
+
+def solve_optimal_key_chain(native_minor_pcs: list[int], max_shift: int = 2) -> list[int]:
+    """Solve globally optimal per-chapter semitone shifts in [-max_shift, +max_shift] via DP."""
+    n = len(native_minor_pcs)
+    if n == 0:
+        return []
+    shifts = list(range(-max_shift, max_shift + 1))
+    dp: list[dict[int, tuple[float, int | None]]] = [{} for _ in range(n)]
+    for s in shifts:
+        dp[0][s] = (abs(s) * 0.35, None)
+    for i in range(1, n):
+        for s_cur in shifts:
+            pc_cur = (native_minor_pcs[i] + s_cur) % 12
+            best = (1e18, None)
+            for s_prev, (prev_cost, _) in dp[i - 1].items():
+                pc_prev = (native_minor_pcs[i - 1] + s_prev) % 12
+                cand = prev_cost + camelot_step_cost(pc_prev, pc_cur) + abs(s_cur) * 0.35
+                if cand < best[0]:
+                    best = (cand, s_prev)
+            dp[i][s_cur] = best
+    end_s = min(dp[-1], key=lambda s: dp[-1][s][0])
+    out = [0] * n
+    cur: int | None = end_s
+    for i in range(n - 1, -1, -1):
+        assert cur is not None
+        out[i] = cur
+        cur = dp[i][cur][1]
+    return out
+
+
+def compute_natural_tempo_plan(
+    native_bpm: float,
+    target_bpm: float,
+    max_stretch_pct: float = 0.10,
+) -> tuple[float, float, float, bool]:
+    """Match native BPM to the closest metric subdivision of target_bpm within natural ±10% vocal bounds.
+
+    Returns (tempo_ratio, effective_bpm, grid_bpm, is_tempo_bridge).
+    """
+    multipliers = (1.0, 2.0, 0.5, 1.5, 2.0 / 3.0)
+    best_m = min(multipliers, key=lambda m: abs(target_bpm * m - native_bpm))
+    eff_target = target_bpm * best_m
+    raw_ratio = eff_target / max(40.0, native_bpm)
+    lo, hi = 1.0 - max_stretch_pct, 1.0 + max_stretch_pct
+    if lo <= raw_ratio <= hi:
+        tempo_ratio = raw_ratio
+        is_tempo_bridge = False
+    else:
+        tempo_ratio = max(lo, min(hi, raw_ratio))
+        is_tempo_bridge = True
+    effective_bpm = native_bpm * tempo_ratio
+    grid_bpm = effective_bpm / best_m
+    return round(tempo_ratio, 5), round(effective_bpm, 2), round(grid_bpm, 2), is_tempo_bridge
+
+
 def compute_tempo_and_pitch_plan(
     native_bpm: float,
     native_minor_pc: int,
     target_bpm: float,
     anchor_minor_pc: int | None,
 ) -> tuple[float, float, bool, int, int]:
-    """Compute octave-aware tempo ratio and safe ±2 semitone harmonic key shift."""
-    # Octave-aware tempo matching
+    """Backwards-compatible wrapper combining octave-aware tempo matching and safe ±2 semitone shift."""
     candidates = [target_bpm, target_bpm / 2.0, target_bpm * 2.0]
     eff_target = min(candidates, key=lambda t: abs(t - native_bpm))
     raw_ratio = eff_target / max(40.0, native_bpm)
@@ -677,13 +750,10 @@ def compute_tempo_and_pitch_plan(
         tempo_ratio = raw_ratio
         is_tempo_bridge = False
     else:
-        # Avoid unnatural vocal speedup/slowdown across huge BPM jumps (e.g. slow ballad -> 132 BPM)
         tempo_ratio = max(0.88, min(1.10, raw_ratio))
         is_tempo_bridge = True
-
     effective_bpm = native_bpm * tempo_ratio
 
-    # Safe ±2 semitone shift toward anchor key or its circle-of-fifths neighbor
     if anchor_minor_pc is None:
         shift = 0
         shifted_pc = native_minor_pc
@@ -699,6 +769,110 @@ def compute_tempo_and_pitch_plan(
         shifted_pc = (native_minor_pc + shift) % 12
 
     return round(tempo_ratio, 5), round(effective_bpm, 2), is_tempo_bridge, shift, shifted_pc
+
+
+def _clean_vietnamese_punctuation(text: str) -> str:
+    txt = unicodedata.normalize("NFC", (text or "").strip())
+    # Insert gentle pause comma for authentic doubled vocal lyric words (e.g. "sẽ sẽ yêu" -> "sẽ, sẽ yêu")
+    txt = re.sub(r"\b(sẽ)\s+(sẽ)\b", r"\1, \2", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt
+
+
+def audit_vocal_coverage(
+    vocals_core: np.ndarray,
+    aligned_segments: list[LyricSegment],
+    sr: int = TARGET_SR,
+    min_island_ms: int = 650,
+) -> tuple[int, bool]:
+    """Verify no strong active vocal island (>=650ms) inside a chapter clip is left uncovered by lyrics."""
+    if vocals_core.size == 0:
+        return 0, True
+    mono = vocals_core.mean(axis=1) if vocals_core.ndim == 2 else vocals_core
+    hop_ms = 20
+    hop = max(1, int(sr * hop_ms / 1000))
+    n_f = len(mono) // hop
+    if n_f < 10:
+        return 0, True
+    frames = mono[: n_f * hop].reshape(n_f, hop)
+    rms = np.sqrt(np.mean(frames * frames, axis=1) + 1e-12)
+    rms_db = 20.0 * np.log10(rms + 1e-9)
+    peak_db = float(np.percentile(rms_db, 98))
+    thresh_db = max(-34.0, peak_db - 21.0)
+    active = rms_db >= thresh_db
+
+    uncovered_ms = 0
+    i = 0
+    while i < n_f:
+        if not active[i]:
+            i += 1
+            continue
+        j = i + 1
+        while j < n_f and active[j]:
+            j += 1
+        dur_ms = (j - i) * hop_ms
+        if dur_ms >= min_island_ms:
+            s_ms = i * hop_ms
+            e_ms = j * hop_ms
+            ov = 0
+            for seg in aligned_segments:
+                a = max(s_ms, seg.start_ms)
+                b = min(e_ms, seg.end_ms)
+                if b > a:
+                    ov += b - a
+            if ov / float(max(1, dur_ms)) < 0.30:
+                uncovered_ms += dur_ms
+        i = j
+    return int(uncovered_ms), uncovered_ms == 0
+
+
+def _synthesize_pivot_pad(
+    length_n: int,
+    sr: int,
+    pc_prev: int,
+    pc_cur: int,
+    rms_ref: float,
+    gain_db: float = -22.0,
+) -> np.ndarray:
+    """Warm stereo ambient pivot-chord drone connecting two adjacent Camelot minor keys."""
+    if length_n < 64:
+        return np.zeros((max(0, length_n), 2), dtype=np.float32)
+    # Pick common tones shared by both natural minor scales (prefer root/fifth of incoming key)
+    prev_scale = {(pc_prev + iv) % 12 for iv in (0, 2, 3, 5, 7, 8, 10)}
+    cur_scale = {(pc_cur + iv) % 12 for iv in (0, 2, 3, 5, 7, 8, 10)}
+    common = sorted(prev_scale & cur_scale)
+    picks: list[int] = []
+    for preferred in (pc_cur, (pc_cur + 7) % 12, pc_prev, (pc_prev + 7) % 12):
+        if preferred in common and preferred not in picks:
+            picks.append(preferred)
+    if not picks:
+        picks = [pc_cur, (pc_cur + 7) % 12]
+    picks = picks[:2]
+
+    t = np.arange(length_n, dtype=np.float64) / float(sr)
+    l_sig = np.zeros(length_n, dtype=np.float64)
+    r_sig = np.zeros(length_n, dtype=np.float64)
+    for k, pc in enumerate(picks):
+        midi_base = 48 + (pc % 12)  # C3..B3 warm pad octave
+        if midi_base > 57:
+            midi_base -= 12
+        freq = 440.0 * (2.0 ** ((midi_base - 69.0) / 12.0))
+        detune = 1.0025 if k == 0 else 0.9975
+        w_l = 0.65 * np.sin(2.0 * math.pi * freq * t) + 0.25 * np.sin(2.0 * math.pi * (freq * 2.0) * t)
+        w_r = 0.65 * np.sin(2.0 * math.pi * (freq * detune) * t) + 0.25 * np.sin(2.0 * math.pi * (freq * 2.0 * detune) * t)
+        l_sig += w_l
+        r_sig += w_r
+
+    nyq = 0.5 * sr
+    sos_lp = butter(3, min(0.45, 1100.0 / nyq), btype="lowpass", output="sos")
+    pad = np.stack([l_sig, r_sig], axis=1)
+    pad = sosfiltfilt(sos_lp, pad, axis=0)
+    env = (np.sin(math.pi * np.linspace(0.0, 1.0, length_n, dtype=np.float64)) ** 2)[:, None]
+    pad *= env
+    cur_rms = float(np.sqrt(np.mean(pad * pad) + 1e-12))
+    target_rms = max(0.002, rms_ref * float(10.0 ** (gain_db / 20.0)))
+    pad *= target_rms / max(1e-9, cur_rms)
+    return pad.astype(np.float32)
 
 
 def _build_atempo_chain(ratio: float) -> str:
@@ -733,7 +907,6 @@ def stretch_and_pitch_stem(
             f"transients=crisp:detector=compound:formant=preserved,aresample={target_sr}"
         )
     else:
-        # Portable fallback without librubberband
         net_tempo = tempo_ratio / pitch_ratio
         af = f"asetrate={target_sr}*{pitch_ratio:.6f},aresample={target_sr},{_build_atempo_chain(net_tempo)}"
 
@@ -762,21 +935,13 @@ def stretch_and_pitch_stem(
 def mix_stem_aware_mashup(
     chapter_arrays: list[dict[str, Any]],
     sr: int = TARGET_SR,
-    target_bpm: float = 132.0,
-    crossfade_beats: float = 4.0,
+    target_bpm: float = 88.0,
+    crossfade_beats: float = 8.0,
     target_lufs: float = -14.0,
-    min_vocal_gap_sec: float = 1.18,
+    min_vocal_gap_sec: float = 2.45,
 ) -> dict[str, Any]:
-    """Mix stretched (vocals, inst) chapter arrays with zero vocal overlap, bass-swap EQ, and -14 LUFS mastering.
-
-    Each element of `chapter_arrays` contains:
-      - vocals: float32 (N, 2)
-      - inst: float32 (N, 2)
-      - segments: list[LyricSegment] (relative to chapter start, ms)
-      - effective_bpm: float
-      - is_tempo_bridge: bool
-      - title: str
-      - meta: dict (extra report fields)
+    """Mix stretched (vocals, inst) chapter arrays with zero vocal overlap, 3-band EQ crossfade,
+    ambient pivot-chord glue pad, shared stereo hall echo, and zero-sample-shift -14 LUFS mastering.
     """
     if not chapter_arrays:
         raise ValueError("No chapters provided to mix_stem_aware_mashup")
@@ -800,7 +965,6 @@ def mix_stem_aware_mashup(
         v = v * g_bal
         ins = ins * g_bal
 
-        # Trim excessive silent/dead head & tail around vocal phrases
         if segs:
             first_ms = max(0, segs[0].start_ms)
             last_ms = min(int(n * 1000.0 / sr), segs[-1].end_ms)
@@ -808,8 +972,8 @@ def mix_stem_aware_mashup(
             first_ms = 0
             last_ms = int(n * 1000.0 / sr)
 
-        max_pre_ms = 1400 if idx == 0 else 2100
-        max_post_ms = 2600 if idx == n_ch - 1 else 2200
+        max_pre_ms = 1800 if idx == 0 else 2800
+        max_post_ms = 3200 if idx == n_ch - 1 else 7000
         trim_head_ms = max(0, first_ms - max_pre_ms)
         trim_tail_ms = min(int(n * 1000.0 / sr), last_ms + max_post_ms)
 
@@ -848,20 +1012,19 @@ def mix_stem_aware_mashup(
         lv_s = int(round((shifted_segs[-1].end_ms if shifted_segs else len(v_trim) * 1000.0 / sr) * sr / 1000.0))
         lv_s = min(len(v_trim), max(fv_s + int(0.05 * sr), lv_s))
 
-        # Subtle outgoing vocal echo tail strictly inside chapter tail
-        beat_period_sec = 60.0 / max(50.0, float(ch.get("effective_bpm") or target_bpm))
+        # Shared stereo hall echo decay on outgoing vocal tail
+        grid_bpm = float(ch.get("grid_bpm") or ch.get("effective_bpm") or target_bpm)
+        beat_period_sec = 60.0 / max(50.0, grid_bpm)
         if idx < n_ch - 1:
-            # Gate vocal dry stem cleanly after last syllable + 60ms release over 180ms
-            g_end0 = min(len(v_trim), lv_s + int(round(0.06 * sr)))
-            g_fade = min(len(v_trim) - g_end0, int(round(0.18 * sr)))
+            g_end0 = min(len(v_trim), lv_s + int(round(0.08 * sr)))
+            g_fade = min(len(v_trim) - g_end0, int(round(0.20 * sr)))
             if g_fade > 1:
                 v_trim[g_end0 : g_end0 + g_fade] *= np.cos(
                     0.5 * math.pi * np.linspace(0.0, 1.0, g_fade, dtype=np.float32)
                 )[:, None]
                 v_trim[g_end0 + g_fade :] = 0.0
-            v_trim = _add_stereo_echo_tail(v_trim, sr, beat_period_sec=beat_period_sec, gain_db=-19.0, taps=2)
+            v_trim = _add_stereo_echo_tail(v_trim, sr, beat_period_sec=beat_period_sec, gain_db=-18.5, taps=3)
         if idx > 0:
-            # Mute incoming vocal bleed completely until 140ms before first sung syllable
             g_in1 = max(0, fv_s - int(round(0.01 * sr)))
             g_in0 = max(0, fv_s - int(round(0.14 * sr)))
             v_trim[:g_in0] = 0.0
@@ -870,6 +1033,8 @@ def mix_stem_aware_mashup(
                     0.5 * math.pi * np.linspace(0.0, 1.0, g_in1 - g_in0, dtype=np.float32)
                 )[:, None]
 
+        ch_meta = dict(ch.get("meta") or {})
+        shifted_pc = int((ch_meta.get("native_minor_pc", 9) + ch_meta.get("pitch_shift_semitones", 0)) % 12)
         prepared.append(
             {
                 "vocals": v_trim,
@@ -878,14 +1043,18 @@ def mix_stem_aware_mashup(
                 "first_vocal_samp": fv_s,
                 "last_vocal_samp": lv_s,
                 "effective_bpm": float(ch.get("effective_bpm") or target_bpm),
+                "grid_bpm": grid_bpm,
+                "shifted_pc": shifted_pc,
                 "is_tempo_bridge": bool(ch.get("is_tempo_bridge", False)),
                 "title": str(ch.get("title") or f"chapter_{idx + 1}"),
-                "meta": dict(ch.get("meta") or {}),
+                "meta": ch_meta,
             }
         )
 
-    # Compute beat-snapped placement offsets satisfying zero vocal overlap
-    xfade_sec = max(1.35, min(2.4, float(crossfade_beats) * 60.0 / max(90.0, float(target_bpm))))
+    # Beat-snapped 8-beat crossfade placement satisfying zero vocal overlap (safe clamp for short unit-test clips)
+    min_ch_dur_sec = min(len(ch["inst"]) / float(sr) for ch in prepared)
+    raw_xfade_sec = max(3.4, min(5.6, float(crossfade_beats) * 60.0 / max(65.0, float(target_bpm))))
+    xfade_sec = min(raw_xfade_sec, max(1.35, min_ch_dur_sec * 0.42))
     xfade_n = int(round(xfade_sec * sr))
     min_gap_n = int(round(min_vocal_gap_sec * sr))
 
@@ -901,8 +1070,7 @@ def mix_stem_aware_mashup(
         min_safe_off = prev_last_v + min_gap_n - cur["first_vocal_samp"]
         raw_off = max(ideal_off, min_safe_off)
 
-        # Snap placement to nearest beat grid period of previous chapter while respecting vocal gap
-        beat_n = max(1, int(round((60.0 / max(50.0, prev["effective_bpm"])) * sr)))
+        beat_n = max(1, int(round((60.0 / max(50.0, prev["grid_bpm"])) * sr)))
         delta_beats = round((raw_off - prev_off) / float(beat_n))
         snapped_off = prev_off + int(delta_beats * beat_n)
         if snapped_off + cur["first_vocal_samp"] < prev_last_v + min_gap_n:
@@ -914,8 +1082,15 @@ def mix_stem_aware_mashup(
     inst_bus = np.zeros((total_n, 2), dtype=np.float32)
 
     nyq = 0.5 * sr
-    sos_bass_cut = butter(4, min(0.45, 220.0 / nyq), btype="highpass", output="sos")
-    sos_lp_bridge = butter(4, min(0.45, 680.0 / nyq), btype="lowpass", output="sos")
+    sos_low = butter(4, min(0.45, 200.0 / nyq), btype="lowpass", output="sos")
+    sos_high = butter(4, min(0.45, 3500.0 / nyq), btype="highpass", output="sos")
+
+    def _split_3band(buf: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        b64 = buf.astype(np.float64)
+        lo = sosfiltfilt(sos_low, b64, axis=0)
+        hi = sosfiltfilt(sos_high, b64, axis=0)
+        mid = b64 - lo - hi
+        return lo, mid, hi
 
     transition_reports: list[dict[str, Any]] = []
 
@@ -925,64 +1100,68 @@ def mix_stem_aware_mashup(
         voc_seg = ch["vocals"].copy()
         seg_n = len(inst_seg)
 
-        # Crossfade IN from previous chapter
+        # 3-band complementary EQ fade-IN from previous chapter
         if idx > 0:
             prev = prepared[idx - 1]
             prev_end = offsets[idx - 1] + len(prev["inst"])
             ov_len = max(0, min(seg_n, prev_end - off))
-            if ov_len > 16:
-                p = np.linspace(0.0, 1.0, ov_len, dtype=np.float32)
-                fade_in = np.sin(0.5 * math.pi * p)[:, None]
-                inst_seg[:ov_len] *= fade_in
+            if ov_len > 32:
+                p = np.linspace(0.0, 1.0, ov_len, dtype=np.float64)
+                lo, mid, hi = _split_3band(inst_seg[:ov_len])
+                g_lo = np.sin(0.5 * math.pi * np.clip((p - 0.18) / 0.82, 0.0, 1.0))[:, None]
+                g_mid = np.sin(0.5 * math.pi * p)[:, None]
+                g_hi = np.sin(0.5 * math.pi * p)[:, None]
+                inst_seg[:ov_len] = (lo * g_lo + mid * g_mid + hi * g_hi).astype(np.float32)
             else:
-                # Minimal anti-click ramp if zero overlap
-                ram = min(seg_n, int(0.04 * sr))
+                ram = min(seg_n, int(0.05 * sr))
                 inst_seg[:ram] *= np.sin(0.5 * math.pi * np.linspace(0.0, 1.0, ram, dtype=np.float32))[:, None]
 
-        # Crossfade OUT into next chapter
+        # 3-band complementary EQ fade-OUT + Ambient Pivot-Chord Pad into next chapter
         if idx < n_ch - 1:
             nxt = prepared[idx + 1]
             nxt_off = offsets[idx + 1]
             ov_len = max(0, min(seg_n, (off + seg_n) - nxt_off))
-            if ov_len > 16:
+            if ov_len > 32:
                 ov_start = seg_n - ov_len
-                p = np.linspace(0.0, 1.0, ov_len, dtype=np.float32)
-                fade_out = np.cos(0.5 * math.pi * p)[:, None]
-                dry_tail = inst_seg[ov_start:].astype(np.float64)
+                p = np.linspace(0.0, 1.0, ov_len, dtype=np.float64)
+                lo, mid, hi = _split_3band(inst_seg[ov_start:])
+                g_lo = np.cos(0.5 * math.pi * np.clip(p * 1.45, 0.0, 1.0))[:, None]
+                g_mid = np.cos(0.5 * math.pi * p)[:, None]
+                g_hi = np.cos(0.5 * math.pi * np.clip(p * 1.25, 0.0, 1.0))[:, None]
+                swapped = (lo * g_lo + mid * g_mid + hi * g_hi).astype(np.float32)
+
+                # Ambient Pivot-Chord Pad (-22 dB) melting shared harmonic tones across the seam
+                local_rms = float(np.sqrt(np.mean(inst_seg[ov_start:] ** 2) + 1e-12))
+                pad = _synthesize_pivot_pad(ov_len, sr, ch["shifted_pc"], nxt["shifted_pc"], rms_ref=local_rms, gain_db=-22.0)
                 if nxt["is_tempo_bridge"]:
-                    # DJ filter sweep + gentle echo bridge into slower emotional finale
-                    lp_tail = sosfiltfilt(sos_lp_bridge, dry_tail, axis=0).astype(np.float32)
-                    blend = np.clip(p * 1.15, 0.0, 1.0)[:, None]
-                    swapped = (dry_tail.astype(np.float32) * (1.0 - blend) + lp_tail * blend) * fade_out
                     swapped = _add_stereo_echo_tail(
                         swapped,
                         sr,
-                        beat_period_sec=60.0 / max(50.0, ch["effective_bpm"]),
-                        gain_db=-16.0,
+                        beat_period_sec=60.0 / max(50.0, ch["grid_bpm"]),
+                        gain_db=-18.0,
                         taps=2,
                         hp_hz=260.0,
                         lp_hz=2200.0,
                     )
-                else:
-                    # Clean bass-swap (fade sub-220Hz kick early to prevent muddy double-bass)
-                    hp_tail = sosfiltfilt(sos_bass_cut, dry_tail, axis=0).astype(np.float32)
-                    swap_mix = np.clip(p * 1.6, 0.0, 1.0)[:, None]
-                    swapped = (dry_tail.astype(np.float32) * (1.0 - swap_mix) + hp_tail * swap_mix) * fade_out
-                inst_seg[ov_start:] = swapped
+                inst_seg[ov_start:] = swapped + pad
             else:
-                ram = min(seg_n, int(0.18 * sr))
+                ram = min(seg_n, int(0.22 * sr))
                 inst_seg[-ram:] *= np.cos(0.5 * math.pi * np.linspace(0.0, 1.0, ram, dtype=np.float32))[:, None]
 
             prev_v_end_ms = int(round((off + ch["last_vocal_samp"]) * 1000.0 / sr))
             nxt_v_start_ms = int(round((nxt_off + nxt["first_vocal_samp"]) * 1000.0 / sr))
+            step_cost = camelot_step_cost(ch["shifted_pc"], nxt["shifted_pc"])
             transition_reports.append(
                 {
                     "from": ch["title"],
                     "to": nxt["title"],
+                    "fromKey": f"{_PITCH_NAMES[ch['shifted_pc']]}m",
+                    "toKey": f"{_PITCH_NAMES[nxt['shifted_pc']]}m",
+                    "camelotCost": round(step_cost, 2),
                     "crossfadeMs": int(round(ov_len * 1000.0 / sr)),
                     "vocalGapMs": nxt_v_start_ms - prev_v_end_ms,
                     "vocalOverlapMs": max(0, prev_v_end_ms - nxt_v_start_ms),
-                    "mode": "dj_lp_bridge" if nxt["is_tempo_bridge"] else "bass_swap_4beat",
+                    "mode": "eq3_pivot_pad_bridge" if nxt["is_tempo_bridge"] else "eq3_pivot_pad_8beat",
                 }
             )
 
@@ -997,7 +1176,6 @@ def mix_stem_aware_mashup(
         ceiling_db=-1.0,
     )
 
-    # Shift all segment timelines into unified mashup milliseconds
     unified_segments: list[LyricSegment] = []
     chapter_timings: list[dict[str, Any]] = []
     for idx, ch in enumerate(prepared):
@@ -1064,6 +1242,103 @@ def _write_analysis_16k(master_wav: Path, out_16k_wav: Path) -> None:
     sf.write(str(out_16k_wav), mono, 16000, subtype="PCM_16")
 
 
+def _transcribe_island_segments(
+    whisper_model: Any,
+    vocals_core_wav: Path,
+    language: str = "vi",
+) -> list[LyricSegment]:
+    """Transcribe active vocal islands with vad_filter=False per tight island to eliminate 30s boilerplate dropouts."""
+    data, sr = sf.read(str(vocals_core_wav), dtype="float32", always_2d=True)
+    mono = data.mean(axis=1)
+    if int(sr) != 16000:
+        g = math.gcd(int(sr), 16000)
+        audio_16k = resample_poly(mono, 16000 // g, int(sr) // g).astype(np.float32)
+    else:
+        audio_16k = mono.astype(np.float32)
+    audio_16k = np.ascontiguousarray(audio_16k, dtype=np.float32)
+    total_ms = int(round(len(audio_16k) * 1000.0 / 16000.0))
+
+    rms_db, thresh_db, hop_ms = compute_vocal_activity_mask(vocals_core_wav)
+    islands = detect_vocal_islands(
+        rms_db,
+        thresh_db,
+        hop_ms,
+        total_ms,
+        min_silence_ms=620,
+        min_active_ms=260,
+        pad_ms=220,
+        max_island_ms=22000,
+    )
+    if not islands:
+        islands = [(0, total_ms)]
+
+    all_segs: list[LyricSegment] = []
+    for is_ms, ie_ms in islands:
+        s0 = max(0, int(is_ms * 16))
+        s1 = min(len(audio_16k), max(s0 + 1600, int(ie_ms * 16)))
+        clip = np.ascontiguousarray(audio_16k[s0:s1], dtype=np.float32)
+        if len(clip) < 1600:
+            continue
+        segs_gen, _ = whisper_model.transcribe(
+            clip,
+            language=language,
+            word_timestamps=True,
+            condition_on_previous_text=False,
+            beam_size=2,
+            temperature=(0.0, 0.2),
+            vad_filter=False,
+            no_speech_threshold=0.62,
+            log_prob_threshold=-1.35,
+        )
+        for seg in segs_gen:
+            text = unicodedata.normalize("NFC", (seg.text or "").strip())
+            if not text or _HALLUC_RE.search(text):
+                continue
+            seg_s = is_ms + max(0, int(round(seg.start * 1000.0)))
+            seg_e = is_ms + max(int(round(seg.start * 1000.0)) + 50, int(round(seg.end * 1000.0)))
+            words: list[WordTiming] = []
+            if getattr(seg, "words", None):
+                for w in seg.words:
+                    wt = unicodedata.normalize("NFC", (w.word or "").strip())
+                    if not wt:
+                        continue
+                    ws = is_ms + max(0, int(round(w.start * 1000.0)))
+                    we = is_ms + max(int(round(w.start * 1000.0)) + 25, int(round(w.end * 1000.0)))
+                    words.append(WordTiming(word=wt, start_ms=ws, end_ms=we, confidence=float(getattr(w, "probability", 0.85))))
+            if not words:
+                toks = text.split()
+                step = max(40, (seg_e - seg_s) // max(1, len(toks)))
+                words = [WordTiming(t, seg_s + idx * step, seg_s + (idx + 1) * step, 0.7) for idx, t in enumerate(toks)]
+            all_segs.append(
+                LyricSegment(
+                    index=len(all_segs),
+                    start_ms=words[0].start_ms,
+                    end_ms=words[-1].end_ms,
+                    text=text,
+                    raw_asr_text=text,
+                    words=words,
+                    is_english=is_probably_english(text),
+                )
+            )
+
+    all_segs.sort(key=lambda s: (s.start_ms, s.end_ms))
+    deduped: list[LyricSegment] = []
+    for seg in all_segs:
+        if deduped:
+            prev = deduped[-1]
+            ov = prev.end_ms - seg.start_ms
+            if ov > 220 and fuzz.ratio(normalize_text(prev.text, True), normalize_text(seg.text, True)) >= 80:
+                continue
+            if seg.start_ms < prev.end_ms:
+                new_s = min(seg.end_ms - 60, prev.end_ms)
+                if new_s >= seg.end_ms - 60:
+                    continue
+                seg.start_ms = new_s
+        seg.index = len(deduped)
+        deduped.append(seg)
+    return deduped
+
+
 def run_mashup_pipeline(
     specs: list[MashupTrackSpec],
     projects_root: Path,
@@ -1071,17 +1346,20 @@ def run_mashup_pipeline(
     project_id: str,
     title: str = "Mashup 4 Bài Hát",
     artist: str = "Lyrics Code Studio V4.1",
-    target_bpm: float = 132.0,
-    crossfade_beats: float = 4.0,
+    target_bpm: float = 88.0,
+    crossfade_beats: float = 8.0,
     lang: str = "ts",
     preset: str = "macro-3d-vscode",
     aspect: str = "9:16",
     fps: int = 60,
     whisper_model_size: str = "large-v3-turbo",
-    visual_mode: str = "hybrid",
+    visual_mode: str = "code3d",
+    min_vocal_gap_sec: float = 2.45,
     on_progress: ProgressCallback | None = None,
 ) -> dict[str, Any]:
-    """End-to-end multi-song DSP mashup builder producing master_audio.wav, project.json & jizura_project.json."""
+    """End-to-end multi-song DSP mashup builder with DP Camelot key matching, 8-beat 3-band EQ
+    crossfades, pivot-chord pad glue, and vocal-island verified lyric alignment.
+    """
     ensure_runtime_env()
     if len(specs) < 2:
         raise ValueError("Cần ít nhất 2 bài hát để tạo mashup.")
@@ -1098,7 +1376,6 @@ def run_mashup_pipeline(
     sources_cache = cache_dir / "mashup_sources"
     sources_cache.mkdir(parents=True, exist_ok=True)
 
-    # Save spec for deterministic re-runs
     (project_dir / "mashup_spec.json").write_text(
         json.dumps(
             {
@@ -1124,11 +1401,26 @@ def run_mashup_pipeline(
     ingested: list[dict[str, Any]] = []
     for i, sp in enumerate(specs):
         report("ingest", 5 + i * 7, f"[1/6] Tải & tách vocal ({i + 1}/{len(specs)}): {sp.title}...")
-        track_dir = sources_cache / _slug(f"{sp.title}-{sp.artist}")
+        legacy_dir = sources_cache / _slug(f"{sp.title}-{sp.artist}")
+        legacy_meta = legacy_dir / "meta.json"
+        use_legacy = False
+        if legacy_meta.exists() and (legacy_dir / "master_audio.wav").exists():
+            try:
+                use_legacy = json.loads(legacy_meta.read_text(encoding="utf-8")).get("source") == sp.source
+            except Exception:
+                use_legacy = False
+        if use_legacy:
+            track_dir = legacy_dir
+        else:
+            src_hash = hashlib.sha1(sp.source.encode("utf-8")).hexdigest()[:8]
+            track_dir = sources_cache / f"{_slug(sp.title)}-{src_hash}"
         master_cached = track_dir / "master_audio.wav"
         meta_cached = track_dir / "meta.json"
+        cached_ok = False
         if master_cached.exists() and meta_cached.exists():
             md = json.loads(meta_cached.read_text(encoding="utf-8"))
+            cached_ok = md.get("source") == sp.source
+        if cached_ok:
             allowed = set(MediaInfo.__dataclass_fields__.keys())
             media_info = MediaInfo(**{k: v for k, v in md.items() if k in allowed})
             media_info.master_audio_path = str(master_cached)
@@ -1146,34 +1438,30 @@ def run_mashup_pipeline(
         ref = fetch_chapter_reference(sp, cache_dir=cache_dir)
         ingested.append({"spec": sp, "media": media_info, "vocals": voc_wav, "inst": inst_wav, "ref": ref})
 
-    # Phase 2: Load ONE shared faster-whisper model to locate choruses & transcribe stretched chapters
-    report("chorus", 34, "[2/6] Đang tải mô hình Whisper & định vị điệp khúc chuẩn từng bài...")
+    # Phase 2: Load ONE shared faster-whisper model, locate/slice windows, solve GLOBAL Camelot key chain
+    report("chorus", 34, "[2/6] Đang tải mô hình Whisper & phân tích cung nhạc toàn cục...")
     whisper_model, model_tag = _load_whisper_with_fallback(whisper_model_size, prefer_cuda=True)
     logger.info("Shared Whisper loaded for mashup: %s", model_tag)
 
-    chapter_raw: list[dict[str, Any]] = []
-    anchor_minor_pc: int | None = None
-
+    sliced_meta: list[dict[str, Any]] = []
     for i, item in enumerate(ingested):
         sp: MashupTrackSpec = item["spec"]
         ref: ReferenceCandidate = item["ref"]
-        report("chorus", 38 + i * 7, f"[3/6] Phân tích điệp khúc, BPM & cung nhạc ({i + 1}/{len(ingested)}): {sp.title}...")
-        if sp.start_sec is not None and sp.anchor_lyrics:
+        report("chorus", 36 + i * 4, f"[3/6] Cắt điệp khúc & đo BPM/tone ({i + 1}/{len(ingested)}): {sp.title}...")
+        if sp.start_sec is not None:
             win_s = max(0.0, float(sp.start_sec))
             v_info = sf.info(str(item["vocals"]))
             win_e = min(float(v_info.duration), win_s + max(6.0, float(sp.duration_sec or 18.0)))
-            located_segs: list[LyricSegment] = []
         else:
-            win_s, win_e, located_segs = locate_chorus_window(sp, item["vocals"], item["inst"], ref, whisper_model)
+            win_s, win_e, _ = locate_chorus_window(sp, item["vocals"], item["inst"], ref, whisper_model)
 
-        # Slice raw stems at 48kHz with 2.6s instrumental overhang on non-final chapters
-        # so the 4-beat (~1.82s) bass-swap DJ crossfade stays rich while vocals never overlap!
+        # Slice raw stems at 48kHz with 4.8s instrumental overhang on non-final chapters for 8-beat EQ crossfade
         v_full = _read_stereo_resampled(item["vocals"], TARGET_SR)
         i_full = _read_stereo_resampled(item["inst"], TARGET_SR)
         max_len = min(len(v_full), len(i_full))
         s0 = max(0, int(round(win_s * TARGET_SR)))
         s1_v = min(max_len, int(round(win_e * TARGET_SR)))
-        extra_tail_n = int(round(2.6 * TARGET_SR)) if i < len(ingested) - 1 else 0
+        extra_tail_n = int(round(7.2 * TARGET_SR)) if i < len(ingested) - 1 else int(round(2.4 * TARGET_SR))
         s1_i = min(max_len, s1_v + extra_tail_n)
         v_slice_core = v_full[s0:s1_v]
         i_slice = i_full[s0:s1_i]
@@ -1188,39 +1476,101 @@ def run_mashup_pipeline(
         sf.write(str(v_raw_p), v_slice, TARGET_SR, subtype="FLOAT")
         sf.write(str(i_raw_p), i_slice, TARGET_SR, subtype="FLOAT")
 
-        i_bpm_probe = i_full[s0:s1_v]
-        native_bpm, minor_pc, key_label = estimate_key_and_bpm(i_bpm_probe, sr=TARGET_SR)
-        tempo_ratio, eff_bpm, is_bridge, shift_st, shifted_pc = compute_tempo_and_pitch_plan(
-            native_bpm=native_bpm,
-            native_minor_pc=minor_pc,
-            target_bpm=target_bpm,
-            anchor_minor_pc=anchor_minor_pc,
+        native_bpm, minor_pc, key_label = estimate_key_and_bpm(i_full[s0:s1_v], sr=TARGET_SR)
+        sliced_meta.append(
+            {
+                "spec": sp,
+                "ref": ref,
+                "win_s": round(win_s, 3),
+                "win_e": round(win_e, 3),
+                "v_raw_p": v_raw_p,
+                "i_raw_p": i_raw_p,
+                "v_core_raw_len": len(v_slice_core),
+                "native_bpm": native_bpm,
+                "native_minor_pc": minor_pc,
+                "native_key": key_label,
+            }
         )
-        if anchor_minor_pc is None:
-            anchor_minor_pc = shifted_pc
+
+    # Solve globally optimal Camelot Circle-of-Fifths shifts across all chapters (0 dissonant clashes!)
+    optimal_shifts = solve_optimal_key_chain([m["native_minor_pc"] for m in sliced_meta], max_shift=2)
+    logger.info(
+        "Optimal Camelot key chain: %s",
+        " -> ".join(
+            f"{m['native_key']}({s:+d}st=>{_PITCH_NAMES[(m['native_minor_pc'] + s) % 12]}m)"
+            for m, s in zip(sliced_meta, optimal_shifts)
+        ),
+    )
+
+    chapter_raw: list[dict[str, Any]] = []
+    for i, (m, shift_st) in enumerate(zip(sliced_meta, optimal_shifts)):
+        sp = m["spec"]
+        ref = m["ref"]
+        tempo_ratio, eff_bpm, grid_bpm, is_bridge = compute_natural_tempo_plan(
+            native_bpm=m["native_bpm"],
+            target_bpm=target_bpm,
+            max_stretch_pct=0.10,
+        )
+        shifted_pc = (m["native_minor_pc"] + shift_st) % 12
+        shifted_key_label = f"{_PITCH_NAMES[shifted_pc]}m"
 
         v_str_p = work_dir / f"ch{i + 1}_vocals.wav"
         i_str_p = work_dir / f"ch{i + 1}_inst.wav"
-        stretch_and_pitch_stem(v_raw_p, v_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
-        stretch_and_pitch_stem(i_raw_p, i_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
+        stretch_and_pitch_stem(m["v_raw_p"], v_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
+        stretch_and_pitch_stem(m["i_raw_p"], i_str_p, tempo_ratio=tempo_ratio, semitones=shift_st, target_sr=TARGET_SR)
 
-        v_str_dur_ms = int(round((len(v_slice_core) / float(TARGET_SR)) * 1000.0 / max(0.5, tempo_ratio)))
+        # Save core vocal slice (without silent overhang) for island transcription & vocal coverage audit
+        v_str_np, _ = sf.read(str(v_str_p), dtype="float32", always_2d=True)
+        v_core_n = min(len(v_str_np), max(int(0.5 * TARGET_SR), int(round(m["v_core_raw_len"] / max(0.5, tempo_ratio)))))
+        v_core_str_np = v_str_np[:v_core_n]
+        v_core_str_p = work_dir / f"ch{i + 1}_vocals_core.wav"
+        sf.write(str(v_core_str_p), v_core_str_np, TARGET_SR, subtype="FLOAT")
+        v_str_dur_ms = int(round(v_core_n * 1000.0 / TARGET_SR))
+
+        # Audio-first vocal-island transcription + LRCLIB/anchor reconciliation (never blind-seed!)
+        report("verify", 52 + i * 4, f"[3/6] Kiểm định lời hát theo phổ vocal thực tế ({i + 1}/{len(sliced_meta)}): {sp.title}...")
+        ch_asr = _transcribe_island_segments(whisper_model, v_core_str_p, language="vi")
+        ref_cands: list[ReferenceCandidate] = []
+        if sp.anchor_lyrics:
+            ref_cands.append(
+                ReferenceCandidate(
+                    source="manual_file",
+                    track_name=sp.title,
+                    artist_name=sp.artist,
+                    plain_lyrics="\n".join(sp.anchor_lyrics),
+                )
+            )
+        if ref.lines():
+            ref_cands.append(ref)
+        ch_ver = reconcile_asr_with_reference(ch_asr, ref_cands, language="vi")
+
+        # Fallback if Whisper islands returned zero segments or dropped an active vocal chunk (>=2.2s uncovered)
         track_lbl = f"{sp.title} - {sp.artist}".strip(" -")
-
-        if sp.start_sec is not None and sp.anchor_lyrics:
-            # Seed canonical NFC anchor lyrics cleanly across active vocal window for stable-ts forced alignment
-            clean_lines = [unicodedata.normalize("NFC", ln.strip()) for ln in sp.anchor_lyrics if ln.strip()]
+        prelim_uncov_ms, _ = audit_vocal_coverage(v_core_str_np, ch_ver.segments, sr=TARGET_SR)
+        asr_dropped_chunk = bool(
+            sp.anchor_lyrics
+            and (not ch_ver.segments or (prelim_uncov_ms >= 2200 and len(ch_ver.segments) < len(sp.anchor_lyrics)))
+        )
+        if asr_dropped_chunk:
+            logger.warning(
+                "[%s] Island ASR incomplete (%d/%d lines, uncovered=%dms); seeding anchor_lyrics for stable-ts forced alignment.",
+                sp.title,
+                len(ch_ver.segments),
+                len(sp.anchor_lyrics),
+                prelim_uncov_ms,
+            )
+            clean_lines = [_clean_vietnamese_punctuation(ln) for ln in sp.anchor_lyrics if ln.strip()]
             weights = [max(4, len(ln)) for ln in clean_lines]
             w_tot = sum(weights)
             seeded: list[LyricSegment] = []
             cur_ms = 200
-            usable_ms = max(1200, v_str_dur_ms - 450)
+            usable_ms = max(1200, v_str_dur_ms - 400)
             for li, (ln_txt, lw) in enumerate(zip(clean_lines, weights)):
                 dur_l = max(450, int(round(usable_ms * lw / w_tot)))
-                end_l = min(v_str_dur_ms - 100, cur_ms + dur_l) if li < len(clean_lines) - 1 else max(cur_ms + 450, v_str_dur_ms - 150)
+                end_l = min(v_str_dur_ms - 100, cur_ms + dur_l) if li < len(clean_lines) - 1 else max(cur_ms + 450, v_str_dur_ms - 120)
                 toks = ln_txt.split()
                 step = max(40, (end_l - cur_ms) // max(1, len(toks)))
-                words = [WordTiming(t, cur_ms + ti * step, cur_ms + (ti + 1) * step, 0.95) for ti, t in enumerate(toks)]
+                words = [WordTiming(t, cur_ms + ti * step, cur_ms + (ti + 1) * step, 0.90) for ti, t in enumerate(toks)]
                 seeded.append(
                     LyricSegment(
                         index=li,
@@ -1230,7 +1580,7 @@ def run_mashup_pipeline(
                         raw_asr_text=ln_txt,
                         words=words,
                         source="reference_verified",
-                        match_score=99.0,
+                        match_score=95.0,
                         matched_track=track_lbl,
                         is_english=is_probably_english(ln_txt),
                     )
@@ -1241,78 +1591,36 @@ def run_mashup_pipeline(
                 segments=seeded,
                 identified_tracks=[{"track_name": sp.title, "artist_name": sp.artist}],
                 queries_used=[sp.source],
-                sources_queried=["lrclib", "manual_anchor"],
-                overall_confidence=99.0,
+                sources_queried=["lrclib", "manual_anchor_fallback"],
+                overall_confidence=95.0,
                 verified_line_count=len(seeded),
                 total_line_count=len(seeded),
                 dropped_hallucinations=0,
             )
-        else:
-            # Prefer scaled located_segs from full-track Whisper pass (avoids 30s-window boilerplate hallucination!)
-            scaled_segs: list[LyricSegment] = []
-            win_s_ms = win_s * 1000.0
-            for si, s in enumerate(located_segs):
-                ns = max(0, int(round((s.start_ms - win_s_ms) / max(0.5, tempo_ratio))))
-                ne = max(ns + 80, min(v_str_dur_ms, int(round((s.end_ms - win_s_ms) / max(0.5, tempo_ratio)))))
-                nw = [
-                    WordTiming(
-                        word=w.word,
-                        start_ms=max(0, int(round((w.start_ms - win_s_ms) / max(0.5, tempo_ratio)))),
-                        end_ms=max(30, min(v_str_dur_ms, int(round((w.end_ms - win_s_ms) / max(0.5, tempo_ratio))))),
-                        confidence=w.confidence,
-                    )
-                    for w in s.words
-                ]
-                scaled_segs.append(
-                    LyricSegment(
-                        index=si,
-                        start_ms=ns,
-                        end_ms=ne,
-                        text=s.text,
-                        raw_asr_text=s.raw_asr_text,
-                        words=nw,
-                        source=s.source,
-                        match_score=s.match_score,
-                        matched_track=track_lbl,
-                        is_english=s.is_english,
-                    )
-                )
-            if len(scaled_segs) >= 2:
-                vc = sum(1 for s in scaled_segs if s.source != "asr")
-                ch_ver = VerifiedLyricsResult(
-                    language="vi",
-                    segments=scaled_segs,
-                    identified_tracks=[{"track_name": sp.title, "artist_name": sp.artist}],
-                    queries_used=[sp.source],
-                    sources_queried=["lrclib", "faster-whisper"],
-                    overall_confidence=(sum(s.match_score for s in scaled_segs if s.source != "asr") / max(1, vc)),
-                    verified_line_count=vc,
-                    total_line_count=len(scaled_segs),
-                    dropped_hallucinations=0,
-                )
-            else:
-                ch_asr = _transcribe_wav_range(whisper_model, v_str_p, start_sec=0.0, end_sec=None, language="vi", beam_size=2)
-                ch_ver = reconcile_asr_with_reference(ch_asr, [ref], language="vi")
+
         chapter_raw.append(
             {
                 "spec": sp,
                 "ref": ref,
-                "win_s": round(win_s, 3),
-                "win_e": round(win_e, 3),
-                "native_bpm": native_bpm,
+                "win_s": m["win_s"],
+                "win_e": m["win_e"],
+                "native_bpm": m["native_bpm"],
                 "effective_bpm": eff_bpm,
+                "grid_bpm": grid_bpm,
                 "tempo_ratio": tempo_ratio,
                 "is_tempo_bridge": is_bridge,
-                "native_key": key_label,
-                "native_minor_pc": minor_pc,
+                "native_key": m["native_key"],
+                "shifted_key": shifted_key_label,
+                "native_minor_pc": m["native_minor_pc"],
                 "pitch_shift_semitones": shift_st,
                 "v_str_p": v_str_p,
+                "v_core_str_p": v_core_str_p,
+                "v_core_str_np": v_core_str_np,
                 "i_str_p": i_str_p,
                 "verified": ch_ver,
             }
         )
 
-    # Free Whisper model before loading stable-ts aligner
     del whisper_model
     gc.collect()
     try:
@@ -1323,25 +1631,60 @@ def run_mashup_pipeline(
     except Exception:
         pass
 
-    # Phase 3: Per-chapter forced alignment via stable-ts + 40ms vocal onset snap
+    # Phase 3: Per-chapter forced alignment via stable-ts + 40ms vocal onset snap + coverage audit
     chapter_arrays: list[dict[str, Any]] = []
     for i, ch in enumerate(chapter_raw):
         sp = ch["spec"]
         report("align", 68 + i * 4, f"[4/6] Căn chỉnh từng từ chuẩn stable-ts ({i + 1}/{len(chapter_raw)}): {sp.title}...")
         v_np, _ = sf.read(str(ch["v_str_p"]), dtype="float32", always_2d=True)
         i_np, _ = sf.read(str(ch["i_str_p"]), dtype="float32", always_2d=True)
-        ch_dur_ms = int(round(min(len(v_np), len(i_np)) * 1000.0 / TARGET_SR))
+        v_core_dur_ms = int(round(len(ch["v_core_str_np"]) * 1000.0 / TARGET_SR))
         segs = align_verified_lyrics(
-            vocals_wav=ch["v_str_p"],
+            vocals_wav=ch["v_core_str_p"],
             verified_segments=ch["verified"].segments,
-            duration_ms=ch_dur_ms,
+            duration_ms=v_core_dur_ms,
             language="vi",
             use_stable_ts=True,
         )
-        # Stamp canonical matched_track title for multi-function AST switching
         track_lbl = f"{sp.title} - {sp.artist}".strip(" -")
         for s in segs:
+            s.text = _clean_vietnamese_punctuation(s.text)
             s.matched_track = track_lbl
+        if segs and ch["v_core_str_np"].size > 0:
+            mono_tail = ch["v_core_str_np"].mean(axis=1) if ch["v_core_str_np"].ndim == 2 else ch["v_core_str_np"]
+            hop_t = max(1, int(TARGET_SR * 0.02))
+            n_ft = len(mono_tail) // hop_t
+            if n_ft >= 10:
+                rms_t = np.sqrt(np.mean(mono_tail[: n_ft * hop_t].reshape(n_ft, hop_t) ** 2, axis=1) + 1e-12)
+                db_t = 20.0 * np.log10(rms_t + 1e-9)
+                thr_t = max(-34.0, float(np.percentile(db_t, 98)) - 21.0)
+                idx_end = min(n_ft - 1, max(0, segs[-1].end_ms // 20))
+                # Bridge a tiny breath dip (<= 260ms) into the sustained final vowel decay (<= 1800ms)
+                scan = idx_end
+                gap_limit = min(n_ft, idx_end + 13)
+                while scan < gap_limit and db_t[scan] < thr_t:
+                    scan += 1
+                if scan < gap_limit:
+                    tail_end = scan
+                    tail_limit = min(n_ft, scan + 90)
+                    while tail_end < tail_limit and db_t[tail_end] >= thr_t:
+                        tail_end += 1
+                    new_end_ms = min(v_core_dur_ms, tail_end * 20)
+                    if new_end_ms > segs[-1].end_ms and (new_end_ms - segs[-1].end_ms) <= 1800:
+                        segs[-1].end_ms = new_end_ms
+                        if segs[-1].words:
+                            segs[-1].words[-1].end_ms = max(segs[-1].words[-1].end_ms, new_end_ms)
+        uncov_ms, cov_ok = audit_vocal_coverage(ch["v_core_str_np"], segs, sr=TARGET_SR)
+        logger.info(
+            "[%s] Lyrics aligned: %d lines | uncoveredVocalMs=%d | coverageOk=%s | key=%s->%s (%+dst)",
+            sp.title,
+            len(segs),
+            uncov_ms,
+            cov_ok,
+            ch["native_key"],
+            ch["shifted_key"],
+            ch["pitch_shift_semitones"],
+        )
 
         ch_fn = derive_chapter_function_name(sp.title, lang=lang)
         chapter_arrays.append(
@@ -1350,6 +1693,7 @@ def run_mashup_pipeline(
                 "inst": i_np,
                 "segments": segs,
                 "effective_bpm": ch["effective_bpm"],
+                "grid_bpm": ch["grid_bpm"],
                 "is_tempo_bridge": ch["is_tempo_bridge"],
                 "title": sp.title,
                 "meta": {
@@ -1364,25 +1708,28 @@ def run_mashup_pipeline(
                     "tempo_ratio": ch["tempo_ratio"],
                     "is_tempo_bridge": ch["is_tempo_bridge"],
                     "native_key": ch["native_key"],
+                    "shifted_key": ch["shifted_key"],
                     "native_minor_pc": ch["native_minor_pc"],
                     "pitch_shift_semitones": ch["pitch_shift_semitones"],
                     "verified_lines": sum(1 for s in segs if s.source != "asr"),
                     "total_lines": len(segs),
+                    "uncovered_vocal_ms": uncov_ms,
+                    "coverage_ok": cov_ok,
                 },
             }
         )
 
     gc.collect()
 
-    # Phase 4: Stem-aware DJ crossfade mixing & zero-sample-shift -14 LUFS mastering
-    report("mix", 84, "[5/6] Đang hòa âm 4 chương (Bass-Swap 220Hz + Không đè vocal + -14 LUFS)...")
+    # Phase 4: 8-beat 3-band EQ crossfade + ambient pivot-chord pad + -14 LUFS mastering
+    report("mix", 84, "[5/6] Đang hòa âm 4 chương (8-beat 3-band EQ + Pivot-Chord Pad + -14 LUFS)...")
     mix = mix_stem_aware_mashup(
         chapter_arrays=chapter_arrays,
         sr=TARGET_SR,
         target_bpm=target_bpm,
         crossfade_beats=crossfade_beats,
         target_lufs=-14.0,
-        min_vocal_gap_sec=1.18,
+        min_vocal_gap_sec=min_vocal_gap_sec,
     )
 
     master_wav = project_dir / "master_audio.wav"
@@ -1433,6 +1780,9 @@ def run_mashup_pipeline(
             vocal_end_ms=ct["vocal_end_ms"],
             verified_lines=m["verified_lines"],
             total_lines=m["total_lines"],
+            shifted_key=m["shifted_key"],
+            uncovered_vocal_ms=m["uncovered_vocal_ms"],
+            coverage_ok=m["coverage_ok"],
         )
         chapters_info.append(info.to_dict())
 
@@ -1487,6 +1837,7 @@ def run_mashup_pipeline(
         chapters=chapters_info,
     )
 
+    clash_count = sum(1 for tr in mix["transitions"] if float(tr.get("camelotCost", 0.0)) >= 8.0)
     mashup_report = {
         "projectId": project_id,
         "title": title,
@@ -1499,8 +1850,11 @@ def run_mashup_pipeline(
         "peakLinear": mix["peak_linear"],
         "peakDbtp": mix["peak_dbtp"],
         "rubberbandUsed": _ffmpeg_has_rubberband(),
+        "keyChain": " -> ".join(c["shifted_key"] for c in chapters_info),
+        "camelotClashCount": clash_count,
         "verifiedLines": ver_cnt,
         "totalLines": tot_cnt,
+        "loadingInterludeCount": len((project_json.get("fxPlan") or {}).get("interludes") or []),
         "chapters": chapters_info,
         "transitions": mix["transitions"],
     }
@@ -1510,7 +1864,6 @@ def run_mashup_pipeline(
     (project_dir / "verification_report.json").write_text(json.dumps(verified_result.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     (project_dir / "project.json").write_text(json.dumps(project_json, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Configure calm ambient JIZURA back-layer for zero-flash hybrid compositing
     jz_data = project_json_to_jizura(project_json, refresh_lyrics=True)
     jz_data["style"] = "noir"
     jz_data["mood"] = "emotional"
@@ -1532,6 +1885,6 @@ def run_mashup_pipeline(
     report(
         "done",
         100,
-        f"Hoàn tất mashup {len(specs)} bài ({mix['duration_ms']/1000:.2f}s, {mix['integrated_lufs']:.1f} LUFS, {ver_cnt}/{tot_cnt} dòng xác thực)!",
+        f"Hoàn tất mashup V2 {len(specs)} bài ({mix['duration_ms']/1000:.2f}s, {mix['integrated_lufs']:.1f} LUFS, key={mashup_report['keyChain']}, {ver_cnt}/{tot_cnt} dòng xác thực)!",
     )
     return project_json
