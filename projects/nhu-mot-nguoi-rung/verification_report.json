@@ -1,0 +1,791 @@
+{
+  "language": "vi",
+  "overall_confidence": 99.0,
+  "verified_line_count": 13,
+  "total_line_count": 13,
+  "dropped_hallucinations": 0,
+  "identified_tracks": [
+    {
+      "track_name": "Như Một Người Rưng",
+      "artist_name": "OSAD x Hà An Huy",
+      "source": "Apple Music / letras.mus.br / loibaihat.me"
+    }
+  ],
+  "queries_used": [
+    "chẳng phải anh thì chẳng ai tình mình đành vỡ tan lyrics",
+    "Như Một Người Rưng OSAD Hà An Huy thế nhưng em vương vấn điều gì"
+  ],
+  "sources_queried": [
+    "htdemucs+faster-whisper-large-v3-turbo",
+    "google_search",
+    "apple_music",
+    "letras.mus.br",
+    "loibaihat.me",
+    "stable-ts-small"
+  ],
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 120,
+      "end_ms": 3460,
+      "text": "Là là là là lần người nói rằng tình yêu này chẳng phai",
+      "raw_asr_text": "Là là là là là người nói rằng tình yêu đây chẳng phải",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 120,
+          "end_ms": 560,
+          "confidence": 0.002
+        },
+        {
+          "word": "là",
+          "start_ms": 560,
+          "end_ms": 640,
+          "confidence": 0.01
+        },
+        {
+          "word": "là",
+          "start_ms": 640,
+          "end_ms": 960,
+          "confidence": 0.713
+        },
+        {
+          "word": "là",
+          "start_ms": 960,
+          "end_ms": 1060,
+          "confidence": 0.819
+        },
+        {
+          "word": "lần",
+          "start_ms": 1060,
+          "end_ms": 1120,
+          "confidence": 0.096
+        },
+        {
+          "word": "người",
+          "start_ms": 1120,
+          "end_ms": 1340,
+          "confidence": 0.048
+        },
+        {
+          "word": "nói",
+          "start_ms": 1340,
+          "end_ms": 1620,
+          "confidence": 0.992
+        },
+        {
+          "word": "rằng",
+          "start_ms": 1620,
+          "end_ms": 1900,
+          "confidence": 0.982
+        },
+        {
+          "word": "tình",
+          "start_ms": 1900,
+          "end_ms": 2240,
+          "confidence": 0.288
+        },
+        {
+          "word": "yêu",
+          "start_ms": 2240,
+          "end_ms": 2520,
+          "confidence": 0.987
+        },
+        {
+          "word": "này",
+          "start_ms": 2520,
+          "end_ms": 2800,
+          "confidence": 0.011
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 2800,
+          "end_ms": 3140,
+          "confidence": 0.852
+        },
+        {
+          "word": "phai",
+          "start_ms": 3140,
+          "end_ms": 3460,
+          "confidence": 0.493
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 3460,
+      "end_ms": 7290,
+      "text": "Là là là là lần người nói chẳng phải anh thì chẳng ai",
+      "raw_asr_text": "Là là là là là người nói chẳng phải anh thì chẳng ai",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 3460,
+          "end_ms": 3950,
+          "confidence": 0.023
+        },
+        {
+          "word": "là",
+          "start_ms": 3950,
+          "end_ms": 4110,
+          "confidence": 0.861
+        },
+        {
+          "word": "là",
+          "start_ms": 4110,
+          "end_ms": 4410,
+          "confidence": 0.968
+        },
+        {
+          "word": "là",
+          "start_ms": 4410,
+          "end_ms": 4550,
+          "confidence": 0.968
+        },
+        {
+          "word": "lần",
+          "start_ms": 4550,
+          "end_ms": 4750,
+          "confidence": 0.458
+        },
+        {
+          "word": "người",
+          "start_ms": 4750,
+          "end_ms": 4930,
+          "confidence": 0.99
+        },
+        {
+          "word": "nói",
+          "start_ms": 4930,
+          "end_ms": 5170,
+          "confidence": 0.992
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 5170,
+          "end_ms": 5550,
+          "confidence": 0.947
+        },
+        {
+          "word": "phải",
+          "start_ms": 5550,
+          "end_ms": 5830,
+          "confidence": 0.988
+        },
+        {
+          "word": "anh",
+          "start_ms": 5830,
+          "end_ms": 6130,
+          "confidence": 0.201
+        },
+        {
+          "word": "thì",
+          "start_ms": 6130,
+          "end_ms": 6430,
+          "confidence": 0.088
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 6430,
+          "end_ms": 6930,
+          "confidence": 0.678
+        },
+        {
+          "word": "ai",
+          "start_ms": 6930,
+          "end_ms": 7290,
+          "confidence": 0.738
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 7290,
+      "end_ms": 10150,
+      "text": "Để giờ này tình mình đành vỡ tan đành lỡ làng",
+      "raw_asr_text": "Để giờ này tình mình đành vỡ tan, đành lỡ lạc",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 7290,
+          "end_ms": 7530,
+          "confidence": 0.043
+        },
+        {
+          "word": "giờ",
+          "start_ms": 7530,
+          "end_ms": 7610,
+          "confidence": 0.002
+        },
+        {
+          "word": "này",
+          "start_ms": 7610,
+          "end_ms": 7790,
+          "confidence": 0.714
+        },
+        {
+          "word": "tình",
+          "start_ms": 7790,
+          "end_ms": 8030,
+          "confidence": 0.047
+        },
+        {
+          "word": "mình",
+          "start_ms": 8030,
+          "end_ms": 8210,
+          "confidence": 0.661
+        },
+        {
+          "word": "đành",
+          "start_ms": 8210,
+          "end_ms": 8470,
+          "confidence": 0.39
+        },
+        {
+          "word": "vỡ",
+          "start_ms": 8470,
+          "end_ms": 8810,
+          "confidence": 0.646
+        },
+        {
+          "word": "tan",
+          "start_ms": 8810,
+          "end_ms": 9110,
+          "confidence": 0.001
+        },
+        {
+          "word": "đành",
+          "start_ms": 9110,
+          "end_ms": 9350,
+          "confidence": 0.229
+        },
+        {
+          "word": "lỡ",
+          "start_ms": 9350,
+          "end_ms": 9710,
+          "confidence": 0.868
+        },
+        {
+          "word": "làng",
+          "start_ms": 9710,
+          "end_ms": 10150,
+          "confidence": 0.16
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 10150,
+      "end_ms": 11790,
+      "text": "Đành dở dang anh ngỡ ngàng",
+      "raw_asr_text": "Đành dơ dàng, anh ngỡ ngàng",
+      "words": [
+        {
+          "word": "Đành",
+          "start_ms": 10150,
+          "end_ms": 10190,
+          "confidence": 0.028
+        },
+        {
+          "word": "dở",
+          "start_ms": 10190,
+          "end_ms": 10590,
+          "confidence": 0.04
+        },
+        {
+          "word": "dang",
+          "start_ms": 10590,
+          "end_ms": 10890,
+          "confidence": 0.0
+        },
+        {
+          "word": "anh",
+          "start_ms": 10890,
+          "end_ms": 11190,
+          "confidence": 0.128
+        },
+        {
+          "word": "ngỡ",
+          "start_ms": 11190,
+          "end_ms": 11490,
+          "confidence": 0.292
+        },
+        {
+          "word": "ngàng",
+          "start_ms": 11490,
+          "end_ms": 11790,
+          "confidence": 0.073
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 11790,
+      "end_ms": 14650,
+      "text": "Để giờ đây đường về ta rẽ ngang",
+      "raw_asr_text": "Để giờ đây đừng về ta dễ dàng",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 11790,
+          "end_ms": 12250,
+          "confidence": 0.022
+        },
+        {
+          "word": "giờ",
+          "start_ms": 12250,
+          "end_ms": 12290,
+          "confidence": 0.003
+        },
+        {
+          "word": "đây",
+          "start_ms": 12290,
+          "end_ms": 12690,
+          "confidence": 0.326
+        },
+        {
+          "word": "đường",
+          "start_ms": 12690,
+          "end_ms": 13010,
+          "confidence": 0.362
+        },
+        {
+          "word": "về",
+          "start_ms": 13010,
+          "end_ms": 13290,
+          "confidence": 0.141
+        },
+        {
+          "word": "ta",
+          "start_ms": 13290,
+          "end_ms": 13610,
+          "confidence": 0.0
+        },
+        {
+          "word": "rẽ",
+          "start_ms": 13610,
+          "end_ms": 14090,
+          "confidence": 0.006
+        },
+        {
+          "word": "ngang",
+          "start_ms": 14090,
+          "end_ms": 14650,
+          "confidence": 0.097
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 14650,
+      "end_ms": 16110,
+      "text": "Từng ngày anh vẫn bên em",
+      "raw_asr_text": "Từng đời anh vẫn bên anh",
+      "words": [
+        {
+          "word": "Từng",
+          "start_ms": 14650,
+          "end_ms": 14890,
+          "confidence": 0.031
+        },
+        {
+          "word": "ngày",
+          "start_ms": 14890,
+          "end_ms": 15130,
+          "confidence": 0.013
+        },
+        {
+          "word": "anh",
+          "start_ms": 15130,
+          "end_ms": 15290,
+          "confidence": 0.917
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 15290,
+          "end_ms": 15430,
+          "confidence": 0.0
+        },
+        {
+          "word": "bên",
+          "start_ms": 15430,
+          "end_ms": 15730,
+          "confidence": 0.003
+        },
+        {
+          "word": "em",
+          "start_ms": 15730,
+          "end_ms": 16110,
+          "confidence": 0.075
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 16110,
+      "end_ms": 18190,
+      "text": "Thế nhưng em vương vấn điều gì",
+      "raw_asr_text": "Em thấy đứa em không cần yêu gì",
+      "words": [
+        {
+          "word": "Thế",
+          "start_ms": 16110,
+          "end_ms": 16145,
+          "confidence": 0.052
+        },
+        {
+          "word": "nhưng",
+          "start_ms": 16145,
+          "end_ms": 16190,
+          "confidence": 0.011
+        },
+        {
+          "word": "em",
+          "start_ms": 16190,
+          "end_ms": 16450,
+          "confidence": 0.017
+        },
+        {
+          "word": "vương",
+          "start_ms": 16450,
+          "end_ms": 16650,
+          "confidence": 0.001
+        },
+        {
+          "word": "vấn",
+          "start_ms": 16650,
+          "end_ms": 17050,
+          "confidence": 0.022
+        },
+        {
+          "word": "điều",
+          "start_ms": 17050,
+          "end_ms": 17770,
+          "confidence": 0.0
+        },
+        {
+          "word": "gì",
+          "start_ms": 17770,
+          "end_ms": 18190,
+          "confidence": 0.064
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 18190,
+      "end_ms": 19610,
+      "text": "Tình yêu bấy lâu nay",
+      "raw_asr_text": "Mình yêu bấy lâu nay",
+      "words": [
+        {
+          "word": "Tình",
+          "start_ms": 18190,
+          "end_ms": 18510,
+          "confidence": 0.067
+        },
+        {
+          "word": "yêu",
+          "start_ms": 18510,
+          "end_ms": 18890,
+          "confidence": 0.619
+        },
+        {
+          "word": "bấy",
+          "start_ms": 18890,
+          "end_ms": 19090,
+          "confidence": 0.073
+        },
+        {
+          "word": "lâu",
+          "start_ms": 19090,
+          "end_ms": 19290,
+          "confidence": 0.156
+        },
+        {
+          "word": "nay",
+          "start_ms": 19290,
+          "end_ms": 19610,
+          "confidence": 0.005
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 19610,
+      "end_ms": 21650,
+      "text": "Có khiến em thôi ngừng nghĩ suy",
+      "raw_asr_text": "Có khiến em tôi không nghĩ suy",
+      "words": [
+        {
+          "word": "Có",
+          "start_ms": 19610,
+          "end_ms": 19890,
+          "confidence": 0.004
+        },
+        {
+          "word": "khiến",
+          "start_ms": 19890,
+          "end_ms": 20290,
+          "confidence": 0.006
+        },
+        {
+          "word": "em",
+          "start_ms": 20290,
+          "end_ms": 20430,
+          "confidence": 0.953
+        },
+        {
+          "word": "thôi",
+          "start_ms": 20430,
+          "end_ms": 20690,
+          "confidence": 0.002
+        },
+        {
+          "word": "ngừng",
+          "start_ms": 20690,
+          "end_ms": 21270,
+          "confidence": 0.014
+        },
+        {
+          "word": "nghĩ",
+          "start_ms": 21270,
+          "end_ms": 21530,
+          "confidence": 0.001
+        },
+        {
+          "word": "suy",
+          "start_ms": 21530,
+          "end_ms": 21650,
+          "confidence": 0.427
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 21800,
+      "end_ms": 23660,
+      "text": "Mỗi đêm mình anh u hoài",
+      "raw_asr_text": "Mỗi đêm mình em hùng hỏi",
+      "words": [
+        {
+          "word": "Mỗi",
+          "start_ms": 21800,
+          "end_ms": 22440,
+          "confidence": 0.269
+        },
+        {
+          "word": "đêm",
+          "start_ms": 22440,
+          "end_ms": 22640,
+          "confidence": 0.751
+        },
+        {
+          "word": "mình",
+          "start_ms": 22640,
+          "end_ms": 22840,
+          "confidence": 0.955
+        },
+        {
+          "word": "anh",
+          "start_ms": 22840,
+          "end_ms": 23040,
+          "confidence": 0.035
+        },
+        {
+          "word": "u",
+          "start_ms": 23040,
+          "end_ms": 23260,
+          "confidence": 0.085
+        },
+        {
+          "word": "hoài",
+          "start_ms": 23260,
+          "end_ms": 23660,
+          "confidence": 0.179
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 23760,
+      "end_ms": 24480,
+      "text": "Nên dừng lại",
+      "raw_asr_text": "Nên rừng hài",
+      "words": [
+        {
+          "word": "Nên",
+          "start_ms": 23760,
+          "end_ms": 23980,
+          "confidence": 0.067
+        },
+        {
+          "word": "dừng",
+          "start_ms": 23980,
+          "end_ms": 24240,
+          "confidence": 0.799
+        },
+        {
+          "word": "lại",
+          "start_ms": 24240,
+          "end_ms": 24480,
+          "confidence": 0.001
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 24480,
+      "end_ms": 26060,
+      "text": "Hay yêu chẳng ngần ngại",
+      "raw_asr_text": "Hay yêu chẳng ngăn cả em",
+      "words": [
+        {
+          "word": "Hay",
+          "start_ms": 24480,
+          "end_ms": 24920,
+          "confidence": 0.176
+        },
+        {
+          "word": "yêu",
+          "start_ms": 24920,
+          "end_ms": 25120,
+          "confidence": 0.146
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 25120,
+          "end_ms": 25420,
+          "confidence": 0.83
+        },
+        {
+          "word": "ngần",
+          "start_ms": 25420,
+          "end_ms": 25600,
+          "confidence": 0.084
+        },
+        {
+          "word": "ngại",
+          "start_ms": 25600,
+          "end_ms": 26060,
+          "confidence": 0.221
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    },
+    {
+      "index": 12,
+      "start_ms": 26060,
+      "end_ms": 28850,
+      "text": "Và anh cũng biết đau khi em nhạt phai",
+      "raw_asr_text": "Anh cũng biết đau khi em nhạt vai",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 26060,
+          "end_ms": 26095,
+          "confidence": 0.003
+        },
+        {
+          "word": "anh",
+          "start_ms": 26095,
+          "end_ms": 26250,
+          "confidence": 0.011
+        },
+        {
+          "word": "cũng",
+          "start_ms": 26250,
+          "end_ms": 27070,
+          "confidence": 0.001
+        },
+        {
+          "word": "biết",
+          "start_ms": 27070,
+          "end_ms": 27390,
+          "confidence": 0.021
+        },
+        {
+          "word": "đau",
+          "start_ms": 27390,
+          "end_ms": 27630,
+          "confidence": 0.009
+        },
+        {
+          "word": "khi",
+          "start_ms": 27630,
+          "end_ms": 27830,
+          "confidence": 0.4
+        },
+        {
+          "word": "em",
+          "start_ms": 27830,
+          "end_ms": 27990,
+          "confidence": 0.109
+        },
+        {
+          "word": "nhạt",
+          "start_ms": 27990,
+          "end_ms": 28370,
+          "confidence": 0.041
+        },
+        {
+          "word": "phai",
+          "start_ms": 28370,
+          "end_ms": 28850,
+          "confidence": 0.135
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.0,
+      "matched_track": "Như Một Người Rưng - OSAD x Hà An Huy",
+      "is_english": false
+    }
+  ]
+}

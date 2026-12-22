@@ -1,0 +1,14 @@
+services:
+  lyrics-code-studio:
+    build: .
+    container_name: lyrics-code-studio
+    ports:
+      - "6868:6868"
+    volumes:
+      - ./projects:/app/projects
+      - ./releases:/app/releases
+      - lcs_cache:/app/.cache
+    restart: unless-stopped
+
+volumes:
+  lcs_cache:

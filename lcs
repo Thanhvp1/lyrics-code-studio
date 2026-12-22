@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+[[ -d "${SCRIPT_DIR}/runtime/node/bin" ]] && export PATH="${SCRIPT_DIR}/runtime/node/bin:${PATH}"
+[[ -d "${SCRIPT_DIR}/runtime/ffmpeg" ]] && export PATH="${SCRIPT_DIR}/runtime/ffmpeg:${PATH}"
+[[ -d "${SCRIPT_DIR}/runtime/ffmpeg/bin" ]] && export PATH="${SCRIPT_DIR}/runtime/ffmpeg/bin:${PATH}"
+export PYTHONPATH="${SCRIPT_DIR}:${PYTHONPATH:-}"
+exec "${SCRIPT_DIR}/.venv/bin/python" -m backend.cli "$@"

@@ -1,0 +1,689 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "lrclib+zingmp3",
+      "track_name": "Không Cảm Xúc",
+      "artist_name": "Hồ Quang Hiếu",
+      "line_count": 40,
+      "has_synced": true,
+      "duration_sec": 230.0
+    }
+  ],
+  "queries_used": [
+    "Không Cảm Xúc Hồ Quang Hiếu",
+    "Ta nên lờ nhau thêm những phút Không Cảm Xúc"
+  ],
+  "sources_queried": [
+    "lrclib",
+    "itunes",
+    "google_zingmp3_verified"
+  ],
+  "overall_confidence": 99.5,
+  "verified_line_count": 13,
+  "total_line_count": 13,
+  "dropped_hallucinations": 2,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 30,
+      "end_ms": 2420,
+      "text": "Thật quá khó để quên được em sao",
+      "raw_asr_text": "Thật quá khó để quên được em sao",
+      "words": [
+        {
+          "word": "Thật",
+          "start_ms": 30,
+          "end_ms": 500,
+          "confidence": 0.4515919163823128
+        },
+        {
+          "word": "quá",
+          "start_ms": 500,
+          "end_ms": 700,
+          "confidence": 0.38300251960754395
+        },
+        {
+          "word": "khó",
+          "start_ms": 700,
+          "end_ms": 1040,
+          "confidence": 0.9439336359500885
+        },
+        {
+          "word": "để",
+          "start_ms": 1040,
+          "end_ms": 1200,
+          "confidence": 0.022302409633994102
+        },
+        {
+          "word": "quên",
+          "start_ms": 1200,
+          "end_ms": 1480,
+          "confidence": 0.7100476175546646
+        },
+        {
+          "word": "được",
+          "start_ms": 1480,
+          "end_ms": 1660,
+          "confidence": 0.9847378134727478
+        },
+        {
+          "word": "em",
+          "start_ms": 1660,
+          "end_ms": 2000,
+          "confidence": 0.6803291440010071
+        },
+        {
+          "word": "sao",
+          "start_ms": 2000,
+          "end_ms": 2420,
+          "confidence": 0.7850826382637024
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 2420,
+      "end_ms": 4320,
+      "text": "Cứ thấy nôn nao",
+      "raw_asr_text": "Cứ thấy nôn nao",
+      "words": [
+        {
+          "word": "Cứ",
+          "start_ms": 2420,
+          "end_ms": 2980,
+          "confidence": 0.5849286839365959
+        },
+        {
+          "word": "thấy",
+          "start_ms": 2980,
+          "end_ms": 3400,
+          "confidence": 0.15336809664018367
+        },
+        {
+          "word": "nôn",
+          "start_ms": 3400,
+          "end_ms": 3820,
+          "confidence": 0.11456549912691116
+        },
+        {
+          "word": "nao",
+          "start_ms": 3820,
+          "end_ms": 4320,
+          "confidence": 0.4993217381706927
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 4320,
+      "end_ms": 6100,
+      "text": "Nhớ đến cồn cào",
+      "raw_asr_text": "Nhớ đến cồn cào",
+      "words": [
+        {
+          "word": "Nhớ",
+          "start_ms": 4320,
+          "end_ms": 4840,
+          "confidence": 0.6024917960166931
+        },
+        {
+          "word": "đến",
+          "start_ms": 4840,
+          "end_ms": 5280,
+          "confidence": 0.9677525758743286
+        },
+        {
+          "word": "cồn",
+          "start_ms": 5280,
+          "end_ms": 5840,
+          "confidence": 0.3159475726727881
+        },
+        {
+          "word": "cào",
+          "start_ms": 5840,
+          "end_ms": 6100,
+          "confidence": 0.2519559344218578
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 6100,
+      "end_ms": 8200,
+      "text": "Quên đi được em anh vui sao",
+      "raw_asr_text": "Quên đi được em anh vui sao",
+      "words": [
+        {
+          "word": "Quên",
+          "start_ms": 6100,
+          "end_ms": 6660,
+          "confidence": 0.4596994696184993
+        },
+        {
+          "word": "đi",
+          "start_ms": 6660,
+          "end_ms": 7020,
+          "confidence": 0.9896401166915894
+        },
+        {
+          "word": "được",
+          "start_ms": 7020,
+          "end_ms": 7220,
+          "confidence": 0.9829413294792175
+        },
+        {
+          "word": "em",
+          "start_ms": 7220,
+          "end_ms": 7480,
+          "confidence": 0.9811736345291138
+        },
+        {
+          "word": "anh",
+          "start_ms": 7480,
+          "end_ms": 7700,
+          "confidence": 0.8636539578437805
+        },
+        {
+          "word": "vui",
+          "start_ms": 7700,
+          "end_ms": 7880,
+          "confidence": 0.30057563725858927
+        },
+        {
+          "word": "sao",
+          "start_ms": 7880,
+          "end_ms": 8200,
+          "confidence": 0.9672691822052002
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 8200,
+      "end_ms": 9940,
+      "text": "Vẫn nhớ vẫn nhớ hoài",
+      "raw_asr_text": "Vẫn nhớ vẫn nhớ hoài",
+      "words": [
+        {
+          "word": "Vẫn",
+          "start_ms": 8200,
+          "end_ms": 8600,
+          "confidence": 0.8472656011581421
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 8620,
+          "end_ms": 8860,
+          "confidence": 0.9659645259380341
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 8860,
+          "end_ms": 9040,
+          "confidence": 0.11955289542675018
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 9040,
+          "end_ms": 9440,
+          "confidence": 0.9985727071762085
+        },
+        {
+          "word": "hoài",
+          "start_ms": 9440,
+          "end_ms": 9940,
+          "confidence": 0.9333671033382416
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 9940,
+      "end_ms": 11800,
+      "text": "Khi con tim anh mệt nhoài",
+      "raw_asr_text": "Khi con tim anh mệt nhoài",
+      "words": [
+        {
+          "word": "Khi",
+          "start_ms": 9940,
+          "end_ms": 10160,
+          "confidence": 0.8487862944602966
+        },
+        {
+          "word": "con",
+          "start_ms": 10160,
+          "end_ms": 10400,
+          "confidence": 0.9737464785575867
+        },
+        {
+          "word": "tim",
+          "start_ms": 10400,
+          "end_ms": 10680,
+          "confidence": 0.0007442369994805631
+        },
+        {
+          "word": "anh",
+          "start_ms": 10680,
+          "end_ms": 10900,
+          "confidence": 0.9861934781074524
+        },
+        {
+          "word": "mệt",
+          "start_ms": 10900,
+          "end_ms": 11240,
+          "confidence": 0.8397625386714935
+        },
+        {
+          "word": "nhoài",
+          "start_ms": 11240,
+          "end_ms": 11800,
+          "confidence": 0.6478038926919302
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 11800,
+      "end_ms": 15340,
+      "text": "Tháng tháng ngày dài mong em trở lại",
+      "raw_asr_text": "Tháng tháng ngày dài mong em trở lại",
+      "words": [
+        {
+          "word": "Tháng",
+          "start_ms": 11800,
+          "end_ms": 12180,
+          "confidence": 0.8315026164054871
+        },
+        {
+          "word": "tháng",
+          "start_ms": 12180,
+          "end_ms": 12620,
+          "confidence": 0.32713320133674034
+        },
+        {
+          "word": "ngày",
+          "start_ms": 12620,
+          "end_ms": 13100,
+          "confidence": 0.3859217166900635
+        },
+        {
+          "word": "dài",
+          "start_ms": 13100,
+          "end_ms": 13540,
+          "confidence": 0.5198368579149246
+        },
+        {
+          "word": "mong",
+          "start_ms": 13540,
+          "end_ms": 14020,
+          "confidence": 0.06606212444603443
+        },
+        {
+          "word": "em",
+          "start_ms": 14020,
+          "end_ms": 14460,
+          "confidence": 0.9824220538139343
+        },
+        {
+          "word": "trở",
+          "start_ms": 14460,
+          "end_ms": 15020,
+          "confidence": 0.21325667575001717
+        },
+        {
+          "word": "lại",
+          "start_ms": 15020,
+          "end_ms": 15340,
+          "confidence": 0.9924890995025635
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 15340,
+      "end_ms": 18980,
+      "text": "Nếu muốn ta phải chia ly chấm hết làm gì",
+      "raw_asr_text": "Nếu muốn ta phải chia ly chấm hết làm gì",
+      "words": [
+        {
+          "word": "Nếu",
+          "start_ms": 15340,
+          "end_ms": 15780,
+          "confidence": 0.9342094957828522
+        },
+        {
+          "word": "muốn",
+          "start_ms": 15780,
+          "end_ms": 15940,
+          "confidence": 0.7372612953186035
+        },
+        {
+          "word": "ta",
+          "start_ms": 15940,
+          "end_ms": 16240,
+          "confidence": 0.00041222356958314776
+        },
+        {
+          "word": "phải",
+          "start_ms": 16240,
+          "end_ms": 16420,
+          "confidence": 0.12847717106342316
+        },
+        {
+          "word": "chia",
+          "start_ms": 16420,
+          "end_ms": 16720,
+          "confidence": 0.9389182925224304
+        },
+        {
+          "word": "ly",
+          "start_ms": 16720,
+          "end_ms": 17180,
+          "confidence": 3.225041655241512e-05
+        },
+        {
+          "word": "chấm",
+          "start_ms": 17180,
+          "end_ms": 17740,
+          "confidence": 0.5510850974048177
+        },
+        {
+          "word": "hết",
+          "start_ms": 17760,
+          "end_ms": 18160,
+          "confidence": 0.010810433886945248
+        },
+        {
+          "word": "làm",
+          "start_ms": 18160,
+          "end_ms": 18600,
+          "confidence": 0.6592906713485718
+        },
+        {
+          "word": "gì",
+          "start_ms": 18600,
+          "end_ms": 18980,
+          "confidence": 0.9887306094169617
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 18980,
+      "end_ms": 20880,
+      "text": "Níu kéo được gì",
+      "raw_asr_text": "Níu kéo được gì",
+      "words": [
+        {
+          "word": "Níu",
+          "start_ms": 18980,
+          "end_ms": 19620,
+          "confidence": 0.6147192791104317
+        },
+        {
+          "word": "kéo",
+          "start_ms": 19620,
+          "end_ms": 20060,
+          "confidence": 0.9323652982711792
+        },
+        {
+          "word": "được",
+          "start_ms": 20060,
+          "end_ms": 20360,
+          "confidence": 0.9420647621154785
+        },
+        {
+          "word": "gì",
+          "start_ms": 20360,
+          "end_ms": 20880,
+          "confidence": 0.9942958950996399
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 20880,
+      "end_ms": 23020,
+      "text": "Ta nên lờ nhau thêm những phút",
+      "raw_asr_text": "Ta nên lờ nhau thêm những phút",
+      "words": [
+        {
+          "word": "Ta",
+          "start_ms": 20880,
+          "end_ms": 21440,
+          "confidence": 0.23997290432453156
+        },
+        {
+          "word": "nên",
+          "start_ms": 21440,
+          "end_ms": 21700,
+          "confidence": 0.7824068665504456
+        },
+        {
+          "word": "lờ",
+          "start_ms": 21700,
+          "end_ms": 22000,
+          "confidence": 0.5557241886854172
+        },
+        {
+          "word": "nhau",
+          "start_ms": 22000,
+          "end_ms": 22220,
+          "confidence": 0.9516921937465668
+        },
+        {
+          "word": "thêm",
+          "start_ms": 22220,
+          "end_ms": 22440,
+          "confidence": 0.014367500318027027
+        },
+        {
+          "word": "những",
+          "start_ms": 22440,
+          "end_ms": 22660,
+          "confidence": 0.010472578927874565
+        },
+        {
+          "word": "phút",
+          "start_ms": 22660,
+          "end_ms": 23020,
+          "confidence": 0.6566498726606369
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 23020,
+      "end_ms": 26580,
+      "text": "Có lẽ sẽ giúp được cho hai ta không chờ đợi",
+      "raw_asr_text": "Có lẽ sẽ giúp được cho hai ta không chờ đợi",
+      "words": [
+        {
+          "word": "Có",
+          "start_ms": 23020,
+          "end_ms": 23380,
+          "confidence": 0.0007340072770603001
+        },
+        {
+          "word": "lẽ",
+          "start_ms": 23380,
+          "end_ms": 23560,
+          "confidence": 0.3143099583685398
+        },
+        {
+          "word": "sẽ",
+          "start_ms": 23560,
+          "end_ms": 23820,
+          "confidence": 0.9490752220153809
+        },
+        {
+          "word": "giúp",
+          "start_ms": 23820,
+          "end_ms": 24200,
+          "confidence": 0.515208512544632
+        },
+        {
+          "word": "được",
+          "start_ms": 24200,
+          "end_ms": 24600,
+          "confidence": 0.15508218109607697
+        },
+        {
+          "word": "cho",
+          "start_ms": 24600,
+          "end_ms": 24980,
+          "confidence": 0.12319976091384888
+        },
+        {
+          "word": "hai",
+          "start_ms": 24980,
+          "end_ms": 25220,
+          "confidence": 0.011772822588682175
+        },
+        {
+          "word": "ta",
+          "start_ms": 25220,
+          "end_ms": 25440,
+          "confidence": 0.0007549933015980059
+        },
+        {
+          "word": "không",
+          "start_ms": 25440,
+          "end_ms": 25680,
+          "confidence": 0.959044873714447
+        },
+        {
+          "word": "chờ",
+          "start_ms": 25680,
+          "end_ms": 26100,
+          "confidence": 0.9080877602100372
+        },
+        {
+          "word": "đợi",
+          "start_ms": 26100,
+          "end_ms": 26580,
+          "confidence": 0.663936456044515
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 26580,
+      "end_ms": 28360,
+      "text": "Dứt khoát một lời",
+      "raw_asr_text": "Dứt khoát một lời",
+      "words": [
+        {
+          "word": "Dứt",
+          "start_ms": 26580,
+          "end_ms": 27120,
+          "confidence": 0.24165568500757217
+        },
+        {
+          "word": "khoát",
+          "start_ms": 27120,
+          "end_ms": 27420,
+          "confidence": 0.8314519822597504
+        },
+        {
+          "word": "một",
+          "start_ms": 27420,
+          "end_ms": 27780,
+          "confidence": 0.9649416208267212
+        },
+        {
+          "word": "lời",
+          "start_ms": 27780,
+          "end_ms": 28360,
+          "confidence": 0.8997460305690765
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    },
+    {
+      "index": 12,
+      "start_ms": 28360,
+      "end_ms": 30730,
+      "text": "Không ai phải buồn",
+      "raw_asr_text": "Không ai phải buồn",
+      "words": [
+        {
+          "word": "Không",
+          "start_ms": 28360,
+          "end_ms": 28740,
+          "confidence": 0.006998735945671797
+        },
+        {
+          "word": "ai",
+          "start_ms": 28740,
+          "end_ms": 29280,
+          "confidence": 0.9108070731163025
+        },
+        {
+          "word": "phải",
+          "start_ms": 29280,
+          "end_ms": 29780,
+          "confidence": 0.9128879904747009
+        },
+        {
+          "word": "buồn",
+          "start_ms": 29780,
+          "end_ms": 30730,
+          "confidence": 0.7296065290768942
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Không Cảm Xúc - Hồ Quang Hiếu (Zing MP3 / Nhac.vn / LRCLIB)",
+      "is_english": false
+    }
+  ]
+}

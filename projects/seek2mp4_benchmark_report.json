@@ -1,0 +1,441 @@
+{
+  "generatedAt": "2026-12-22T07:37:21.175Z",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpuCores": 4,
+    "nodeVersion": "v22.23.5",
+    "seek2mp4Version": "0.2.9",
+    "remotionVersion": "4.0.551"
+  },
+  "videos": [
+    {
+      "projectId": "nhu-mot-nguoi-rung",
+      "title": "Như Một Người Rưng (OSAD x Hà An Huy)",
+      "fps": 60,
+      "frames": 1746,
+      "durationSec": 29.1,
+      "remotion": {
+        "engine": "remotion",
+        "frames": 1746,
+        "durationSec": 29.1,
+        "fps": 60,
+        "width": 1080,
+        "height": 1920,
+        "workers": 4,
+        "subframes": 1,
+        "crf": 20,
+        "renderWallMs": 379072,
+        "muxWallMs": 1594,
+        "totalWallMs": 380667,
+        "effectiveRenderFps": 4.61,
+        "effectiveTotalFps": 4.59,
+        "outputBytes": 10681223,
+        "encoder": "libx264"
+      },
+      "seek2mp4": {
+        "engine": "seek2mp4",
+        "frames": 1746,
+        "durationSec": 29.1,
+        "fps": 60,
+        "width": 1080,
+        "height": 1920,
+        "workers": 4,
+        "subframes": 1,
+        "crf": 20,
+        "renderWallMs": 80448,
+        "muxWallMs": 1633,
+        "totalWallMs": 82081,
+        "effectiveRenderFps": 21.7,
+        "effectiveTotalFps": 21.27,
+        "outputBytes": 9084725,
+        "encoder": "x264",
+        "segments": 15,
+        "probe": {
+          "video": {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1080,
+            "height": 1920,
+            "pix_fmt": "yuv420p",
+            "color_space": "bt709",
+            "r_frame_rate": "60/1",
+            "duration": "29.100000",
+            "nb_frames": "1746"
+          },
+          "audio": {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "duration": "29.100000",
+            "nb_frames": "1366"
+          },
+          "bytes": 9084725
+        },
+        "audioVolume": {
+          "meanVolume": "-8.5 dB",
+          "maxVolume": "0.0 dB"
+        }
+      },
+      "comparison": {
+        "renderSpeedupX": 4.71,
+        "totalSpeedupX": 4.64,
+        "renderTimeSavedPct": 78.8,
+        "totalTimeSavedPct": 78.4,
+        "quality": {
+          "ssimY": 0.98975,
+          "psnrY": 37.498713
+        }
+      }
+    },
+    {
+      "projectId": "my-nguyet-quang-remix",
+      "title": "Mỹ Nguyệt Quang Remix (PhiLongAura x Yamix)",
+      "fps": 30,
+      "frames": 1370,
+      "durationSec": 45.65,
+      "remotion": {
+        "engine": "remotion",
+        "frames": 1370,
+        "durationSec": 45.65,
+        "fps": 30,
+        "width": 1080,
+        "height": 1920,
+        "workers": 4,
+        "subframes": 1,
+        "crf": 20,
+        "renderWallMs": 300353,
+        "muxWallMs": 2241,
+        "totalWallMs": 302595,
+        "effectiveRenderFps": 4.56,
+        "effectiveTotalFps": 4.53,
+        "outputBytes": 13270927,
+        "encoder": "libx264"
+      },
+      "seek2mp4": {
+        "engine": "seek2mp4",
+        "frames": 1370,
+        "durationSec": 45.65,
+        "fps": 30,
+        "width": 1080,
+        "height": 1920,
+        "workers": 4,
+        "subframes": 1,
+        "crf": 20,
+        "renderWallMs": 62309,
+        "muxWallMs": 2265,
+        "totalWallMs": 64574,
+        "effectiveRenderFps": 21.99,
+        "effectiveTotalFps": 21.22,
+        "outputBytes": 13000254,
+        "encoder": "x264",
+        "segments": 23,
+        "probe": {
+          "video": {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1080,
+            "height": 1920,
+            "pix_fmt": "yuv420p",
+            "color_space": "bt709",
+            "r_frame_rate": "30/1",
+            "duration": "45.566667",
+            "nb_frames": "1367"
+          },
+          "audio": {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "duration": "45.650000",
+            "nb_frames": "2141"
+          },
+          "bytes": 13000254
+        },
+        "audioVolume": {
+          "meanVolume": "-17.3 dB",
+          "maxVolume": "-2.4 dB"
+        }
+      },
+      "comparison": {
+        "renderSpeedupX": 4.82,
+        "totalSpeedupX": 4.69,
+        "renderTimeSavedPct": 79.3,
+        "totalTimeSavedPct": 78.7,
+        "quality": {
+          "ssimY": 0.988833,
+          "psnrY": 38.241338
+        }
+      }
+    }
+  ],
+  "warmPoolMicroBench": {
+    "frames": 150,
+    "fps": 30,
+    "durationSec": 5,
+    "poolBootMs": 1557,
+    "warmRun1Ms": 10634,
+    "warmRun1Fps": 14.11,
+    "warmRun2Ms": 8438,
+    "warmRun2Fps": 17.78,
+    "shutterBlur2xMs": 12781,
+    "shutterBlur2xFps": 11.74,
+    "encoder": "x264",
+    "segmentsRun1": 5,
+    "poolStatsRun2": {
+      "idleWhileUnstartedMs": 1.31,
+      "idleWhileUnstartedRatio": 0,
+      "tailIdleMs": 6302.24,
+      "tailIdleRatio": 0.1965,
+      "workerGantt": [
+        {
+          "worker": 0,
+          "segments": [
+            {
+              "segIndex": 0,
+              "startMs": 0.39,
+              "captureEndMs": 6401.44,
+              "endMs": 6581.27,
+              "frames": 30
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "segments": [
+            {
+              "segIndex": 1,
+              "startMs": 0.54,
+              "captureEndMs": 5852.9,
+              "endMs": 6186.48,
+              "frames": 30
+            }
+          ]
+        },
+        {
+          "worker": 2,
+          "segments": [
+            {
+              "segIndex": 2,
+              "startMs": 0.87,
+              "captureEndMs": 5243.19,
+              "endMs": 5813.02,
+              "frames": 30
+            },
+            {
+              "segIndex": 4,
+              "startMs": 5243.23,
+              "captureEndMs": 8017.05,
+              "endMs": 8208.43,
+              "frames": 30
+            }
+          ]
+        },
+        {
+          "worker": 3,
+          "segments": [
+            {
+              "segIndex": 3,
+              "startMs": 1.03,
+              "captureEndMs": 5494.57,
+              "endMs": 6115.25,
+              "frames": 30
+            }
+          ]
+        }
+      ],
+      "frameCount": 150,
+      "frameP50Ms": 150.69,
+      "frameP95Ms": 297.03,
+      "frameP99Ms": 417.49,
+      "frameMaxMs": 480.04,
+      "segStartP50Ms": 283.12,
+      "firstAfterIdleCount": 0,
+      "firstAfterIdleP50Ms": 0,
+      "slowestFrames": [
+        {
+          "globalFrame": 17,
+          "segIndex": 0,
+          "localFrame": 17,
+          "worker": 0,
+          "ms": 480.04
+        },
+        {
+          "globalFrame": 50,
+          "segIndex": 1,
+          "localFrame": 20,
+          "worker": 1,
+          "ms": 417.49
+        },
+        {
+          "globalFrame": 89,
+          "segIndex": 2,
+          "localFrame": 29,
+          "worker": 2,
+          "ms": 381
+        },
+        {
+          "globalFrame": 15,
+          "segIndex": 0,
+          "localFrame": 15,
+          "worker": 0,
+          "ms": 375.96
+        },
+        {
+          "globalFrame": 0,
+          "segIndex": 0,
+          "localFrame": 0,
+          "worker": 0,
+          "ms": 332.16
+        }
+      ]
+    },
+    "poolStatsBlur2": {
+      "idleWhileUnstartedMs": 0.77,
+      "idleWhileUnstartedRatio": 0,
+      "tailIdleMs": 5064.37,
+      "tailIdleRatio": 0.1184,
+      "workerGantt": [
+        {
+          "worker": 0,
+          "segments": [
+            {
+              "segIndex": 0,
+              "startMs": 0.18,
+              "captureEndMs": 4063.29,
+              "endMs": 5396.22,
+              "frames": 15
+            },
+            {
+              "segIndex": 7,
+              "startMs": 4063.32,
+              "captureEndMs": 8305.11,
+              "endMs": 9196.99,
+              "frames": 15
+            }
+          ]
+        },
+        {
+          "worker": 1,
+          "segments": [
+            {
+              "segIndex": 1,
+              "startMs": 0.33,
+              "captureEndMs": 3940.47,
+              "endMs": 5266.95,
+              "frames": 15
+            },
+            {
+              "segIndex": 5,
+              "startMs": 3940.5,
+              "captureEndMs": 8520,
+              "endMs": 9310.39,
+              "frames": 15
+            }
+          ]
+        },
+        {
+          "worker": 2,
+          "segments": [
+            {
+              "segIndex": 2,
+              "startMs": 0.38,
+              "captureEndMs": 3443.3,
+              "endMs": 5003.68,
+              "frames": 15
+            },
+            {
+              "segIndex": 4,
+              "startMs": 3443.34,
+              "captureEndMs": 7099.29,
+              "endMs": 8160.69,
+              "frames": 15
+            },
+            {
+              "segIndex": 8,
+              "startMs": 7099.32,
+              "captureEndMs": 10187.87,
+              "endMs": 10382.38,
+              "frames": 15
+            }
+          ]
+        },
+        {
+          "worker": 3,
+          "segments": [
+            {
+              "segIndex": 3,
+              "startMs": 0.41,
+              "captureEndMs": 4045.08,
+              "endMs": 5302.5,
+              "frames": 15
+            },
+            {
+              "segIndex": 6,
+              "startMs": 4045.11,
+              "captureEndMs": 8190.22,
+              "endMs": 9008.7,
+              "frames": 15
+            },
+            {
+              "segIndex": 9,
+              "startMs": 8190.25,
+              "captureEndMs": 10692.45,
+              "endMs": 10912.77,
+              "frames": 15
+            }
+          ]
+        }
+      ],
+      "frameCount": 150,
+      "frameP50Ms": 215.96,
+      "frameP95Ms": 397.97,
+      "frameP99Ms": 647.99,
+      "frameMaxMs": 820.78,
+      "segStartP50Ms": 367.7,
+      "firstAfterIdleCount": 0,
+      "firstAfterIdleP50Ms": 0,
+      "slowestFrames": [
+        {
+          "globalFrame": 90,
+          "segIndex": 6,
+          "localFrame": 0,
+          "worker": 3,
+          "ms": 820.78
+        },
+        {
+          "globalFrame": 105,
+          "segIndex": 7,
+          "localFrame": 0,
+          "worker": 0,
+          "ms": 647.99
+        },
+        {
+          "globalFrame": 75,
+          "segIndex": 5,
+          "localFrame": 0,
+          "worker": 1,
+          "ms": 534.11
+        },
+        {
+          "globalFrame": 59,
+          "segIndex": 3,
+          "localFrame": 14,
+          "worker": 3,
+          "ms": 415.95
+        },
+        {
+          "globalFrame": 0,
+          "segIndex": 0,
+          "localFrame": 0,
+          "worker": 0,
+          "ms": 412.37
+        }
+      ]
+    }
+  }
+}

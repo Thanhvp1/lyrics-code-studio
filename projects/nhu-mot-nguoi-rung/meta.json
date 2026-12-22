@@ -1,0 +1,20 @@
+{
+  "source": "https://www.tiktok.com/@haykhocnhe970/video/7705157813621771538?is_from_webapp=1&sender_device=pc",
+  "is_url": true,
+  "title": "Như Một Người Rưng",
+  "artist": "OSAD x Hà An Huy",
+  "track": "TikTok video #7705157813621771538",
+  "description": "",
+  "hashtags": [
+    "7705157813621771538"
+  ],
+  "duration_ms": 29100,
+  "master_audio_path": "master_audio.wav",
+  "analysis_16k_path": "analysis_16k.wav",
+  "audio_sha256": "28817fc84e7282d77f90f35dc419ecc72537ce42f8efdd5dcb7532ff29e6b52d",
+  "embedded_subtitles": [],
+  "source_url": "https://www.tiktok.com/@haykhocnhe970/video/7705157813621771538?is_from_webapp=1&sender_device=pc",
+  "uploader": "haykhocnhe970",
+  "trim_start_sec": 0.0,
+  "trim_duration_sec": null
+}

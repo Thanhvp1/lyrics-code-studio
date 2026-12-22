@@ -1,0 +1,795 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "zingmp3+hopamviet+loibaihat+whisper_isolated_vocal",
+      "track_name": "Mỹ Nguyệt Quang",
+      "artist_name": "PhiLongAura x Yamix Hầu Ca",
+      "line_count": 10,
+      "has_synced": true,
+      "duration_sec": 304.076
+    }
+  ],
+  "queries_used": [
+    "Mỹ Nguyệt Quang PhiLongAura Yamix Hầu Ca lời bài hát",
+    "Dường như anh không thể quên đi được hình dung"
+  ],
+  "sources_queried": [
+    "zingmp3",
+    "hopamviet",
+    "loibaihat.biz",
+    "htdemucs+faster-whisper-medium"
+  ],
+  "overall_confidence": 99.2,
+  "verified_line_count": 10,
+  "total_line_count": 10,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 30,
+      "end_ms": 3640,
+      "text": "Dường như anh không thể quên đi được hình dung",
+      "raw_asr_text": "Đường như anh không thể quên đi được tình ruột",
+      "words": [
+        {
+          "word": "Dường",
+          "start_ms": 30,
+          "end_ms": 540,
+          "confidence": 0.04324775468558073
+        },
+        {
+          "word": "như",
+          "start_ms": 540,
+          "end_ms": 760,
+          "confidence": 0.6443952918052673
+        },
+        {
+          "word": "anh",
+          "start_ms": 760,
+          "end_ms": 1080,
+          "confidence": 0.9615646004676819
+        },
+        {
+          "word": "không",
+          "start_ms": 1080,
+          "end_ms": 1540,
+          "confidence": 0.3719358742237091
+        },
+        {
+          "word": "thể",
+          "start_ms": 1540,
+          "end_ms": 2160,
+          "confidence": 0.0003351511628200872
+        },
+        {
+          "word": "quên",
+          "start_ms": 2160,
+          "end_ms": 2460,
+          "confidence": 0.7428309917449951
+        },
+        {
+          "word": "đi",
+          "start_ms": 2460,
+          "end_ms": 2740,
+          "confidence": 0.994967520236969
+        },
+        {
+          "word": "được",
+          "start_ms": 2740,
+          "end_ms": 3000,
+          "confidence": 0.04481060430407524
+        },
+        {
+          "word": "hình",
+          "start_ms": 3000,
+          "end_ms": 3280,
+          "confidence": 0.6465550661087036
+        },
+        {
+          "word": "dung",
+          "start_ms": 3280,
+          "end_ms": 3640,
+          "confidence": 0.32303360663354397
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 4260,
+      "end_ms": 8060,
+      "text": "Nguyệt quang trong trái tim anh chỉ có thể là em",
+      "raw_asr_text": "Lực quảng trong trái tim anh chỉ có thể là em",
+      "words": [
+        {
+          "word": "Nguyệt",
+          "start_ms": 4260,
+          "end_ms": 5000,
+          "confidence": 0.023772225870440405
+        },
+        {
+          "word": "quang",
+          "start_ms": 5000,
+          "end_ms": 5240,
+          "confidence": 0.27524013817310333
+        },
+        {
+          "word": "trong",
+          "start_ms": 5240,
+          "end_ms": 5520,
+          "confidence": 0.123780670141817
+        },
+        {
+          "word": "trái",
+          "start_ms": 5520,
+          "end_ms": 6240,
+          "confidence": 0.17880068878487995
+        },
+        {
+          "word": "tim",
+          "start_ms": 6240,
+          "end_ms": 6600,
+          "confidence": 0.007030984375887783
+        },
+        {
+          "word": "anh",
+          "start_ms": 6600,
+          "end_ms": 6860,
+          "confidence": 0.5501847863197327
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 6860,
+          "end_ms": 7100,
+          "confidence": 0.16301386058330536
+        },
+        {
+          "word": "có",
+          "start_ms": 7100,
+          "end_ms": 7240,
+          "confidence": 0.6151575446128845
+        },
+        {
+          "word": "thể",
+          "start_ms": 7240,
+          "end_ms": 7480,
+          "confidence": 0.0006139609758974984
+        },
+        {
+          "word": "là",
+          "start_ms": 7480,
+          "end_ms": 7760,
+          "confidence": 0.10608015954494476
+        },
+        {
+          "word": "em",
+          "start_ms": 7760,
+          "end_ms": 8060,
+          "confidence": 0.5676688551902771
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 8680,
+      "end_ms": 12540,
+      "text": "Người là lẽ sống đánh thức anh giữa mê man mộng mơ",
+      "raw_asr_text": "Người là lẽ sống, nên thức anh giữ mê mạng hồng bờ",
+      "words": [
+        {
+          "word": "Người",
+          "start_ms": 8680,
+          "end_ms": 9420,
+          "confidence": 0.5346337854862213
+        },
+        {
+          "word": "là",
+          "start_ms": 9420,
+          "end_ms": 9680,
+          "confidence": 0.8996395468711853
+        },
+        {
+          "word": "lẽ",
+          "start_ms": 9680,
+          "end_ms": 9960,
+          "confidence": 0.022949521895498037
+        },
+        {
+          "word": "sống",
+          "start_ms": 9960,
+          "end_ms": 10740,
+          "confidence": 0.19911447167396545
+        },
+        {
+          "word": "đánh",
+          "start_ms": 10740,
+          "end_ms": 11020,
+          "confidence": 0.0599182303994894
+        },
+        {
+          "word": "thức",
+          "start_ms": 11020,
+          "end_ms": 11100,
+          "confidence": 0.06581232416631148
+        },
+        {
+          "word": "anh",
+          "start_ms": 11100,
+          "end_ms": 11320,
+          "confidence": 0.6453298330307007
+        },
+        {
+          "word": "giữa",
+          "start_ms": 11320,
+          "end_ms": 11540,
+          "confidence": 0.3050440028309822
+        },
+        {
+          "word": "mê",
+          "start_ms": 11540,
+          "end_ms": 11680,
+          "confidence": 0.29077738896012306
+        },
+        {
+          "word": "man",
+          "start_ms": 11680,
+          "end_ms": 11840,
+          "confidence": 0.0039754388853907585
+        },
+        {
+          "word": "mộng",
+          "start_ms": 11840,
+          "end_ms": 12240,
+          "confidence": 0.5990618914365768
+        },
+        {
+          "word": "mơ",
+          "start_ms": 12240,
+          "end_ms": 12540,
+          "confidence": 0.22030653804540634
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 13070,
+      "end_ms": 17000,
+      "text": "Hàn huyên với nắng với trăng những tâm tình thầm thương",
+      "raw_asr_text": "Hàn nguyện tôi nằm, với chăng những tâm tình thẩm thương",
+      "words": [
+        {
+          "word": "Hàn",
+          "start_ms": 13070,
+          "end_ms": 13860,
+          "confidence": 0.32426880300045013
+        },
+        {
+          "word": "huyên",
+          "start_ms": 13860,
+          "end_ms": 14160,
+          "confidence": 0.35874847571055096
+        },
+        {
+          "word": "với",
+          "start_ms": 14160,
+          "end_ms": 14340,
+          "confidence": 0.03714965656399727
+        },
+        {
+          "word": "nắng",
+          "start_ms": 14340,
+          "end_ms": 14780,
+          "confidence": 0.2132999996883882
+        },
+        {
+          "word": "với",
+          "start_ms": 14780,
+          "end_ms": 15460,
+          "confidence": 0.1630876213312149
+        },
+        {
+          "word": "trăng",
+          "start_ms": 15460,
+          "end_ms": 15800,
+          "confidence": 0.04248489982273895
+        },
+        {
+          "word": "những",
+          "start_ms": 15800,
+          "end_ms": 15960,
+          "confidence": 0.09187250584363937
+        },
+        {
+          "word": "tâm",
+          "start_ms": 15960,
+          "end_ms": 16100,
+          "confidence": 0.010003706106563945
+        },
+        {
+          "word": "tình",
+          "start_ms": 16100,
+          "end_ms": 16320,
+          "confidence": 0.0018882997237975967
+        },
+        {
+          "word": "thầm",
+          "start_ms": 16320,
+          "end_ms": 16620,
+          "confidence": 0.250031292750009
+        },
+        {
+          "word": "thương",
+          "start_ms": 16620,
+          "end_ms": 17000,
+          "confidence": 0.155696416067561
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 17510,
+      "end_ms": 21420,
+      "text": "Và anh sẽ thắm thiết hôn lên đôi môi của em",
+      "raw_asr_text": "Và anh sẽ thấm thiết hồi nơi ngôi của em",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 17510,
+          "end_ms": 18300,
+          "confidence": 0.3129750192165375
+        },
+        {
+          "word": "anh",
+          "start_ms": 18300,
+          "end_ms": 18520,
+          "confidence": 0.8486184477806091
+        },
+        {
+          "word": "sẽ",
+          "start_ms": 18520,
+          "end_ms": 18820,
+          "confidence": 0.9918572902679443
+        },
+        {
+          "word": "thắm",
+          "start_ms": 18820,
+          "end_ms": 19340,
+          "confidence": 0.015976192559458962
+        },
+        {
+          "word": "thiết",
+          "start_ms": 19340,
+          "end_ms": 20000,
+          "confidence": 0.09722157793066799
+        },
+        {
+          "word": "hôn",
+          "start_ms": 20000,
+          "end_ms": 20240,
+          "confidence": 0.12856117635965347
+        },
+        {
+          "word": "lên",
+          "start_ms": 20240,
+          "end_ms": 20540,
+          "confidence": 2.9059052394586615e-05
+        },
+        {
+          "word": "đôi",
+          "start_ms": 20540,
+          "end_ms": 20740,
+          "confidence": 0.08472635562065989
+        },
+        {
+          "word": "môi",
+          "start_ms": 20740,
+          "end_ms": 20860,
+          "confidence": 0.23981218587141484
+        },
+        {
+          "word": "của",
+          "start_ms": 20860,
+          "end_ms": 20980,
+          "confidence": 0.830282986164093
+        },
+        {
+          "word": "em",
+          "start_ms": 20980,
+          "end_ms": 21420,
+          "confidence": 0.6252924799919128
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 21710,
+      "end_ms": 26200,
+      "text": "Một vòng tay ấm hứa chở che nhau cả đời",
+      "raw_asr_text": "Một vòng tay ớm hứa chờ che nhau cả đời",
+      "words": [
+        {
+          "word": "Một",
+          "start_ms": 21710,
+          "end_ms": 22390,
+          "confidence": 0.08961556106805801
+        },
+        {
+          "word": "vòng",
+          "start_ms": 22700,
+          "end_ms": 23000,
+          "confidence": 0.40349490800872445
+        },
+        {
+          "word": "tay",
+          "start_ms": 23000,
+          "end_ms": 23340,
+          "confidence": 0.0013025513418631895
+        },
+        {
+          "word": "ấm",
+          "start_ms": 23340,
+          "end_ms": 24100,
+          "confidence": 0.433009872213006
+        },
+        {
+          "word": "hứa",
+          "start_ms": 24100,
+          "end_ms": 24480,
+          "confidence": 0.19329549620548883
+        },
+        {
+          "word": "chở",
+          "start_ms": 24480,
+          "end_ms": 24660,
+          "confidence": 0.21141789481043816
+        },
+        {
+          "word": "che",
+          "start_ms": 24660,
+          "end_ms": 24900,
+          "confidence": 0.0385005921125412
+        },
+        {
+          "word": "nhau",
+          "start_ms": 24900,
+          "end_ms": 25200,
+          "confidence": 0.49245424289256334
+        },
+        {
+          "word": "cả",
+          "start_ms": 25200,
+          "end_ms": 25600,
+          "confidence": 0.009431994520127773
+        },
+        {
+          "word": "đời",
+          "start_ms": 25600,
+          "end_ms": 26200,
+          "confidence": 0.24484588205814362
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 26490,
+      "end_ms": 30440,
+      "text": "Người ơi có thể đến bên anh mãi bên anh được không",
+      "raw_asr_text": "Người ơi có thế đến bên anh mai bên anh được không?",
+      "words": [
+        {
+          "word": "Người",
+          "start_ms": 26490,
+          "end_ms": 27180,
+          "confidence": 0.38877835497260094
+        },
+        {
+          "word": "ơi",
+          "start_ms": 27180,
+          "end_ms": 27420,
+          "confidence": 0.06020873785018921
+        },
+        {
+          "word": "có",
+          "start_ms": 27420,
+          "end_ms": 27680,
+          "confidence": 0.09279315918684006
+        },
+        {
+          "word": "thể",
+          "start_ms": 27680,
+          "end_ms": 28340,
+          "confidence": 0.00015997765570811376
+        },
+        {
+          "word": "đến",
+          "start_ms": 28340,
+          "end_ms": 28740,
+          "confidence": 0.001147151575423777
+        },
+        {
+          "word": "bên",
+          "start_ms": 28740,
+          "end_ms": 28920,
+          "confidence": 0.4837128818035126
+        },
+        {
+          "word": "anh",
+          "start_ms": 28920,
+          "end_ms": 29060,
+          "confidence": 0.61738520860672
+        },
+        {
+          "word": "mãi",
+          "start_ms": 29060,
+          "end_ms": 29340,
+          "confidence": 0.05503734096419066
+        },
+        {
+          "word": "bên",
+          "start_ms": 29340,
+          "end_ms": 29520,
+          "confidence": 0.011790052987635136
+        },
+        {
+          "word": "anh",
+          "start_ms": 29520,
+          "end_ms": 29720,
+          "confidence": 0.35778409242630005
+        },
+        {
+          "word": "được",
+          "start_ms": 29720,
+          "end_ms": 29860,
+          "confidence": 0.1933443695306778
+        },
+        {
+          "word": "không",
+          "start_ms": 29860,
+          "end_ms": 30440,
+          "confidence": 0.47202807664871216
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 30800,
+      "end_ms": 34940,
+      "text": "Đừng để anh phải lẻ loi bao xuân hạ thu đông",
+      "raw_asr_text": "Đừng để anh phá hí lé lơi văn xuân hà thủ đâu",
+      "words": [
+        {
+          "word": "Đừng",
+          "start_ms": 30800,
+          "end_ms": 31540,
+          "confidence": 0.10167687013745308
+        },
+        {
+          "word": "để",
+          "start_ms": 31540,
+          "end_ms": 31860,
+          "confidence": 0.32261478900909424
+        },
+        {
+          "word": "anh",
+          "start_ms": 31860,
+          "end_ms": 32100,
+          "confidence": 0.8546446561813354
+        },
+        {
+          "word": "phải",
+          "start_ms": 32100,
+          "end_ms": 32620,
+          "confidence": 0.1352500021457672
+        },
+        {
+          "word": "lẻ",
+          "start_ms": 32620,
+          "end_ms": 33240,
+          "confidence": 0.15713305165991187
+        },
+        {
+          "word": "loi",
+          "start_ms": 33240,
+          "end_ms": 33520,
+          "confidence": 3.372269929968752e-05
+        },
+        {
+          "word": "bao",
+          "start_ms": 33520,
+          "end_ms": 33660,
+          "confidence": 0.018156765028834343
+        },
+        {
+          "word": "xuân",
+          "start_ms": 33660,
+          "end_ms": 33840,
+          "confidence": 0.3908859849907458
+        },
+        {
+          "word": "hạ",
+          "start_ms": 33840,
+          "end_ms": 34080,
+          "confidence": 0.32352617383003235
+        },
+        {
+          "word": "thu",
+          "start_ms": 34080,
+          "end_ms": 34360,
+          "confidence": 0.20069993748606882
+        },
+        {
+          "word": "đông",
+          "start_ms": 34360,
+          "end_ms": 34940,
+          "confidence": 0.29590308340266347
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 35400,
+      "end_ms": 39300,
+      "text": "Người ơi có thể đến bên anh mãi bên anh được không",
+      "raw_asr_text": "Ơi ơi do thế, đến bên anh ngay bên anh được không?",
+      "words": [
+        {
+          "word": "Người",
+          "start_ms": 35400,
+          "end_ms": 36040,
+          "confidence": 0.12855324218980968
+        },
+        {
+          "word": "ơi",
+          "start_ms": 36040,
+          "end_ms": 36280,
+          "confidence": 0.0022271692287176847
+        },
+        {
+          "word": "có",
+          "start_ms": 36280,
+          "end_ms": 36560,
+          "confidence": 0.15194673836231232
+        },
+        {
+          "word": "thể",
+          "start_ms": 36560,
+          "end_ms": 37020,
+          "confidence": 0.00025661705812988583
+        },
+        {
+          "word": "đến",
+          "start_ms": 37020,
+          "end_ms": 37620,
+          "confidence": 0.005376788787543774
+        },
+        {
+          "word": "bên",
+          "start_ms": 37620,
+          "end_ms": 37780,
+          "confidence": 0.9572216272354126
+        },
+        {
+          "word": "anh",
+          "start_ms": 37780,
+          "end_ms": 37980,
+          "confidence": 0.9896429181098938
+        },
+        {
+          "word": "mãi",
+          "start_ms": 37980,
+          "end_ms": 38200,
+          "confidence": 0.13153551725150692
+        },
+        {
+          "word": "bên",
+          "start_ms": 38200,
+          "end_ms": 38340,
+          "confidence": 0.9933869242668152
+        },
+        {
+          "word": "anh",
+          "start_ms": 38340,
+          "end_ms": 38520,
+          "confidence": 0.99628746509552
+        },
+        {
+          "word": "được",
+          "start_ms": 38520,
+          "end_ms": 38740,
+          "confidence": 0.8893027901649475
+        },
+        {
+          "word": "không",
+          "start_ms": 38740,
+          "end_ms": 39300,
+          "confidence": 0.8834621906280518
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 40300,
+      "end_ms": 43750,
+      "text": "Đừng để anh phải lẻ loi",
+      "raw_asr_text": "Đừng để anh phải lễ loài",
+      "words": [
+        {
+          "word": "Đừng",
+          "start_ms": 40300,
+          "end_ms": 40490,
+          "confidence": 0.857547789812088
+        },
+        {
+          "word": "để",
+          "start_ms": 40490,
+          "end_ms": 40790,
+          "confidence": 0.9898466467857361
+        },
+        {
+          "word": "anh",
+          "start_ms": 40790,
+          "end_ms": 41010,
+          "confidence": 0.9852478504180908
+        },
+        {
+          "word": "phải",
+          "start_ms": 41010,
+          "end_ms": 41770,
+          "confidence": 0.7112808227539062
+        },
+        {
+          "word": "lẻ",
+          "start_ms": 41770,
+          "end_ms": 42450,
+          "confidence": 0.474426805973053
+        },
+        {
+          "word": "loi",
+          "start_ms": 43090,
+          "end_ms": 43750,
+          "confidence": 0.0026862856466323137
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Mỹ Nguyệt Quang - PhiLongAura x Yamix Hầu Ca",
+      "is_english": false
+    }
+  ]
+}

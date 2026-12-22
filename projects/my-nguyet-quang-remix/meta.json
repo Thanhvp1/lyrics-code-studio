@@ -1,0 +1,24 @@
+{
+  "source": "https://soundcloud.com/minh-tu-smoker/m-nguy-t-quang-philongaura-x",
+  "is_url": true,
+  "title": "MỸ NGUYỆT QUANG | PHILONGAURA X YAMIX HẦU CA | VIDEO LYRIC | dường như anh không thể quên đi được ..",
+  "artist": "PhiLongAura x Yamix Hầu Ca",
+  "track": "Mỹ Nguyệt Quang",
+  "description": "SoundCloud fallback (YouTube CDN returned HTTP 403 from cloud VM). Peak beat-drop chorus + outro cadence.",
+  "hashtags": [
+    "mynguyetquang",
+    "philongaura",
+    "yamixhauca",
+    "remix",
+    "fxv2"
+  ],
+  "duration_ms": 45650,
+  "master_audio_path": "master_audio.wav",
+  "analysis_16k_path": "analysis_16k.wav",
+  "audio_sha256": "bdd6cd879df13eed73072ae102a232b11892728938b7a0d1e8e99d94708e40dd",
+  "embedded_subtitles": [],
+  "source_url": "https://soundcloud.com/minh-tu-smoker/m-nguy-t-quang-philongaura-x",
+  "uploader": "Đào Ngọc Minh Tú",
+  "trim_start_sec": 234.15,
+  "trim_duration_sec": 45.65
+}

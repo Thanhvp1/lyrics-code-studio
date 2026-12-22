@@ -1,0 +1,578 @@
+{
+  "language": "vi+en",
+  "overall_confidence": 99.2,
+  "verified_line_count": 10,
+  "total_line_count": 10,
+  "dropped_hallucinations": 0,
+  "identified_tracks": [
+    {
+      "track_name": "Khúc Hát Mừng Sinh Nhật",
+      "artist_name": "Phan Đinh Tùng",
+      "source": "lrclib:35657611 + hopamviet + faster-whisper-audit"
+    }
+  ],
+  "segments": [
+    {
+      "index": 0,
+      "start_ms": 1560,
+      "end_ms": 4680,
+      "text": "Ngày hôm nay ta cùng hợp hoan nơi đây",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Ngày",
+          "start_ms": 1560,
+          "end_ms": 1940,
+          "confidence": 0.676
+        },
+        {
+          "word": "hôm",
+          "start_ms": 1940,
+          "end_ms": 2400,
+          "confidence": 0.999
+        },
+        {
+          "word": "nay",
+          "start_ms": 2400,
+          "end_ms": 2840,
+          "confidence": 1.0
+        },
+        {
+          "word": "ta",
+          "start_ms": 2840,
+          "end_ms": 3160,
+          "confidence": 0.975
+        },
+        {
+          "word": "cùng",
+          "start_ms": 3160,
+          "end_ms": 3420,
+          "confidence": 0.994
+        },
+        {
+          "word": "hợp",
+          "start_ms": 3420,
+          "end_ms": 3720,
+          "confidence": 0.816
+        },
+        {
+          "word": "hoan",
+          "start_ms": 3760,
+          "end_ms": 3940,
+          "confidence": 0.056
+        },
+        {
+          "word": "nơi",
+          "start_ms": 3940,
+          "end_ms": 4420,
+          "confidence": 0.653
+        },
+        {
+          "word": "đây",
+          "start_ms": 4420,
+          "end_ms": 4680,
+          "confidence": 0.994
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 5240,
+      "end_ms": 8540,
+      "text": "Mọi người bên nhau ta hát mừng sinh nhật",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Mọi",
+          "start_ms": 5240,
+          "end_ms": 5620,
+          "confidence": 0.898
+        },
+        {
+          "word": "người",
+          "start_ms": 5660,
+          "end_ms": 5840,
+          "confidence": 1.0
+        },
+        {
+          "word": "bên",
+          "start_ms": 5840,
+          "end_ms": 6100,
+          "confidence": 0.996
+        },
+        {
+          "word": "nhau",
+          "start_ms": 6100,
+          "end_ms": 6700,
+          "confidence": 0.997
+        },
+        {
+          "word": "ta",
+          "start_ms": 6700,
+          "end_ms": 7020,
+          "confidence": 0.998
+        },
+        {
+          "word": "hát",
+          "start_ms": 7020,
+          "end_ms": 7280,
+          "confidence": 0.851
+        },
+        {
+          "word": "mừng",
+          "start_ms": 7280,
+          "end_ms": 7660,
+          "confidence": 0.991
+        },
+        {
+          "word": "sinh",
+          "start_ms": 7660,
+          "end_ms": 8180,
+          "confidence": 0.955
+        },
+        {
+          "word": "nhật",
+          "start_ms": 8180,
+          "end_ms": 8540,
+          "confidence": 0.898
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 9080,
+      "end_ms": 12340,
+      "text": "Một, hai, ba ta cùng thổi tắt nến",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Một,",
+          "start_ms": 9080,
+          "end_ms": 9440,
+          "confidence": 0.745
+        },
+        {
+          "word": "hai,",
+          "start_ms": 9900,
+          "end_ms": 10200,
+          "confidence": 0.51
+        },
+        {
+          "word": "ba",
+          "start_ms": 10400,
+          "end_ms": 10460,
+          "confidence": 0.918
+        },
+        {
+          "word": "ta",
+          "start_ms": 10460,
+          "end_ms": 10760,
+          "confidence": 0.565
+        },
+        {
+          "word": "cùng",
+          "start_ms": 10760,
+          "end_ms": 11020,
+          "confidence": 0.981
+        },
+        {
+          "word": "thổi",
+          "start_ms": 11020,
+          "end_ms": 11460,
+          "confidence": 0.46
+        },
+        {
+          "word": "tắt",
+          "start_ms": 11460,
+          "end_ms": 11920,
+          "confidence": 0.089
+        },
+        {
+          "word": "nến",
+          "start_ms": 11920,
+          "end_ms": 12340,
+          "confidence": 0.351
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 12920,
+      "end_ms": 16160,
+      "text": "Happy birthday, happy birthday to you",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Happy",
+          "start_ms": 12920,
+          "end_ms": 13340,
+          "confidence": 0.654
+        },
+        {
+          "word": "birthday,",
+          "start_ms": 13360,
+          "end_ms": 14040,
+          "confidence": 0.562
+        },
+        {
+          "word": "happy",
+          "start_ms": 14540,
+          "end_ms": 14840,
+          "confidence": 0.554
+        },
+        {
+          "word": "birthday",
+          "start_ms": 14840,
+          "end_ms": 15260,
+          "confidence": 0.998
+        },
+        {
+          "word": "to",
+          "start_ms": 15260,
+          "end_ms": 15640,
+          "confidence": 0.982
+        },
+        {
+          "word": "you",
+          "start_ms": 15640,
+          "end_ms": 16160,
+          "confidence": 0.992
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 4,
+      "start_ms": 16920,
+      "end_ms": 19980,
+      "text": "On this day all together we'll be",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "On",
+          "start_ms": 16920,
+          "end_ms": 17240,
+          "confidence": 0.096
+        },
+        {
+          "word": "this",
+          "start_ms": 17240,
+          "end_ms": 17680,
+          "confidence": 0.993
+        },
+        {
+          "word": "day",
+          "start_ms": 17680,
+          "end_ms": 18140,
+          "confidence": 0.998
+        },
+        {
+          "word": "all",
+          "start_ms": 18140,
+          "end_ms": 18520,
+          "confidence": 0.24
+        },
+        {
+          "word": "together",
+          "start_ms": 18520,
+          "end_ms": 19060,
+          "confidence": 0.996
+        },
+        {
+          "word": "we'll",
+          "start_ms": 19060,
+          "end_ms": 19680,
+          "confidence": 0.98
+        },
+        {
+          "word": "be",
+          "start_ms": 19680,
+          "end_ms": 19980,
+          "confidence": 0.957
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 5,
+      "start_ms": 20680,
+      "end_ms": 23660,
+      "text": "And we'll all sing for your birthday",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "And",
+          "start_ms": 20680,
+          "end_ms": 20940,
+          "confidence": 0.226
+        },
+        {
+          "word": "we'll",
+          "start_ms": 20940,
+          "end_ms": 21600,
+          "confidence": 0.996
+        },
+        {
+          "word": "all",
+          "start_ms": 21600,
+          "end_ms": 21880,
+          "confidence": 0.997
+        },
+        {
+          "word": "sing",
+          "start_ms": 21880,
+          "end_ms": 22200,
+          "confidence": 1.0
+        },
+        {
+          "word": "for",
+          "start_ms": 22200,
+          "end_ms": 22460,
+          "confidence": 0.999
+        },
+        {
+          "word": "your",
+          "start_ms": 22460,
+          "end_ms": 22920,
+          "confidence": 0.993
+        },
+        {
+          "word": "birthday",
+          "start_ms": 22920,
+          "end_ms": 23660,
+          "confidence": 0.992
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 6,
+      "start_ms": 24360,
+      "end_ms": 27340,
+      "text": "One, two, three we'll blow out the candles",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "One,",
+          "start_ms": 24360,
+          "end_ms": 24720,
+          "confidence": 0.728
+        },
+        {
+          "word": "two,",
+          "start_ms": 25100,
+          "end_ms": 25400,
+          "confidence": 0.711
+        },
+        {
+          "word": "three",
+          "start_ms": 25520,
+          "end_ms": 25680,
+          "confidence": 0.91
+        },
+        {
+          "word": "we'll",
+          "start_ms": 25680,
+          "end_ms": 26180,
+          "confidence": 0.601
+        },
+        {
+          "word": "blow",
+          "start_ms": 26180,
+          "end_ms": 26380,
+          "confidence": 0.928
+        },
+        {
+          "word": "out",
+          "start_ms": 26380,
+          "end_ms": 26640,
+          "confidence": 0.959
+        },
+        {
+          "word": "the",
+          "start_ms": 26640,
+          "end_ms": 26780,
+          "confidence": 0.765
+        },
+        {
+          "word": "candles",
+          "start_ms": 26780,
+          "end_ms": 27340,
+          "confidence": 0.013
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 7,
+      "start_ms": 28280,
+      "end_ms": 31540,
+      "text": "Happy birthday, happy birthday to you",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Happy",
+          "start_ms": 28280,
+          "end_ms": 28620,
+          "confidence": 0.625
+        },
+        {
+          "word": "birthday,",
+          "start_ms": 28640,
+          "end_ms": 29320,
+          "confidence": 0.644
+        },
+        {
+          "word": "happy",
+          "start_ms": 29980,
+          "end_ms": 30080,
+          "confidence": 0.63
+        },
+        {
+          "word": "birthday",
+          "start_ms": 30080,
+          "end_ms": 30460,
+          "confidence": 0.992
+        },
+        {
+          "word": "to",
+          "start_ms": 30460,
+          "end_ms": 30920,
+          "confidence": 0.983
+        },
+        {
+          "word": "you",
+          "start_ms": 30920,
+          "end_ms": 31540,
+          "confidence": 0.99
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 8,
+      "start_ms": 32120,
+      "end_ms": 35380,
+      "text": "Happy birthday, happy birthday to you",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Happy",
+          "start_ms": 32120,
+          "end_ms": 32420,
+          "confidence": 0.505
+        },
+        {
+          "word": "birthday,",
+          "start_ms": 32420,
+          "end_ms": 33100,
+          "confidence": 0.973
+        },
+        {
+          "word": "happy",
+          "start_ms": 33640,
+          "end_ms": 33860,
+          "confidence": 0.984
+        },
+        {
+          "word": "birthday",
+          "start_ms": 33860,
+          "end_ms": 34340,
+          "confidence": 0.997
+        },
+        {
+          "word": "to",
+          "start_ms": 34340,
+          "end_ms": 34720,
+          "confidence": 0.989
+        },
+        {
+          "word": "you",
+          "start_ms": 34720,
+          "end_ms": 35380,
+          "confidence": 0.996
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    },
+    {
+      "index": 9,
+      "start_ms": 35920,
+      "end_ms": 39200,
+      "text": "Happy birthday, happy birthday to you",
+      "raw_asr_text": "",
+      "words": [
+        {
+          "word": "Happy",
+          "start_ms": 35920,
+          "end_ms": 36200,
+          "confidence": 0.956
+        },
+        {
+          "word": "birthday,",
+          "start_ms": 36200,
+          "end_ms": 36880,
+          "confidence": 0.979
+        },
+        {
+          "word": "happy",
+          "start_ms": 37420,
+          "end_ms": 37680,
+          "confidence": 0.988
+        },
+        {
+          "word": "birthday",
+          "start_ms": 37680,
+          "end_ms": 38120,
+          "confidence": 0.998
+        },
+        {
+          "word": "to",
+          "start_ms": 38120,
+          "end_ms": 38540,
+          "confidence": 0.982
+        },
+        {
+          "word": "you",
+          "start_ms": 38540,
+          "end_ms": 39200,
+          "confidence": 0.996
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.2,
+      "matched_track": "Khúc Hát Mừng Sinh Nhật - Phan Đinh Tùng",
+      "is_english": true
+    }
+  ]
+}
