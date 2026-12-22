@@ -35,6 +35,7 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--grain", action="store_true", help="Enable optional FFmpeg film grain pass")
     parser.add_argument("--no-grain", action="store_true", help="Disable FFmpeg film grain pass")
     parser.add_argument("--renderer", choices=["auto", "seek2mp4", "remotion"], default="auto", help="Video renderer engine (default: auto -> seek2mp4 when ready)")
+    parser.add_argument("--visual-mode", choices=["code3d", "jizura", "hybrid"], default="code3d", help="Visual engine mode: code3d | jizura | hybrid")
     parser.add_argument("--workers", type=int, default=None, help="Parallel worker count for seek2mp4/remotion")
     parser.add_argument("--subframes", type=int, default=None, help="Camera shutter motion blur subframes for seek2mp4 (1, 2, 4, 8)")
     parser.add_argument("--no-composite-transforms", action="store_true", help="Disable seek2mp4 transform layer promotion for strict 3D DOM re-rasterization")
@@ -68,6 +69,8 @@ def _append_fx_flags(cmd: list[str], args: argparse.Namespace, project_dir: Path
         cmd += ["--no-grain"]
     if getattr(args, "renderer", None):
         cmd += ["--renderer", str(args.renderer)]
+    if getattr(args, "visual_mode", None):
+        cmd += ["--visual-mode", str(args.visual_mode)]
     if getattr(args, "workers", None) is not None:
         cmd += ["--workers", str(args.workers)]
     if getattr(args, "subframes", None) is not None:

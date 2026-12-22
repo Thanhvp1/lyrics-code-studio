@@ -120,7 +120,9 @@ fi
 echo "[5/5] Installing frontend packages & setting up SEEK2MP4 engine..."
 npm --prefix frontend install
 npx --prefix frontend seek2mp4 setup || echo "[WARN] seek2mp4 setup skipped (will fallback to Remotion renderer)"
+.venv/bin/python jizura_core/build_web.py --emit-engine
 npm --prefix frontend run build
+.venv/bin/python jizura_core/build_web.py --emit-pages --check
 node frontend/scripts/render.mjs bundle || echo "[WARN] Remotion bundle pre-warm skipped (will bundle on first render)"
 
 chmod +x "${SCRIPT_DIR}/lcs" "${SCRIPT_DIR}/setup.sh" "${SCRIPT_DIR}/run_studio.sh" "${SCRIPT_DIR}/CHAY_NGAY_MAC.command" 2>/dev/null || true

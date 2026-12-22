@@ -60,6 +60,8 @@ export type LyricStageModeId =
 
 export type RendererEngineId = 'auto' | 'seek2mp4' | 'remotion';
 
+export type VisualModeId = 'jizura' | 'code3d' | 'hybrid';
+
 export type LineRole = 'intro' | 'narrative' | 'branch' | 'accent' | 'kime' | 'outro';
 
 export interface FxConfig {
@@ -88,6 +90,8 @@ export interface FxConfig {
   // SEEK2MP4 dual-engine controls
   renderer?: RendererEngineId;
   subframes?: number;
+  // V4 JIZURA-First Unified Studio mode
+  visualMode?: VisualModeId;
 }
 
 export interface LineChoreography {
@@ -206,6 +210,9 @@ export interface CompositionProps {
   presetOverride?: string;
   fxConfigOverride?: Partial<FxConfig>;
   renderDurationFrames?: number;
+  transparentBg?: boolean;
+  visualMode?: VisualModeId;
+  jizuraProject?: Record<string, unknown> | null;
 }
 
 export interface VerificationReport {

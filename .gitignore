@@ -12,7 +12,9 @@ runtime/
 .DS_Store
 Thumbs.db
 projects/*/.silent_*
+projects/*/.seek_*
 projects/*/analysis_16k.wav
+projects/*/preview_audio.mp3
 projects/*/stems.json
 projects/*/source/*.json
 projects/*/output_60fps.mp4

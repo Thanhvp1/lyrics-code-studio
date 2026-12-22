@@ -149,6 +149,8 @@ def ingest_media(
     project_dir: Path,
     trim_start_sec: float = 0.0,
     trim_duration_sec: float | None = None,
+    title_hint: str = "",
+    artist_hint: str = "",
 ) -> MediaInfo:
     """Download media from URL (via yt-dlp, adapted from reclip) or load local file,
     optionally trim to a section, then normalize to 48kHz stereo master_audio.wav and 16kHz mono analysis_16k.wav.
@@ -161,36 +163,57 @@ def ingest_media(
     analysis_16k = project_dir / "analysis_16k.wav"
     meta_path = project_dir / "meta.json"
 
-    # Reuse cached ingested audio if source AND trim bounds match
-    if master_wav.exists() and analysis_16k.exists() and meta_path.exists():
+    prev_meta: dict[str, Any] = {}
+    if meta_path.exists():
         try:
-            existing = json.loads(meta_path.read_text(encoding="utf-8"))
+            prev_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev_meta = {}
+
+    is_url = source.startswith(("http://", "https://", "ytsearch", "scsearch"))
+    source_is_project_local = False
+    if not is_url:
+        try:
+            src_resolved = Path(source).expanduser().resolve()
+            source_is_project_local = (
+                src_resolved == master_wav.resolve()
+                or project_dir.resolve() in src_resolved.parents
+            )
+        except Exception:
+            source_is_project_local = False
+
+    # Reuse cached ingested audio if source AND trim bounds match (or re-analyzing existing project audio)
+    if master_wav.exists() and prev_meta:
+        try:
+            existing = dict(prev_meta)
             cached_start = float(existing.get("trim_start_sec", 0.0) or 0.0)
             cached_dur = existing.get("trim_duration_sec")
-            if (
-                existing.get("source") == source
-                and abs(cached_start - float(trim_start_sec or 0.0)) < 0.01
-                and (
-                    (cached_dur is None and trim_duration_sec is None)
-                    or (cached_dur is not None and trim_duration_sec is not None and abs(float(cached_dur) - float(trim_duration_sec)) < 0.01)
+            same_trim = abs(cached_start - float(trim_start_sec or 0.0)) < 0.01 and (
+                (cached_dur is None and trim_duration_sec is None)
+                or (
+                    cached_dur is not None
+                    and trim_duration_sec is not None
+                    and abs(float(cached_dur) - float(trim_duration_sec)) < 0.01
                 )
-            ):
-                t_clean, a_clean = clean_generic_metadata(
-                    str(existing.get("track") or ""),
-                    str(existing.get("artist") or ""),
-                    str(existing.get("title") or ""),
-                )
+            )
+            if same_trim and (existing.get("source") == source or source_is_project_local):
+                if not analysis_16k.exists():
+                    _extract_wav(master_wav, analysis_16k, sample_rate=16000, channels=1)
+                raw_title = title_hint.strip() or str(existing.get("title") or "")
+                raw_track = title_hint.strip() or str(existing.get("track") or "")
+                raw_artist = artist_hint.strip() or str(existing.get("artist") or "")
+                t_clean, a_clean = clean_generic_metadata(raw_track, raw_artist, raw_title)
+                existing["title"] = raw_title
                 existing["track"] = t_clean
                 existing["artist"] = a_clean
                 existing["master_audio_path"] = str(master_wav)
                 existing["analysis_16k_path"] = str(analysis_16k)
                 existing.pop("trim_start_sec", None)
                 existing.pop("trim_duration_sec", None)
-                return MediaInfo(**existing)
+                allowed = set(MediaInfo.__dataclass_fields__.keys())
+                return MediaInfo(**{k: v for k, v in existing.items() if k in allowed})
         except Exception:
             pass
-
-    is_url = source.startswith(("http://", "https://", "ytsearch", "scsearch"))
     title = ""
     artist = ""
     track = ""
@@ -296,25 +319,49 @@ def ingest_media(
         local_path = Path(source).expanduser().resolve()
         if not local_path.exists():
             raise FileNotFoundError(f"Local media file not found: {local_path}")
-        dest = src_dir / f"raw{local_path.suffix.lower()}"
-        if dest.resolve() != local_path:
-            shutil.copy2(local_path, dest)
-        raw_media_path = dest
-        title = local_path.stem.replace("_", " ").replace("-", " ").strip()
+        if local_path == master_wav.resolve():
+            raw_media_path = master_wav
+        else:
+            dest = src_dir / f"raw{local_path.suffix.lower()}"
+            if dest.resolve() != local_path:
+                shutil.copy2(local_path, dest)
+            raw_media_path = dest
 
-    _extract_wav(
-        raw_media_path,
-        master_wav,
-        sample_rate=48000,
-        channels=2,
-        trim_start_sec=trim_start_sec,
-        trim_duration_sec=trim_duration_sec,
-    )
+        stem_title = local_path.stem.replace("_", " ").replace("-", " ").strip()
+        if stem_title.lower() in {"upload", "raw", "master audio", "audio", "song", "track"}:
+            stem_title = ""
+
+        if source_is_project_local and prev_meta:
+            title = title_hint.strip() or str(prev_meta.get("title") or stem_title)
+            track = title_hint.strip() or str(prev_meta.get("track") or title)
+            artist = artist_hint.strip() or str(prev_meta.get("artist") or "")
+            description = str(prev_meta.get("description") or "")
+            uploader = str(prev_meta.get("uploader") or "")
+            source_url = prev_meta.get("source_url")
+            embedded_subs = list(prev_meta.get("embedded_subtitles") or [])
+        else:
+            title = title_hint.strip() or stem_title
+            track = title_hint.strip() or title
+            artist = artist_hint.strip()
+
+    if raw_media_path != master_wav or trim_start_sec > 0 or (trim_duration_sec is not None and trim_duration_sec > 0):
+        _extract_wav(
+            raw_media_path,
+            master_wav,
+            sample_rate=48000,
+            channels=2,
+            trim_start_sec=trim_start_sec,
+            trim_duration_sec=trim_duration_sec,
+        )
     _extract_wav(master_wav, analysis_16k, sample_rate=16000, channels=1)
 
     duration_ms = _probe_duration_ms(master_wav)
     audio_sha = _sha256_file(master_wav)
     hashtags = _extract_hashtags(f"{title} {description}")
+    if prev_meta.get("hashtags") and source_is_project_local:
+        for h in prev_meta["hashtags"]:
+            if h not in hashtags:
+                hashtags.append(h)
 
     # Clean unhelpful generic TikTok audio titles / artists
     track, artist = clean_generic_metadata(track, artist, title)

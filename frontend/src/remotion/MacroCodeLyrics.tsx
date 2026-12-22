@@ -11,6 +11,7 @@ import {
   precomputeGimbalTrack,
   sampleGimbalAt,
 } from './GimbalCameraSolver';
+import { JizuraEngineCanvas } from './JizuraEngineCanvas';
 import { JizuraLyricStage } from './JizuraLyricStage';
 import { getVisibleSlice, InterludeProgressRow, renderCleanTokens, WavyErrorSquiggle } from './SmoothCodeTokens';
 
@@ -69,6 +70,9 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
   startOffsetMs = 0,
   presetOverride,
   fxConfigOverride,
+  transparentBg = false,
+  visualMode = 'code3d',
+  jizuraProject = null,
 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
@@ -82,6 +86,26 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
 
   const timeMs = startOffsetMs + (frame / fps) * 1000;
   const lines = project.lines || [];
+
+  const resolvedVisualMode = visualMode || fxConfigOverride?.visualMode || project.meta?.fxConfig?.visualMode || 'code3d';
+  const hasJizuraBack = resolvedVisualMode === 'hybrid' && Boolean(jizuraProject);
+  const clearOwnBg = transparentBg || hasJizuraBack;
+
+  if (resolvedVisualMode === 'jizura' && jizuraProject) {
+    return (
+      <AbsoluteFill style={{ backgroundColor: '#000000', overflow: 'hidden' }}>
+        {includeAudio && audioUrl ? <Audio src={audioUrl} /> : null}
+        <JizuraEngineCanvas
+          jizuraProject={jizuraProject}
+          beats={project.beats}
+          width={width}
+          height={height}
+          timeMs={timeMs}
+          layer="full"
+        />
+      </AbsoluteFill>
+    );
+  }
 
   // Resolve FX V2 plan deterministically (supports live overrides & legacy projects)
   const fxPlan = useMemo(() => resolveFxPlan(project, fxConfigOverride), [project, fxConfigOverride]);
@@ -495,23 +519,35 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
     return (
       <AbsoluteFill
         style={{
-          background: 'radial-gradient(circle at 50% 25%, #11182d 0%, #05070e 75%)',
+          background: clearOwnBg ? 'transparent' : 'radial-gradient(circle at 50% 25%, #11182d 0%, #05070e 75%)',
           fontFamily: FONT_STACK,
           overflow: 'hidden',
           padding: 44,
           boxSizing: 'border-box',
         }}
       >
+        {hasJizuraBack && jizuraProject ? (
+          <JizuraEngineCanvas
+            jizuraProject={jizuraProject}
+            beats={project.beats}
+            width={width}
+            height={height}
+            timeMs={timeMs}
+            layer="back"
+          />
+        ) : null}
         {includeAudio && audioUrl ? <Audio src={audioUrl} /> : null}
         <div
           style={{
+            position: 'relative',
+            zIndex: 2,
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
             height: '100%',
             borderRadius: 24,
             border: '1px solid rgba(148,163,184,0.22)',
-            backgroundColor: 'rgba(10, 14, 26, 0.94)',
+            backgroundColor: clearOwnBg ? 'rgba(10, 14, 26, 0.78)' : 'rgba(10, 14, 26, 0.94)',
             boxShadow: `0 25px 90px rgba(0,0,0,0.8), 0 0 ${35 + bass * 35}px rgba(125,207,255,0.12)`,
             overflow: 'hidden',
           }}
@@ -613,16 +649,26 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#010205',
-        backgroundImage: bgStyle,
+        backgroundColor: clearOwnBg ? 'transparent' : '#010205',
+        backgroundImage: clearOwnBg ? 'none' : bgStyle,
         overflow: 'hidden',
         fontFamily: FONT_STACK,
       }}
     >
+      {hasJizuraBack && jizuraProject ? (
+        <JizuraEngineCanvas
+          jizuraProject={jizuraProject}
+          beats={project.beats}
+          width={width}
+          height={height}
+          timeMs={timeMs}
+          layer="back"
+        />
+      ) : null}
       {includeAudio && audioUrl ? <Audio src={audioUrl} /> : null}
 
-      {/* Layer 1: Optional Dynamic Canvas 2D Backdrop (skipped on pure-macro-code fast path!) */}
-      {fxCfg.backdropIntensity > 0.06 && (lyricStageMode !== 'pure-macro-code' || isCyber || isHologram || isKinetic) && (
+      {/* Layer 1: Optional Dynamic Canvas 2D Backdrop (skipped on pure-macro-code fast path & Hybrid/transparent modes!) */}
+      {!clearOwnBg && fxCfg.backdropIntensity > 0.06 && (lyricStageMode !== 'pure-macro-code' || isCyber || isHologram || isKinetic) && (
         <BackdropCanvas
           width={width}
           height={height}
@@ -646,20 +692,22 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
       )}
 
       {/* Layer 1.5: JIZURA Lyric Stage Background Layer (Obsidian Aura / Key-Split / Slam-Stack / Neon-Chrome) */}
-      <JizuraLyricStage
-        layer="bg"
-        mode={lyricStageMode}
-        width={width}
-        height={height}
-        timeMs={timeMs}
-        bass={bass}
-        activeLine={activeLine}
-        activeChoreo={activeChoreo}
-        activeIdx={activeIdx}
-        totalLines={lines.length}
-        accentColor={activeAccent}
-        isKime={Boolean(isKime)}
-      />
+      {!clearOwnBg && (
+        <JizuraLyricStage
+          layer="bg"
+          mode={lyricStageMode}
+          width={width}
+          height={height}
+          timeMs={timeMs}
+          bass={bass}
+          activeLine={activeLine}
+          activeChoreo={activeChoreo}
+          activeIdx={activeIdx}
+          totalLines={lines.length}
+          accentColor={activeAccent}
+          isKime={Boolean(isKime)}
+        />
+      )}
 
       {/* Scanlines overlay for Cyberpunk & Hologram presets */}
       {(isCyber || isHologram) && (

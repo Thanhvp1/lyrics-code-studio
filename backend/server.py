@@ -10,7 +10,10 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+import os
+import struct
+import tempfile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -20,7 +23,7 @@ import os
 from .packager import FULL_FILENAME, SOURCE_FILENAME, build_release_packages
 from .pipeline.foley_sfx import render_project_foley
 from .pipeline.models import BeatAnalysis, LyricSegment, MediaInfo, VerifiedLyricsResult, WordTiming
-from .pipeline.orchestrator import run_analyze_pipeline, slugify_project_id
+from .pipeline.orchestrator import slugify_project_id
 from .runtime_env import (
     collect_doctor_report,
     ensure_runtime_env,
@@ -29,6 +32,7 @@ from .runtime_env import (
 )
 from .transpiler.code_transpiler import build_project_json, tokenize_code_line
 from .transpiler.fx_director import MOOD_PRESETS, build_fx_plan
+from .transpiler.jizura_bridge import jizura_to_project_json, project_json_to_jizura
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("lcs.server")
@@ -46,7 +50,7 @@ PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 RELEASES_DIR.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Lyrics Code Studio API", version="3.0.0")
+app = FastAPI(title="Lyrics Code Studio × JIZURA Unified API", version="4.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -55,6 +59,8 @@ app.add_middleware(
 )
 
 JOBS: dict[str, dict[str, Any]] = {}
+JOB_CANCEL_EVENTS: dict[str, threading.Event] = {}
+JOB_PROCS: dict[str, subprocess.Popen[str]] = {}
 JOBS_LOCK = threading.Lock()
 SELECTION_FILE = PROJECTS_DIR / "active_director_selection.json"
 
@@ -68,6 +74,12 @@ def _get_job(job_id: str) -> dict[str, Any] | None:
     with JOBS_LOCK:
         j = JOBS.get(job_id)
         return dict(j) if j else None
+
+
+def _is_job_cancelled(job_id: str) -> bool:
+    with JOBS_LOCK:
+        ev = JOB_CANCEL_EVENTS.get(job_id)
+    return bool(ev and ev.is_set())
 
 
 def _safe_project_dir(project_id: str) -> Path:
@@ -125,9 +137,10 @@ def health() -> dict[str, Any]:
     rs = _get_renderer_status()
     return {
         "status": "ok",
-        "version": "3.0.0",
+        "version": "4.0.0",
         "defaultRenderer": rs["defaultRenderer"],
         "seek2mp4Ready": rs["seek2mp4"]["ready"],
+        "jizuraIntegrated": (DIST_DIR / "index.html").exists(),
         "projects_count": len([p for p in PROJECTS_DIR.iterdir() if p.is_dir() and (p / "project.json").exists()]),
     }
 
@@ -164,6 +177,25 @@ def get_job_status(job_id: str) -> dict[str, Any]:
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+
+@app.post("/api/jobs/{job_id}/cancel")
+def cancel_job(job_id: str) -> dict[str, Any]:
+    job = _get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    with JOBS_LOCK:
+        ev = JOB_CANCEL_EVENTS.setdefault(job_id, threading.Event())
+        ev.set()
+        proc = JOB_PROCS.get(job_id)
+    if proc is not None and proc.poll() is None:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+    if job.get("status") == "running":
+        _set_job(job_id, status="cancelled", stage="cancelled", message="Đã hủy tác vụ theo yêu cầu người dùng.")
+    return {"ok": True, "job_id": job_id}
 
 
 @app.get("/api/projects")
@@ -247,6 +279,91 @@ def _ensure_master_audio(pdir: Path) -> Path:
     return wav
 
 
+def _ensure_jizura_project(pdir: Path, project: dict[str, Any], refresh_lyrics: bool = False) -> dict[str, Any]:
+    jp_path = pdir / "jizura_project.json"
+    existing: dict[str, Any] | None = None
+    if jp_path.exists():
+        try:
+            existing = json.loads(jp_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing = None
+    jz = project_json_to_jizura(project, existing_jizura=existing, refresh_lyrics=refresh_lyrics)
+    if existing is None or refresh_lyrics or existing != jz:
+        jp_path.write_text(json.dumps(jz, ensure_ascii=False, indent=2), encoding="utf-8")
+    return jz
+
+
+_PREVIEW_AUDIO_MIMES: dict[str, str] = {
+    ".mp3": "audio/mpeg",
+    ".m4a": "audio/mp4",
+    ".aac": "audio/aac",
+    ".ogg": "audio/ogg",
+    ".opus": "audio/ogg",
+    ".wav": "audio/wav",
+}
+
+
+def _resolve_preview_audio(pdir: Path) -> tuple[Path, str]:
+    """Return lightweight compressed preview audio (~3-6 MB) for instant UI switching while preserving 48kHz WAV for renders."""
+    is_trimmed = False
+    mp = pdir / "meta.json"
+    if mp.exists():
+        try:
+            m = json.loads(mp.read_text(encoding="utf-8"))
+            t_start = float(m.get("trim_start_sec", 0.0) or 0.0)
+            t_dur = m.get("trim_duration_sec")
+            is_trimmed = t_start > 0.01 or (t_dur is not None and float(t_dur) > 0.01)
+        except Exception:
+            is_trimmed = False
+
+    if not is_trimmed:
+        src_dir = pdir / "source"
+        if src_dir.is_dir():
+            for ext in (".mp3", ".m4a", ".ogg", ".opus", ".aac"):
+                cand = src_dir / f"raw{ext}"
+                if cand.is_file() and cand.stat().st_size > 1024:
+                    return cand, _PREVIEW_AUDIO_MIMES[ext]
+
+    cached_mp3 = pdir / "preview_audio.mp3"
+    wav = _ensure_master_audio(pdir)
+    if cached_mp3.is_file() and cached_mp3.stat().st_size > 1024:
+        if not wav.exists() or cached_mp3.stat().st_mtime >= wav.stat().st_mtime:
+            return cached_mp3, "audio/mpeg"
+
+    if wav.exists() and wav.stat().st_size > 12 * 1024 * 1024:
+        from .runtime_env import find_ffmpeg
+
+        ffmpeg_bin = find_ffmpeg(ROOT_DIR) or "ffmpeg"
+        tmp_mp3 = pdir / ".preview_audio.tmp.mp3"
+        res = subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-i",
+                str(wav),
+                "-vn",
+                "-acodec",
+                "libmp3lame",
+                "-b:a",
+                "160k",
+                "-ar",
+                "44100",
+                "-ac",
+                "2",
+                str(tmp_mp3),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if res.returncode == 0 and tmp_mp3.is_file() and tmp_mp3.stat().st_size > 1024:
+            tmp_mp3.replace(cached_mp3)
+            return cached_mp3, "audio/mpeg"
+
+    return wav, "audio/wav"
+
+
 @app.get("/api/projects/{project_id}")
 def get_project(project_id: str) -> dict[str, Any]:
     pdir = _safe_project_dir(project_id)
@@ -254,14 +371,18 @@ def get_project(project_id: str) -> dict[str, Any]:
     if not pj.exists():
         raise HTTPException(status_code=404, detail="project.json missing")
     project = json.loads(pj.read_text(encoding="utf-8"))
+    jizura_project = _ensure_jizura_project(pdir, project)
     report = {}
     rp = pdir / "verification_report.json"
     if rp.exists():
         report = json.loads(rp.read_text(encoding="utf-8"))
+    has_audio = _has_source_audio(pdir)
     return {
         "project": project,
+        "jizuraProject": jizura_project,
         "report": report,
-        "audioUrl": f"/api/projects/{project_id}/audio" if _has_source_audio(pdir) else None,
+        "audioUrl": f"/api/projects/{project_id}/audio" if has_audio else None,
+        "previewAudioUrl": f"/api/projects/{project_id}/preview-audio" if has_audio else None,
         "videoUrl": f"/api/projects/{project_id}/video" if (pdir / "output.mp4").exists() else None,
     }
 
@@ -291,6 +412,15 @@ def get_project_audio(project_id: str) -> FileResponse:
     if not wav.exists():
         raise HTTPException(status_code=404, detail="Audio not found")
     return FileResponse(str(wav), media_type="audio/wav")
+
+
+@app.api_route("/api/projects/{project_id}/preview-audio", methods=["GET", "HEAD"])
+def get_project_preview_audio(project_id: str) -> FileResponse:
+    pdir = _safe_project_dir(project_id)
+    audio_path, mime = _resolve_preview_audio(pdir)
+    if not audio_path.exists():
+        raise HTTPException(status_code=404, detail="Audio not found")
+    return FileResponse(str(audio_path), media_type=mime)
 
 
 @app.api_route("/api/projects/{project_id}/video", methods=["GET", "HEAD"])
@@ -430,75 +560,126 @@ def retranspile_project(project_id: str, body: RetranspileBody) -> dict[str, Any
     return {"ok": True, "project": updated}
 
 
-@app.post("/api/projects/analyze")
-async def analyze_endpoint(
-    url: str = Form(default=""),
+class TranspilePreviewBody(BaseModel):
+    jizuraProject: dict[str, Any]
+    existingProject: dict[str, Any] | None = None
+    projectId: str | None = None
+    lang: str | None = None
+    preset: str | None = None
+
+
+@app.post("/api/transpile-preview")
+def transpile_preview(body: TranspilePreviewBody) -> dict[str, Any]:
+    existing = body.existingProject
+    resolved_pid = str(body.projectId or (existing or {}).get("projectId") or "preview")
+    if existing is None and body.projectId:
+        try:
+            pdir = _safe_project_dir(body.projectId)
+            pj = pdir / "project.json"
+            if pj.exists():
+                existing = json.loads(pj.read_text(encoding="utf-8"))
+        except HTTPException:
+            existing = None
+    proj = jizura_to_project_json(
+        body.jizuraProject,
+        existing_project=existing,
+        project_id=resolved_pid,
+        lang=body.lang,
+        preset=body.preset,
+    )
+    return {"ok": True, "project": proj}
+
+
+class SaveJizuraBody(BaseModel):
+    jizuraProject: dict[str, Any]
+    lang: str | None = None
+    preset: str | None = None
+
+
+@app.put("/api/projects/{project_id}/jizura")
+def update_project_jizura(project_id: str, body: SaveJizuraBody) -> dict[str, Any]:
+    pdir = _safe_project_dir(project_id)
+    pj = pdir / "project.json"
+    jp = pdir / "jizura_project.json"
+    existing = json.loads(pj.read_text(encoding="utf-8")) if pj.exists() else None
+    updated_proj = jizura_to_project_json(
+        body.jizuraProject,
+        existing_project=existing,
+        project_id=project_id,
+        lang=body.lang,
+        preset=body.preset,
+    )
+    pj.write_text(json.dumps(updated_proj, ensure_ascii=False, indent=2), encoding="utf-8")
+    jz_final = project_json_to_jizura(updated_proj, existing_jizura=body.jizuraProject)
+    jp.write_text(json.dumps(jz_final, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "project": updated_proj, "jizuraProject": jz_final}
+
+
+@app.post("/api/projects/from-jizura")
+async def create_project_from_jizura(
+    jizura_json: str = Form(...),
     lang: str = Form(default="ts"),
     preset: str = Form(default="macro-3d-vscode"),
-    aspect: str = Form(default="9:16"),
-    fps: int = Form(default=60),
-    trim_start: float = Form(default=0.0),
-    trim_duration: float = Form(default=0.0),
-    manual_lyrics: str = Form(default=""),
-    skip_separation: bool = Form(default=False),
     file: UploadFile | None = File(default=None),
 ) -> dict[str, Any]:
-    job_id = uuid.uuid4().hex[:10]
-    tmp_dir = CACHE_DIR / "uploads" / job_id
-    tmp_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        jz_data = json.loads(jizura_json)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid jizura_json: {exc}")
 
-    source_str = url.strip()
+    base_slug = slugify_project_id(str(jz_data.get("title") or (Path(file.filename).stem if file and file.filename else "jizura")))
+    pid = base_slug
+    counter = 2
+    while (PROJECTS_DIR / pid).exists():
+        pid = f"{base_slug}-{counter}"
+        counter += 1
+
+    pdir = PROJECTS_DIR / pid
+    pdir.mkdir(parents=True, exist_ok=True)
+    duration_ms: int | None = None
+
     if file is not None and file.filename:
-        dest = tmp_dir / file.filename
-        content = await file.read()
-        dest.write_bytes(content)
-        source_str = str(dest)
+        src_dir = pdir / "source"
+        src_dir.mkdir(parents=True, exist_ok=True)
+        ext = Path(file.filename).suffix.lower() or ".mp3"
+        raw_path = src_dir / f"raw{ext}"
+        raw_path.write_bytes(await file.read())
+        from .runtime_env import find_ffmpeg
 
-    if not source_str:
-        raise HTTPException(status_code=400, detail="Provide either a music URL or upload an audio/video file")
+        ffmpeg_bin = find_ffmpeg(ROOT_DIR) or "ffmpeg"
+        wav_path = pdir / "master_audio.wav"
+        res = subprocess.run(
+            [ffmpeg_bin, "-y", "-i", str(raw_path), "-vn", "-acodec", "pcm_s16le", "-ar", "48000", "-ac", "2", str(wav_path)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if res.returncode == 0 and wav_path.exists():
+            import wave
 
-    manual_path: Path | None = None
-    if manual_lyrics.strip():
-        manual_path = tmp_dir / "manual_lyrics.txt"
-        manual_path.write_text(manual_lyrics.strip(), encoding="utf-8")
+            try:
+                with wave.open(str(wav_path), "rb") as wf:
+                    duration_ms = int(round((wf.getnframes() / float(wf.getframerate() or 48000)) * 1000.0))
+            except Exception:
+                duration_ms = None
 
-    pid = slugify_project_id(Path(source_str).stem if file else "track")
-    _set_job(job_id, job_id=job_id, type="analyze", status="running", stage="queued", progress=2, message="Starting analysis...", project_id=pid, error=None)
+    proj = jizura_to_project_json(
+        jz_data,
+        existing_project=None,
+        project_id=pid,
+        lang=lang,
+        preset=preset,
+        duration_ms=duration_ms,
+    )
+    jz_final = project_json_to_jizura(proj, existing_jizura=jz_data)
+    (pdir / "project.json").write_text(json.dumps(proj, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pdir / "jizura_project.json").write_text(json.dumps(jz_final, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "projectId": pid, "project": proj, "jizuraProject": jz_final}
 
-    def worker() -> None:
-        try:
-            def on_prog(stage: str, pct: int, msg: str) -> None:
-                _set_job(job_id, stage=stage, progress=pct, message=msg)
 
-            proj = run_analyze_pipeline(
-                source=source_str,
-                projects_root=PROJECTS_DIR,
-                cache_dir=CACHE_DIR,
-                project_id=pid,
-                lang=lang,
-                preset=preset,
-                aspect=aspect,
-                fps=fps,
-                manual_lyrics_path=manual_path,
-                skip_separation=skip_separation,
-                trim_start_sec=max(0.0, float(trim_start or 0.0)),
-                trim_duration_sec=float(trim_duration) if trim_duration and float(trim_duration) > 0 else None,
-                on_progress=on_prog,
-            )
-            _set_job(
-                job_id,
-                status="done",
-                stage="done",
-                progress=100,
-                message=f"Completed: {proj['meta']['title']}",
-                project_id=pid,
-            )
-        except Exception as exc:
-            logger.exception("Analyze job %s failed", job_id)
-            _set_job(job_id, status="error", stage="error", error=str(exc), message=str(exc))
-
-    threading.Thread(target=worker, daemon=True).start()
-    return {"job_id": job_id, "project_id": pid}
+# AI audio/lyrics preparation is handled directly via Antigravity Agent (`python -m backend.cli analyze`).
+# The Web Studio API stays lightweight, serving pure visual editing, project sync, and SEEK2MP4 NVENC rendering.
 
 
 class OmakaseBody(BaseModel):
@@ -566,6 +747,7 @@ class RenderBody(BaseModel):
     subframes: int | None = None
     workers: int | None = None
     noCompositeTransforms: bool | None = None
+    visualMode: str | None = None
 
 
 @app.post("/api/projects/{project_id}/render")
@@ -574,7 +756,9 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
     job_id = uuid.uuid4().hex[:10]
     out_mp4 = pdir / "output.mp4"
     engine_label = (body.renderer or _get_renderer_status()["defaultRenderer"]).upper()
-    _set_job(job_id, job_id=job_id, type="render", status="running", stage="bundling", progress=5, message=f"Starting {engine_label} render...", project_id=project_id, error=None)
+    with JOBS_LOCK:
+        JOB_CANCEL_EVENTS[job_id] = threading.Event()
+    _set_job(job_id, job_id=job_id, type="render", status="running", stage="bundling", progress=5, message=f"Đang khởi động trình xuất {engine_label}...", project_id=project_id, error=None)
 
     def worker() -> None:
         try:
@@ -610,6 +794,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "filmGrain",
                 "renderer",
                 "subframes",
+                "visualMode",
             ):
                 val = getattr(body, field)
                 if val is not None:
@@ -624,8 +809,14 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
             want_sfx = body.typingSfx if body.typingSfx is not None else bool(fx_cfg.get("typingSfx"))
             want_grain = body.filmGrain if body.filmGrain is not None else bool(fx_cfg.get("filmGrain", False))
             chosen_renderer = body.renderer or str(fx_cfg.get("renderer") or "auto")
+            chosen_visual_mode = body.visualMode or str(fx_cfg.get("visualMode") or "code3d")
+            if chosen_visual_mode not in ("jizura", "code3d", "hybrid"):
+                chosen_visual_mode = "code3d"
             chosen_workers = int(body.workers or 4)
             chosen_subframes = int(body.subframes or fx_cfg.get("subframes") or 1)
+
+            if chosen_visual_mode in ("jizura", "hybrid"):
+                _ensure_jizura_project(pdir, proj_data)
 
             node_bin = find_node(ROOT_DIR) or "node"
             cmd = [
@@ -633,6 +824,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "--project", str(pdir),
                 "--out", str(out_mp4),
                 "--renderer", chosen_renderer,
+                "--visual-mode", chosen_visual_mode,
                 "--workers", str(chosen_workers),
                 "--subframes", str(chosen_subframes),
             ]
@@ -687,10 +879,18 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 cwd=str(FRONTEND_DIR),
                 env=os.environ.copy(),
             )
+            with JOBS_LOCK:
+                JOB_PROCS[job_id] = proc
             assert proc.stdout is not None
             tail_lines: list[str] = []
             render_stats: dict[str, Any] | None = None
             for line in proc.stdout:
+                if _is_job_cancelled(job_id):
+                    try:
+                        proc.terminate()
+                    except Exception:
+                        pass
+                    break
                 line = line.strip()
                 if not line:
                     continue
@@ -707,13 +907,16 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                         pct_str = line.split("Progress:")[1].strip().rstrip("%")
                         pct = int(pct_str)
                         active_tag = "SEEK2MP4" if "[SEEK2MP4]" in line else "Remotion"
-                        _set_job(job_id, stage="rendering", progress=min(92, max(10, int(10 + pct * 0.8))), message=f"[{active_tag}] Rendering frames ({pct}%)...")
+                        _set_job(job_id, stage="rendering", progress=min(92, max(10, int(10 + pct * 0.8))), message=f"[{active_tag}] Đang kết xuất khung hình ({pct}%)...")
                     except ValueError:
                         pass
                 elif "[FFmpeg]" in line:
-                    _set_job(job_id, stage="muxing", progress=95, message="Muxing studio audio (AAC 48kHz)...")
+                    _set_job(job_id, stage="muxing", progress=95, message="Đang ghép âm thanh chuẩn Studio (AAC 48kHz)...")
 
             ret = proc.wait()
+            if _is_job_cancelled(job_id):
+                _set_job(job_id, status="cancelled", stage="cancelled", error=None, message="Đã hủy xuất MP4 theo yêu cầu người dùng.")
+                return
             if ret != 0 or not out_mp4.exists():
                 raise RuntimeError("Render failed: " + " | ".join(tail_lines[-4:]))
 
@@ -721,9 +924,9 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 total_s = float(render_stats.get("totalWallMs", 0)) / 1000.0
                 fps_eff = render_stats.get("effectiveRenderFps", 0)
                 eng = str(render_stats.get("engine", chosen_renderer)).upper()
-                done_msg = f"MP4 render complete via {eng} in {total_s:.1f}s ({fps_eff} fps)!"
+                done_msg = f"Xuất MP4 hoàn tất qua {eng} trong {total_s:.1f}s ({fps_eff} fps)!"
             else:
-                done_msg = "MP4 render complete!"
+                done_msg = "Xuất MP4 hoàn tất!"
 
             _set_job(
                 job_id,
@@ -737,12 +940,24 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
         except Exception as exc:
             logger.exception("Render job %s failed", job_id)
             _set_job(job_id, status="error", stage="error", error=str(exc), message=str(exc))
+        finally:
+            with JOBS_LOCK:
+                JOB_PROCS.pop(job_id, None)
+                JOB_CANCEL_EVENTS.pop(job_id, None)
 
     threading.Thread(target=worker, daemon=True).start()
     return {"job_id": job_id, "project_id": project_id}
 
 
-# Serve built Vite SPA at /
+@app.get("/legacy-code-studio")
+def legacy_code_studio() -> FileResponse:
+    legacy_html = DIST_DIR / "legacy.html"
+    if not legacy_html.exists():
+        raise HTTPException(status_code=404, detail="legacy.html not built yet")
+    return FileResponse(str(legacy_html), media_type="text/html")
+
+
+# Serve built JIZURA-First Unified Studio at / (VI default, /en/, /ja/, /ko/, /id/, /zh-hant/, /zh-hans/)
 if DIST_DIR.exists():
     app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="static")
 else:

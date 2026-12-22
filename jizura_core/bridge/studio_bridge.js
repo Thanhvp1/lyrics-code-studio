@@ -1,0 +1,1361 @@
+/* ============================================================
+   Lyrics Code Studio V4.1 — Clean Visual Editor & NVENC Bridge
+   - Pure Visual Director UI (AI audio/lyrics prep runs via Antigravity Agent)
+   - Removes inline AI Auto-Sync & URL AI Ingest widgets cleanly
+   - Zero-allocation 60fps render cache (no Gimbal/React thrashing)
+   - Instant compressed preview audio loader using server _studioMeta beats
+   - Persistent Global Studio Activity HUD (Load / Save / Omakase / NVENC Export)
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const ST = {
+    projects: [],
+    projectId: null,
+    codeProject: null,
+    codeRevision: 0,
+    cachedRenderProject: null,
+    cachedRenderKey: '',
+    visualMode: 'jizura', // 'jizura' | 'code3d' | 'hybrid'
+    lang: 'ts',
+    preset: 'macro-3d-vscode',
+    cameraMode: 'congabuon-gimbal',
+    entranceMode: 'congabuon-flow',
+    mood: 'auto-dynamic',
+    overlayEl: null,
+    lastOvW: '',
+    lastOvH: '',
+    hybridCanvas: null,
+    hybridCtx: null,
+    syncTimer: 0,
+    previewAbort: null,
+    activeJob: null,
+    booted: false,
+    loadingProject: false,
+    loadSeq: 0,
+    lastRenderUrl: null,
+    decodeCtx: null,
+    hudTimer: 0,
+    hudAutoHide: 0,
+    hudStartedAt: 0,
+  };
+
+  const PRESETS = [
+    ['macro-3d-vscode', 'Macro 3D VS Code'],
+    ['cyberpunk-terminal', 'Cyberpunk Terminal'],
+    ['macos-split-console', 'macOS Split Console'],
+    ['hologram-hud', 'Hologram HUD'],
+    ['jizura-kinetic-hybrid', 'JIZURA Kinetic Hybrid'],
+  ];
+  const CAMERAS = [
+    ['congabuon-gimbal', 'Gimbal @congabuon'],
+    ['jizura-arc-crane', 'JIZURA Arc Crane'],
+    ['jizura-windup-dolly', 'Windup Dolly'],
+    ['editorial-steady', 'Editorial Steady'],
+    ['dynamic-choreo', 'Dynamic Choreo'],
+  ];
+  const ENTRANCES = [
+    ['congabuon-flow', 'Smooth Flow'],
+    ['jizura-caret-compose', 'Caret Compose'],
+    ['jizura-rise-mask', 'Rise Mask'],
+    ['jizura-elastic-pop', 'Elastic Pop'],
+    ['jizura-word-slam', 'Word Slam'],
+    ['jizura-rule-slide', 'Rule Slide'],
+  ];
+  const MOODS = [
+    ['auto-dynamic', 'Auto Dynamic'],
+    ['emotional', 'Emotional'],
+    ['glitch-cyber', 'Glitch Cyber'],
+    ['pop-kinetic', 'Pop Kinetic'],
+    ['hologram-scifi', 'Hologram Sci-Fi'],
+    ['minimal-clean', 'Minimal Clean'],
+  ];
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function getJ() {
+    return window.J;
+  }
+
+  function toast(msg) {
+    try {
+      if (window.J && window.J.uiApi && window.J.uiApi.toast) {
+        window.J.uiApi.toast(msg);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function fmtElapsed(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  /* ---------------- Global Studio Activity & Progress HUD ---------------- */
+  function setHudVisible(on) {
+    const hud = $('lcsGlobalHud');
+    if (!hud) return;
+    hud.hidden = !on;
+  }
+
+  function stopHudClock() {
+    if (ST.hudTimer) {
+      clearInterval(ST.hudTimer);
+      ST.hudTimer = 0;
+    }
+  }
+
+  function hudStart(tag, message, pct = 4, cancellable = false) {
+    clearTimeout(ST.hudAutoHide);
+    stopHudClock();
+    const hud = $('lcsGlobalHud');
+    if (!hud) return;
+    ST.hudStartedAt = performance.now();
+    hud.dataset.state = 'running';
+    hud.hidden = false;
+    const tagEl = $('lcsHudTag');
+    const msgEl = $('lcsHudMsg');
+    const pctEl = $('lcsHudPct');
+    const elapEl = $('lcsHudElapsed');
+    const fillEl = $('lcsHudFill');
+    const cancelBtn = $('lcsHudCancel');
+    const dlEl = $('lcsHudDl');
+    if (tagEl) tagEl.textContent = tag;
+    if (msgEl) msgEl.textContent = message;
+    const clamped = Math.max(2, Math.min(99, Math.round(pct || 4)));
+    if (pctEl) pctEl.textContent = `${clamped}%`;
+    if (fillEl) fillEl.style.width = `${clamped}%`;
+    if (elapEl) elapEl.textContent = '00:00';
+    if (cancelBtn) cancelBtn.hidden = !cancellable;
+    if (dlEl) dlEl.hidden = true;
+    ST.hudTimer = setInterval(() => {
+      const el = $('lcsHudElapsed');
+      if (el) el.textContent = fmtElapsed(performance.now() - ST.hudStartedAt);
+    }, 500);
+  }
+
+  function hudUpdate(pct, message, cancellable) {
+    const hud = $('lcsGlobalHud');
+    if (!hud || hud.hidden) return;
+    if (message) {
+      const msgEl = $('lcsHudMsg');
+      if (msgEl) msgEl.textContent = message;
+    }
+    if (pct != null && Number.isFinite(Number(pct))) {
+      const clamped = Math.max(1, Math.min(99, Math.round(Number(pct))));
+      const pctEl = $('lcsHudPct');
+      const fillEl = $('lcsHudFill');
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+      if (fillEl) fillEl.style.width = `${clamped}%`;
+    }
+    if (typeof cancellable === 'boolean') {
+      const cancelBtn = $('lcsHudCancel');
+      if (cancelBtn) cancelBtn.hidden = !cancellable;
+    }
+    const elapEl = $('lcsHudElapsed');
+    if (elapEl && ST.hudStartedAt > 0) {
+      elapEl.textContent = fmtElapsed(performance.now() - ST.hudStartedAt);
+    }
+  }
+
+  function hudFinish(state, tag, message, autoHideMs = 5000, dlUrl = null) {
+    stopHudClock();
+    clearTimeout(ST.hudAutoHide);
+    const hud = $('lcsGlobalHud');
+    if (!hud) return;
+    hud.hidden = false;
+    hud.dataset.state = state; // 'done' | 'error' | 'cancelled'
+    const tagEl = $('lcsHudTag');
+    const msgEl = $('lcsHudMsg');
+    const pctEl = $('lcsHudPct');
+    const fillEl = $('lcsHudFill');
+    const cancelBtn = $('lcsHudCancel');
+    const dlEl = $('lcsHudDl');
+    const elapEl = $('lcsHudElapsed');
+    if (tag && tagEl) tagEl.textContent = tag;
+    if (msgEl) msgEl.textContent = message;
+    if (pctEl) pctEl.textContent = state === 'done' ? '100%' : (state === 'cancelled' ? 'ĐÃ HỦY' : 'LỖI');
+    if (fillEl) fillEl.style.width = '100%';
+    if (cancelBtn) cancelBtn.hidden = true;
+    if (elapEl && ST.hudStartedAt > 0) {
+      elapEl.textContent = fmtElapsed(performance.now() - ST.hudStartedAt);
+    }
+    if (dlEl) {
+      if (dlUrl) {
+        dlEl.href = dlUrl;
+        dlEl.hidden = false;
+      } else {
+        dlEl.hidden = true;
+      }
+    }
+    if (autoHideMs > 0) {
+      ST.hudAutoHide = setTimeout(() => {
+        if (hud.dataset.state !== 'running') {
+          hud.hidden = true;
+        }
+      }, autoHideMs);
+    }
+  }
+
+  async function cancelActiveServerJob() {
+    const jid = ST.activeJob;
+    if (!jid) return;
+    const cancelBtn = $('lcsHudCancel');
+    if (cancelBtn) cancelBtn.disabled = true;
+    hudUpdate(null, 'Đang gửi yêu cầu hủy xuất MP4 lên server…');
+    try {
+      await fetch(`/api/jobs/${encodeURIComponent(jid)}/cancel`, { method: 'POST' });
+    } catch {
+      // ignore network error
+    } finally {
+      if (cancelBtn) cancelBtn.disabled = false;
+    }
+  }
+
+  /* ---------------- Remove Legacy Inline AI Buttons Cleanly ---------------- */
+  function stripLegacyAiControls() {
+    const btnAi = $('btnAiSync');
+    if (btnAi) {
+      btnAi.classList.add('lcs-ai-hidden');
+      btnAi.remove();
+    }
+    const chkOnline = $('aiCheckOnline');
+    if (chkOnline) {
+      const row = chkOnline.closest('.row');
+      if (row) {
+        row.classList.add('lcs-ai-hidden');
+        row.remove();
+      } else {
+        chkOnline.remove();
+      }
+    }
+    const J = getJ();
+    if (J && J.uiApi) {
+      J.uiApi.aiSyncNow = async () => false;
+    }
+  }
+
+  /* ---------------- Memoized Render Project (Zero 60fps Allocation) ---------------- */
+  function bumpCodeProject(nextProj) {
+    ST.codeProject = nextProj;
+    ST.codeRevision += 1;
+    ST.cachedRenderKey = '';
+  }
+
+  function aspectDims(aspect, res) {
+    const base = Number(res) || 1080;
+    const even = (n) => Math.max(64, Math.round(n / 2) * 2);
+    switch (aspect) {
+      case '16:9': return [even(base * 16 / 9), even(base)];
+      case '9:16': return [even(base), even(base * 16 / 9)];
+      case '4:3': return [even(base * 4 / 3), even(base)];
+      case '3:4': return [even(base), even(base * 4 / 3)];
+      case '1:1': return [even(base), even(base)];
+      case '4:5': return [even(base), even(base * 5 / 4)];
+      case '21:9': return [even(base * 21 / 9), even(base)];
+      default: return [1080, 1920];
+    }
+  }
+
+  function cloneCodeWithOverrides(base) {
+    if (!base) return null;
+    const P = (getJ() && getJ().ui && getJ().ui.project) || {};
+    const aspect = P.aspect || (base.meta && base.meta.aspect) || '9:16';
+    const [w, h] = aspectDims(aspect, 1080);
+    const fps = Number(P.fps || (base.meta && base.meta.fps) || 60);
+    const prevFx = (base.meta && base.meta.fxConfig) || {};
+    const nextFx = Object.assign({}, prevFx, {
+      mood: ST.mood,
+      cameraMode: ST.cameraMode,
+      entranceMode: ST.entranceMode,
+      targetFps: fps,
+      visualMode: ST.visualMode,
+    });
+    const nextMeta = Object.assign({}, base.meta || {}, {
+      title: P.title || (base.meta && base.meta.title) || 'Untitled',
+      artist: P.artist || (base.meta && base.meta.artist) || '',
+      language: ST.lang,
+      preset: ST.preset,
+      aspect,
+      width: w,
+      height: h,
+      fps,
+      fxConfig: nextFx,
+    });
+    const nextFxPlan = base.fxPlan
+      ? Object.assign({}, base.fxPlan, { config: nextFx })
+      : undefined;
+    return Object.assign({}, base, { meta: nextMeta, fxPlan: nextFxPlan });
+  }
+
+  function buildFallbackCodeProject() {
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.plan) return null;
+    const plan = J.ui.plan;
+    const P = J.ui.project || {};
+    const aspect = P.aspect || '9:16';
+    const [w, h] = aspectDims(aspect, 1080);
+    const fps = Number(P.fps || 60);
+    const durMs = Math.max(4000, Math.round((plan.duration || 12) * 1000));
+    const lines = [];
+    (plan.lines || []).forEach((ln, idx) => {
+      if (ln.interlude || !ln.text) return;
+      const raw = `log("${String(ln.text).replace(/"/g, '\\"')}");`;
+      const sMs = Math.max(0, Math.round((ln.start || 0) * 1000));
+      const eMs = Math.max(sMs + 250, Math.round((ln.end || (ln.start + 1.5)) * 1000));
+      const ts = [];
+      for (let i = 0; i < raw.length; i++) {
+        ts.push(Math.round(sMs + (i / Math.max(1, raw.length)) * (eMs - sMs)));
+      }
+      lines.push({
+        lineIndex: idx,
+        kind: 'statement',
+        indent: 1,
+        lyricSource: ln.text,
+        rawCode: raw,
+        tokens: [
+          { text: 'log', type: 'function' },
+          { text: '(', type: 'bracketCyan' },
+          { text: `"${ln.text}"`, type: 'string' },
+          { text: ')', type: 'bracketCyan' },
+          { text: ';', type: 'plain' },
+        ],
+        errorSquiggleRange: null,
+        charTimestampsMs: ts,
+        startMs: sMs,
+        endMs: eMs,
+        vocalStartMs: sMs,
+        vocalEndMs: eMs,
+        source: 'jizura_local',
+        matchScore: 100,
+      });
+    });
+    return {
+      projectId: ST.projectId || 'preview',
+      meta: {
+        title: P.title || 'Untitled',
+        artist: P.artist || '',
+        fileName: 'lyrics.ts',
+        functionName: 'lyrics',
+        language: ST.lang,
+        preset: ST.preset,
+        aspect,
+        width: w,
+        height: h,
+        fps,
+        durationMs: durMs,
+        bpm: Number((P.timing && P.timing.bpm) || (J.ui.audio && J.ui.audio.bpm) || 120),
+        audioFile: 'master_audio.wav',
+        verificationConfidence: 100,
+        verifiedLineCount: lines.length,
+        totalLineCount: lines.length,
+        droppedHallucinations: 0,
+        fxConfig: {
+          mood: ST.mood,
+          seed: Number(P.seed || 123456789),
+          cameraMotion: 0.72,
+          backdropIntensity: 0.65,
+          chromaGhost: 0.35,
+          glitchAmount: 0.15,
+          particles: 0.45,
+          hudMode: 'safe-minimal',
+          lyricPill: false,
+          mascot: false,
+          glyphScramble: false,
+          koma: 1,
+          filmGrain: false,
+          typingSfx: false,
+          cameraMode: ST.cameraMode,
+          entranceMode: ST.entranceMode,
+          lyricStageMode: 'pure-macro-code',
+          showLineNumbers: true,
+          showInterludeBar: true,
+          showReflection: true,
+          targetFps: fps,
+          visualMode: ST.visualMode,
+        },
+      },
+      beats: {
+        bpm: Number((P.timing && P.timing.bpm) || 120),
+        beatsMs: [],
+        dropMs: [],
+        fps: 30,
+        bassEnvelope: [],
+        midEnvelope: [],
+        highEnvelope: [],
+      },
+      lines,
+    };
+  }
+
+  function ensureLiveCodeProject() {
+    if (!ST.codeProject) {
+      bumpCodeProject(buildFallbackCodeProject());
+    }
+    return ST.codeProject;
+  }
+
+  function getCachedRenderProject() {
+    const base = ensureLiveCodeProject();
+    if (!base) return null;
+    const J = getJ();
+    const P = (J && J.ui && J.ui.project) || {};
+    const key = [
+      ST.codeRevision,
+      ST.visualMode,
+      ST.lang,
+      ST.preset,
+      ST.cameraMode,
+      ST.entranceMode,
+      ST.mood,
+      P.aspect || '',
+      P.fps || '',
+      P.title || '',
+      P.artist || '',
+    ].join('|');
+    if (key !== ST.cachedRenderKey || !ST.cachedRenderProject) {
+      ST.cachedRenderProject = cloneCodeWithOverrides(base);
+      ST.cachedRenderKey = key;
+    }
+    return ST.cachedRenderProject;
+  }
+
+  function syncOverlayBox(force = false) {
+    const view = $('view');
+    const ov = ST.overlayEl;
+    if (!view || !ov) return;
+    let nextW = '';
+    let nextH = '';
+    if (view.style.width && view.style.height) {
+      nextW = view.style.width;
+      nextH = view.style.height;
+    } else {
+      const r = view.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        nextW = `${r.width}px`;
+        nextH = `${r.height}px`;
+      }
+    }
+    if (nextW && nextH && (force || nextW !== ST.lastOvW || nextH !== ST.lastOvH)) {
+      ov.style.width = nextW;
+      ov.style.height = nextH;
+      ST.lastOvW = nextW;
+      ST.lastOvH = nextH;
+    }
+  }
+
+  function setVisualMode(mode) {
+    if (!['jizura', 'code3d', 'hybrid'].includes(mode)) return;
+    ST.visualMode = mode;
+    ST.cachedRenderKey = '';
+    document.querySelectorAll('.lcs-mode-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-vmode') === mode);
+    });
+    const codePanel = $('lcsCodePanel');
+    if (codePanel) codePanel.hidden = mode === 'jizura';
+    const ov = ST.overlayEl;
+    if (ov) {
+      ov.hidden = mode === 'jizura';
+      syncOverlayBox(true);
+    }
+    try {
+      sessionStorage.setItem('lcs.visualMode', mode);
+    } catch {
+      // ignore
+    }
+    const J = getJ();
+    if (J && J.ui) {
+      if (J.ui.project) {
+        J.ui.project._studioMeta = Object.assign({}, J.ui.project._studioMeta || {}, { visualMode: mode });
+      }
+      if (mode !== 'jizura' && !ST.codeProject) {
+        scheduleTranspileSync(60);
+      }
+      J.ui.need = true;
+    }
+  }
+
+  function scheduleTranspileSync(delayMs = 420) {
+    if (ST.loadingProject) return;
+    clearTimeout(ST.syncTimer);
+    ST.syncTimer = setTimeout(() => {
+      void runTranspilePreview();
+    }, delayMs);
+  }
+
+  async function runTranspilePreview() {
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.project || ST.loadingProject) return;
+    if (ST.previewAbort) {
+      try { ST.previewAbort.abort(); } catch { /* ignore */ }
+    }
+    const ac = new AbortController();
+    ST.previewAbort = ac;
+
+    const jp = Object.assign({}, J.ui.project, {
+      _studioMeta: Object.assign({}, J.ui.project._studioMeta || {}, {
+        visualMode: ST.visualMode,
+        durationSec: (J.ui.plan && J.ui.plan.duration) || undefined,
+      }),
+    });
+    const reqBody = {
+      jizuraProject: jp,
+      projectId: ST.projectId || undefined,
+      existingProject: ST.projectId ? undefined : (ST.codeProject || undefined),
+      lang: ST.lang,
+      preset: ST.preset,
+    };
+    try {
+      const res = await fetch('/api/transpile-preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody),
+        signal: ac.signal,
+      });
+      if (!res.ok || ac.signal.aborted) return;
+      const data = await res.json();
+      if (data && data.ok && data.project && !ac.signal.aborted) {
+        bumpCodeProject(data.project);
+        J.ui.need = true;
+      }
+    } catch {
+      // keep existing preview
+    } finally {
+      if (ST.previewAbort === ac) ST.previewAbort = null;
+    }
+  }
+
+  async function refreshProjectList(showFeedback = false) {
+    const sel = $('lcsProjectSelect');
+    if (!sel) return [];
+    const btnRef = $('lcsRefreshProjBtn');
+    if (btnRef) btnRef.disabled = true;
+    try {
+      const res = await fetch('/api/projects');
+      if (!res.ok) return [];
+      const list = await res.json();
+      ST.projects = Array.isArray(list) ? list : [];
+      const curVal = ST.projectId || '';
+      sel.innerHTML = '<option value="">— Dự án mới (Local) —</option>' +
+        ST.projects.map((p) => {
+          const tag = p.hasVideo ? ' [MP4]' : '';
+          const linesTag = p.lineCount ? ` · ${p.lineCount}d` : '';
+          const title = String(p.title || p.projectId).replace(/[<>&"]/g, '');
+          return `<option value="${p.projectId}">${title}${linesTag}${tag}</option>`;
+        }).join('');
+      if (curVal && ST.projects.some((p) => p.projectId === curVal)) {
+        sel.value = curVal;
+      } else {
+        sel.value = '';
+      }
+      if (showFeedback) {
+        if (ST.projectId && ST.projects.some((p) => p.projectId === ST.projectId)) {
+          await loadServerProject(ST.projectId, false);
+        } else {
+          toast(`Đã làm mới danh sách (${ST.projects.length} dự án trên Server)`);
+        }
+      }
+      return ST.projects;
+    } catch {
+      return [];
+    } finally {
+      if (btnRef) btnRef.disabled = false;
+    }
+  }
+
+  /* ---------------- Fast Compressed Audio Loader (Skips Main-Thread Beat DP!) ---------------- */
+  async function fetchBlobWithProgress(url, onPct) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const total = Number(res.headers.get('content-length') || 0);
+    const mime = res.headers.get('content-type') || 'audio/mpeg';
+    if (!res.body || !res.body.getReader || total <= 0) {
+      const blob = await res.blob();
+      if (onPct) onPct(1, blob.size, blob.size);
+      return blob;
+    }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.byteLength;
+      if (onPct) onPct(Math.min(1, loaded / total), loaded, total);
+    }
+    return new Blob(chunks, { type: mime });
+  }
+
+  function computePeaksFast(audioBuffer, bins = 1600) {
+    const len = audioBuffer.length;
+    const ch = audioBuffer.numberOfChannels;
+    const ch0 = audioBuffer.getChannelData(0);
+    const ch1 = ch > 1 ? audioBuffer.getChannelData(1) : null;
+    const peaks = new Float32Array(bins);
+    const per = Math.max(1, Math.floor(len / bins));
+    const stride = Math.max(4, Math.floor(per / 64));
+    for (let b = 0; b < bins; b++) {
+      let m = 0;
+      const e = Math.min(len, (b + 1) * per);
+      for (let i = b * per; i < e; i += stride) {
+        const v = ch1 ? Math.abs(0.5 * (ch0[i] + ch1[i])) : Math.abs(ch0[i]);
+        if (v > m) m = v;
+      }
+      peaks[b] = m;
+    }
+    return peaks;
+  }
+
+  async function loadServerAudioFast(projectId, audioUrl, studioMeta, seqToken) {
+    const J = getJ();
+    if (!J || !J.ui || !audioUrl) return false;
+    const audioNameEl = $('audioName');
+    if (audioNameEl) audioNameEl.textContent = 'Đang tải âm thanh xem trước…';
+
+    const blob = await fetchBlobWithProgress(audioUrl, (frac, loaded, total) => {
+      if (seqToken !== ST.loadSeq) return;
+      const mbLoaded = (loaded / 1048576).toFixed(1);
+      const mbTotal = (total / 1048576).toFixed(1);
+      hudUpdate(30 + frac * 45, `Đang tải âm thanh xem trước (${mbLoaded} / ${mbTotal} MB)…`);
+    });
+    if (seqToken !== ST.loadSeq) return false;
+
+    const mime = blob.type || 'audio/mpeg';
+    const ext = mime.includes('wav') ? 'wav' : (mime.includes('mp4') ? 'm4a' : (mime.includes('ogg') ? 'ogg' : 'mp3'));
+    const file = new File([blob], `${projectId}.${ext}`, { type: mime });
+
+    const preBeats = studioMeta && Array.isArray(studioMeta.beatsSec) && studioMeta.beatsSec.length > 4
+      ? studioMeta.beatsSec
+      : null;
+
+    if (!preBeats) {
+      hudUpdate(80, 'Đang phân tích nhịp & giải mã âm thanh…');
+      await J.uiApi.loadAudioFile(file, true);
+      return true;
+    }
+
+    hudUpdate(80, 'Đang giải mã sóng âm WebAudio…');
+    const arrBuf = await blob.arrayBuffer();
+    if (seqToken !== ST.loadSeq) return false;
+
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ST.decodeCtx || ST.decodeCtx.state === 'closed') {
+      ST.decodeCtx = new AC();
+    }
+    const audioBuffer = await ST.decodeCtx.decodeAudioData(arrBuf.slice(0));
+    if (seqToken !== ST.loadSeq) return false;
+
+    hudUpdate(92, 'Đang dựng biểu đồ sóng & lưới nhịp Timeline…');
+    const peaks = computePeaksFast(audioBuffer, 1600);
+    const bpm = Number(studioMeta.bpm) || 120;
+    const rawEnergy = Array.isArray(studioMeta.energy) ? studioMeta.energy : [];
+    const energy = rawEnergy.length > 0 ? Float32Array.from(rawEnergy) : new Float32Array(1);
+    const energyRate = Number(studioMeta.energyRate) || 30;
+
+    J.uiApi.pause();
+    J.ui.audio = {
+      name: file.name,
+      duration: audioBuffer.duration,
+      sampleRate: audioBuffer.sampleRate,
+      buffer: audioBuffer,
+      bpm,
+      beats: preBeats,
+      energy,
+      energyRate,
+      peaks,
+    };
+    J.ui.audioFile = file;
+    if (J.ui.project) {
+      J.ui.project.audioName = file.name;
+      if (J.ui.project.timing) J.ui.project.timing.snap = true;
+    }
+    if (audioNameEl) {
+      const fmtT = J.fmtTime ? J.fmtTime(audioBuffer.duration) : `${Math.round(audioBuffer.duration)}s`;
+      audioNameEl.textContent = `${file.name} (${fmtT} · ${bpm} BPM · Sẵn sàng)`;
+    }
+    J.uiApi.syncUI();
+    J.uiApi.replan();
+    return true;
+  }
+
+  async function loadServerProject(projectId, autoSeek = true) {
+    const J = getJ();
+    if (!J || !J.ui || !J.uiApi) return;
+    if (!projectId) {
+      ST.projectId = null;
+      return;
+    }
+    const mySeq = ++ST.loadSeq;
+    ST.loadingProject = true;
+    const sel = $('lcsProjectSelect');
+    if (sel) sel.disabled = true;
+    hudStart('MỞ DỰ ÁN', `Đang tải dự án "${projectId}"…`, 10, false);
+
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}`);
+      if (!res.ok) {
+        hudFinish('error', 'MỞ DỰ ÁN', `Không tải được dự án: ${projectId}`, 6000);
+        toast(`Không tải được dự án: ${projectId}`);
+        return;
+      }
+      const data = await res.json();
+      if (mySeq !== ST.loadSeq) return;
+
+      ST.projectId = projectId;
+      bumpCodeProject(data.project || null);
+      if (data.project && data.project.meta) {
+        const m = data.project.meta;
+        ST.lang = m.language || 'ts';
+        ST.preset = m.preset || 'macro-3d-vscode';
+        if (m.fxConfig) {
+          ST.cameraMode = m.fxConfig.cameraMode || 'congabuon-gimbal';
+          ST.entranceMode = m.fxConfig.entranceMode || 'congabuon-flow';
+          ST.mood = m.fxConfig.mood || 'auto-dynamic';
+        }
+        syncCodeControlsUI();
+      }
+
+      hudUpdate(25, 'Đang dựng lời bài hát & hiệu ứng lên sân khấu…');
+      if (data.jizuraProject) {
+        J.uiApi.applyProject(data.jizuraProject);
+        const vm = data.jizuraProject._studioMeta && data.jizuraProject._studioMeta.visualMode;
+        if (vm && ['jizura', 'code3d', 'hybrid'].includes(vm)) {
+          setVisualMode(vm);
+        }
+      }
+
+      if (autoSeek && J.ui.plan && J.ui.plan.cuts && J.ui.plan.cuts.length) {
+        const c0 = J.ui.plan.cuts.find((c) => c.line >= 0) || J.ui.plan.cuts[0];
+        if (c0) J.uiApi.seek(c0.start + Math.min(0.6, (c0.dur || 1) * 0.45));
+      }
+      J.ui.need = true;
+
+      const fastAudioUrl = data.previewAudioUrl || data.audioUrl;
+      if (fastAudioUrl) {
+        try {
+          const sm = (data.jizuraProject && data.jizuraProject._studioMeta) || {};
+          await loadServerAudioFast(projectId, fastAudioUrl, sm, mySeq);
+        } catch (audioErr) {
+          console.warn('Preview audio load warning:', audioErr);
+        }
+      }
+      if (mySeq !== ST.loadSeq) return;
+
+      if (sel) sel.value = projectId;
+      if (autoSeek && J.ui.plan && J.ui.plan.cuts && J.ui.plan.cuts.length) {
+        const c0 = J.ui.plan.cuts.find((c) => c.line >= 0) || J.ui.plan.cuts[0];
+        if (c0) J.uiApi.seek(c0.start + Math.min(0.6, (c0.dur || 1) * 0.45));
+      }
+      J.ui.need = true;
+
+      const title = (data.project && data.project.meta && data.project.meta.title) || projectId;
+      const nLines = (J.ui.plan && Array.isArray(J.ui.plan.lines) && J.ui.plan.lines.filter((l) => !l.interlude).length) || 0;
+      hudFinish('done', 'SẴN SÀNG', `Đã mở "${title}" (${nLines} câu lyrics đã khớp thời gian)`, 4000);
+      toast(`Đã mở dự án: ${title}`);
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      hudFinish('error', 'MỞ DỰ ÁN', `Lỗi mở dự án: ${msg}`, 7000);
+    } finally {
+      if (mySeq === ST.loadSeq) {
+        ST.loadingProject = false;
+        if (sel) sel.disabled = false;
+      }
+    }
+  }
+
+  async function saveCurrentToServer(silent = false) {
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.project) return null;
+    const saveBtn = $('lcsSaveServerBtn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.classList.add('lcs-is-busy');
+    }
+    if (!silent) {
+      hudStart('LƯU SERVER', 'Đang lưu cấu hình hiệu ứng JIZURA + Code 3D lên server…', 35, false);
+    }
+
+    try {
+      const jp = Object.assign({}, J.ui.project, {
+        _studioMeta: Object.assign({}, J.ui.project._studioMeta || {}, {
+          projectId: ST.projectId || '',
+          visualMode: ST.visualMode,
+          durationSec: (J.ui.plan && J.ui.plan.duration) || undefined,
+        }),
+      });
+
+      if (ST.projectId) {
+        const res = await fetch(`/api/projects/${encodeURIComponent(ST.projectId)}/jizura`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jizuraProject: jp,
+            lang: ST.lang,
+            preset: ST.preset,
+          }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        bumpCodeProject(data.project);
+        if (!silent) {
+          hudFinish('done', 'ĐÃ LƯU', `Đã lưu đồng bộ dự án "${ST.projectId}"!`, 3200);
+          toast('Đã lưu đồng bộ JIZURA + Code 3D!');
+        }
+        return ST.projectId;
+      }
+
+      const fd = new FormData();
+      fd.append('jizura_json', JSON.stringify(jp));
+      fd.append('lang', ST.lang);
+      fd.append('preset', ST.preset);
+      if (J.ui.audioFile) fd.append('file', J.ui.audioFile);
+      const res = await fetch('/api/projects/from-jizura', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      ST.projectId = data.projectId;
+      bumpCodeProject(data.project);
+      await refreshProjectList(false);
+      if (!silent) {
+        hudFinish('done', 'ĐÃ LƯU', `Đã lưu dự án mới: "${ST.projectId}"`, 3800);
+        toast(`Đã tạo & lưu dự án: ${ST.projectId}`);
+      }
+      return ST.projectId;
+    } catch (err) {
+      if (!silent) {
+        hudFinish('error', 'LỖI LƯU', `Không thể lưu dự án: ${err.message || err}`, 7000);
+      }
+      throw err;
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('lcs-is-busy');
+      }
+    }
+  }
+
+  function syncCodeControlsUI() {
+    const map = [
+      ['lcsPresetSel', ST.preset],
+      ['lcsLangSel', ST.lang],
+      ['lcsCamSel', ST.cameraMode],
+      ['lcsEntSel', ST.entranceMode],
+      ['lcsMoodSel', ST.mood],
+    ];
+    map.forEach(([id, val]) => {
+      const el = $(id);
+      if (el) el.value = val;
+    });
+  }
+
+  function updateNvencStatus(text, pct, dlUrl, isError) {
+    document.querySelectorAll('.lcs-nvenc-status').forEach((box) => {
+      box.hidden = false;
+      const bar = box.querySelector('.lcs-mini-prog > i');
+      const txt = box.querySelector('.lcs-status-text');
+      const link = box.querySelector('.lcs-nvenc-dl');
+      if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct || 0))}%`;
+      if (txt) {
+        txt.textContent = text;
+        txt.style.color = isError ? 'var(--danger)' : 'var(--muted)';
+      }
+      if (link) {
+        if (dlUrl) {
+          link.hidden = false;
+          link.href = dlUrl;
+        } else {
+          link.hidden = true;
+        }
+      }
+    });
+  }
+
+  async function runServerNvencRender() {
+    if (ST.activeJob) {
+      toast('Đang xuất video trên server, vui lòng chờ hoặc bấm Hủy trên thanh trạng thái…');
+      return;
+    }
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.project) return;
+    document.querySelectorAll('.lcs-nvenc-btn').forEach((b) => { b.disabled = true; });
+    hudStart('SEEK2MP4 NVENC', 'Đang lưu cấu hình hiệu ứng trước khi xuất MP4 GPU…', 4, false);
+    try {
+      updateNvencStatus('Đang lưu dự án trước khi xuất NVENC…', 4, null, false);
+      const pid = await saveCurrentToServer(true);
+      if (!pid) throw new Error('Không thể lưu dự án');
+
+      let startSec = 0;
+      let durSec = 0;
+      if (J.uiApi && J.uiApi.exportRange) {
+        const rng = J.uiApi.exportRange();
+        if (rng && rng.t1 > rng.t0) {
+          startSec = Number(rng.t0) || 0;
+          durSec = Number(rng.t1 - rng.t0) || 0;
+        }
+      }
+      const P = J.ui.project;
+      const body = {
+        visualMode: ST.visualMode,
+        preset: ST.preset,
+        fps: Number(P.fps || 60),
+        aspect: P.aspect || '9:16',
+        mood: ST.mood,
+        seed: Number(P.seed || 123456789),
+        cameraMode: ST.cameraMode,
+        entranceMode: ST.entranceMode,
+        renderer: 'seek2mp4',
+        workers: 4,
+      };
+      if (startSec > 0) body.start = startSec;
+      if (durSec > 0) body.duration = durSec;
+
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/render`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const { job_id } = await res.json();
+      ST.activeJob = job_id;
+      const startMsg = `Đang khởi động SEEK2MP4 Direct NVENC (${ST.visualMode.toUpperCase()})…`;
+      updateNvencStatus(startMsg, 8, null, false);
+      hudUpdate(8, startMsg, true);
+
+      while (true) {
+        await new Promise((r) => setTimeout(r, 950));
+        const jr = await fetch(`/api/jobs/${encodeURIComponent(job_id)}`);
+        if (!jr.ok) continue;
+        const job = await jr.json();
+        if (job.status === 'running') {
+          const m = job.message || 'Đang kết xuất khung hình…';
+          const p = job.progress || 15;
+          updateNvencStatus(m, p, null, false);
+          hudUpdate(p, m, true);
+        } else if (job.status === 'done') {
+          const url = `${job.video_url || `/api/projects/${pid}/video`}?t=${Date.now()}`;
+          ST.lastRenderUrl = url;
+          const doneMsg = `Hoàn tất! ${job.message || ''}`;
+          updateNvencStatus(doneMsg, 100, url, false);
+          hudFinish('done', 'XUẤT MP4 XONG', doneMsg, 0, url);
+          toast(`Xuất MP4 NVENC hoàn tất (${ST.visualMode.toUpperCase()})!`);
+          await refreshProjectList(false);
+          break;
+        } else if (job.status === 'cancelled') {
+          const cMsg = job.message || 'Đã hủy xuất MP4.';
+          updateNvencStatus(cMsg, 0, null, false);
+          hudFinish('cancelled', 'ĐÃ HỦY', cMsg, 5000);
+          toast(cMsg);
+          break;
+        } else if (job.status === 'error') {
+          const eMsg = `Lỗi render: ${job.error || job.message}`;
+          updateNvencStatus(eMsg, 0, null, true);
+          hudFinish('error', 'LỖI RENDER', eMsg, 0);
+          toast(eMsg);
+          break;
+        }
+      }
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      updateNvencStatus(`Lỗi: ${msg}`, 0, null, true);
+      hudFinish('error', 'LỖI RENDER', `Lỗi xuất NVENC: ${msg}`, 0);
+      toast(`Lỗi xuất NVENC: ${msg}`);
+    } finally {
+      ST.activeJob = null;
+      document.querySelectorAll('.lcs-nvenc-btn').forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  /* ---------------- 60fps Renderer Hook (Zero Object Churn) ---------------- */
+  function installRendererHook() {
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.renderer || J.ui.renderer.__lcsPatched) return;
+    const origFrame = J.ui.renderer.frame.bind(J.ui.renderer);
+    J.ui.renderer.__lcsPatched = true;
+    J.ui.renderer.frame = function patchedFrame(ctx, plan, t, opt) {
+      const isMainView = ctx && ctx.canvas && ctx.canvas.id === 'view';
+      if (!isMainView) {
+        return origFrame(ctx, plan, t, opt);
+      }
+
+      if (ST.visualMode === 'jizura') {
+        if (ST.overlayEl && !ST.overlayEl.hidden) ST.overlayEl.hidden = true;
+        return origFrame(ctx, plan, t, opt);
+      }
+
+      syncOverlayBox(false);
+
+      const embed = window.LCSStageEmbed;
+      if (ST.overlayEl) {
+        if (ST.overlayEl.hidden) ST.overlayEl.hidden = false;
+        if (embed) embed.mount(ST.overlayEl);
+      }
+
+      const cw = ctx.canvas.width;
+      const ch = ctx.canvas.height;
+
+      if (ST.visualMode === 'code3d') {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#05070e';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      } else {
+        const cut = J.cutAt ? J.cutAt(plan, t) : null;
+        const schemes = (plan && plan.style && plan.style.schemes) || [{ bg: '#05070e' }];
+        const sc = schemes[(cut ? (cut.scheme || 0) : 0) % schemes.length] || schemes[0] || { bg: '#05070e' };
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        if (plan.keyBg && plan.keyBg !== 'off') {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, cw, ch);
+        } else {
+          ctx.fillStyle = sc.bg || '#05070e';
+          ctx.fillRect(0, 0, cw, ch);
+          const g = ctx.createRadialGradient(cw / 2, ch * 0.45, 0, cw / 2, ch / 2, Math.hypot(cw, ch) * 0.6);
+          const lum = J.lum ? J.lum(sc.bg || '#05070e') : 0.1;
+          g.addColorStop(0, lum < 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.10)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+        ctx.restore();
+
+        if (!ST.hybridCanvas) {
+          ST.hybridCanvas = document.createElement('canvas');
+          ST.hybridCtx = ST.hybridCanvas.getContext('2d');
+        }
+        if (ST.hybridCanvas.width !== cw || ST.hybridCanvas.height !== ch) {
+          ST.hybridCanvas.width = cw;
+          ST.hybridCanvas.height = ch;
+        }
+        origFrame(ST.hybridCtx, plan, t, Object.assign({}, opt || {}, { transparent: true, layer: 'back' }));
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.drawImage(ST.hybridCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      if (embed) {
+        embed.update({
+          project: getCachedRenderProject(),
+          mode: ST.visualMode,
+          timeSec: t,
+        });
+      }
+    };
+  }
+
+  /* ---------------- Event-Driven Sync & JIZURA Hook Bindings ---------------- */
+  function bindMutationListeners() {
+    const onEdit = (delay = 420) => {
+      if (ST.loadingProject) return;
+      ST.cachedRenderKey = '';
+      if (ST.visualMode !== 'jizura') {
+        scheduleTranspileSync(delay);
+      }
+    };
+
+    ['lyrics', 'songTitle', 'songArtist'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('input', () => onEdit(450));
+    });
+    ['bpm', 'offset', 'lineScale', 'snap', 'outAspect', 'eAspect', 'outFps', 'eFps'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', () => onEdit(220));
+    });
+    ['btnResetTimes', 'btnClearLyrics', 'btnUndoEdit', 'btnAutoSync'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('click', () => setTimeout(() => onEdit(180), 30));
+    });
+    const tl = $('timeline');
+    if (tl) {
+      tl.addEventListener('pointerup', () => onEdit(250));
+      tl.addEventListener('dblclick', () => onEdit(250));
+    }
+    const ll = $('lineList');
+    if (ll) {
+      ll.addEventListener('change', () => onEdit(250));
+      ll.addEventListener('input', () => onEdit(450));
+    }
+    const fileLrc = $('fileLrc');
+    if (fileLrc) {
+      fileLrc.addEventListener('change', () => setTimeout(() => onEdit(250), 120));
+    }
+
+    const J = getJ();
+    if (J && J.uiApi) {
+      const origLoadAudio = J.uiApi.loadAudioFile;
+      if (typeof origLoadAudio === 'function' && !origLoadAudio.__lcsWrapped) {
+        const wrappedLoad = async (file, restored) => {
+          if (!ST.loadingProject && file) {
+            ST.projectId = null;
+            const sel = $('lcsProjectSelect');
+            if (sel) sel.value = '';
+            hudStart('NẠP NHẠC LOCAL', `Đang giải mã & phân tích nhịp "${file.name}"…`, 25, false);
+          }
+          try {
+            const ok = await origLoadAudio(file, restored);
+            if (!ST.loadingProject && file) {
+              if (ok) {
+                bumpCodeProject(null);
+                hudFinish('done', 'NHẠC SẴN SÀNG', `Đã nạp "${file.name}" (${J.ui.audio ? J.ui.audio.bpm + ' BPM' : ''})`, 3500);
+              } else {
+                hudFinish('error', 'LỖI NHẠC', `Không thể đọc file âm thanh "${file.name}"`, 5000);
+              }
+            }
+            return ok;
+          } catch (err) {
+            if (!ST.loadingProject) {
+              hudFinish('error', 'LỖI NHẠC', `Lỗi giải mã nhạc: ${err.message || err}`, 5000);
+            }
+            throw err;
+          }
+        };
+        wrappedLoad.__lcsWrapped = true;
+        J.uiApi.loadAudioFile = wrappedLoad;
+      }
+    }
+  }
+
+  function injectUI() {
+    if ($('lcsModeSwitcher')) return;
+
+    stripLegacyAiControls();
+
+    // 0. Global Studio Activity & Progress Bar right beneath header.bar
+    const headerBar = document.querySelector('header.bar');
+    if (headerBar && headerBar.parentNode) {
+      const hud = document.createElement('div');
+      hud.id = 'lcsGlobalHud';
+      hud.className = 'lcs-global-hud';
+      hud.dataset.state = 'running';
+      hud.hidden = true;
+      hud.innerHTML =
+        '<div class="lcs-hud-main">' +
+          '<span class="lcs-hud-spin" aria-hidden="true"></span>' +
+          '<span id="lcsHudTag" class="lcs-hud-tag">STUDIO</span>' +
+          '<span id="lcsHudMsg" class="lcs-hud-msg">Sẵn sàng</span>' +
+          '<div class="lcs-hud-meta">' +
+            '<span id="lcsHudPct" class="lcs-hud-pct">0%</span>' +
+            '<span id="lcsHudElapsed" class="lcs-hud-elapsed">00:00</span>' +
+            '<a id="lcsHudDl" class="lcs-hud-dl" href="#" target="_blank" download hidden>⬇ Tải MP4</a>' +
+            '<button type="button" id="lcsHudCancel" class="ghost small lcs-hud-cancel" hidden>✕ Hủy xuất</button>' +
+            '<button type="button" id="lcsHudClose" class="ghost small lcs-hud-close" title="Ẩn thanh tiến trình">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lcs-hud-track"><div id="lcsHudFill" class="lcs-hud-fill"></div></div>';
+      headerBar.insertAdjacentElement('afterend', hud);
+
+      $('lcsHudCancel').addEventListener('click', () => { void cancelActiveServerJob(); });
+      $('lcsHudClose').addEventListener('click', () => { setHudVisible(false); });
+    }
+
+    // 1. Header Unified Project Bar (with instant Refresh button for projects prepared by Antigravity)
+    if (headerBar) {
+      const box = document.createElement('div');
+      box.className = 'lcs-header-bar';
+      box.innerHTML =
+        '<span class="lcs-badge-v4">V4.1 · STUDIO</span>' +
+        '<select id="lcsProjectSelect" aria-label="Dự án Studio" title="Chọn dự án do Antigravity chuẩn bị sẵn"><option value="">— Dự án mới —</option></select>' +
+        '<button type="button" id="lcsRefreshProjBtn" class="ghost small" title="Làm mới danh sách & nạp lại dự án mới nhất từ Antigravity">↻</button>' +
+        '<button type="button" id="lcsSaveServerBtn" class="ghost small" title="Lưu cấu hình hiệu ứng JIZURA & Code 3D lên server">Lưu Server</button>';
+      const acts = headerBar.querySelector('.acts');
+      if (acts) headerBar.insertBefore(box, acts);
+      else headerBar.appendChild(box);
+
+      $('lcsProjectSelect').addEventListener('change', (e) => {
+        if (!e.target.value) {
+          ST.projectId = null;
+          toast('Đã chuyển sang chế độ Dự án mới (Local)');
+          return;
+        }
+        void loadServerProject(e.target.value, true);
+      });
+      $('lcsRefreshProjBtn').addEventListener('click', () => {
+        void refreshProjectList(true);
+      });
+      $('lcsSaveServerBtn').addEventListener('click', () => {
+        saveCurrentToServer(false).catch((err) => toast(`Lỗi lưu server: ${err.message}`));
+      });
+    }
+
+    // 2. Visual Mode Switcher + Viewport Overlay
+    const viewport = $('viewport');
+    if (viewport) {
+      const switcher = document.createElement('div');
+      switcher.id = 'lcsModeSwitcher';
+      switcher.className = 'lcs-mode-switcher';
+      switcher.innerHTML =
+        '<button type="button" class="lcs-mode-btn is-active" data-vmode="jizura">✦ JIZURA Motion (1.715 kiểu)</button>' +
+        '<button type="button" class="lcs-mode-btn" data-vmode="code3d">⟨/⟩ Lyrics Code 3D</button>' +
+        '<button type="button" class="lcs-mode-btn" data-vmode="hybrid">◈ Kết hợp Hybrid</button>' +
+        '<span class="lcs-mode-hint">Chung lời · Timeline · Audio</span>';
+      viewport.parentNode.insertBefore(switcher, viewport);
+      switcher.querySelectorAll('.lcs-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setVisualMode(btn.getAttribute('data-vmode')));
+      });
+
+      const ov = document.createElement('div');
+      ov.id = 'lcs-stage-overlay';
+      ov.hidden = true;
+      viewport.appendChild(ov);
+      ST.overlayEl = ov;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncOverlayBox(false));
+        ro.observe(viewport);
+        const view = $('view');
+        if (view) ro.observe(view);
+      }
+    }
+
+    // 3. Right Column Code 3D Inspector Panel
+    const colRight = document.querySelector('.col-right');
+    if (colRight) {
+      const panel = document.createElement('div');
+      panel.id = 'lcsCodePanel';
+      panel.className = 'lcs-code-panel';
+      panel.hidden = true;
+      const optHtml = (arr) => arr.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+      panel.innerHTML =
+        '<div class="lcs-code-panel-h">' +
+          '<span>⟨/⟩ CẤU HÌNH LYRICS CODE 3D</span>' +
+          '<button type="button" id="lcsCodeOmakaseBtn" class="ghost small" title="Đổi bố cục/màu/camera Code 3D">🎲 Omakase Code</button>' +
+        '</div>' +
+        '<div class="lcs-code-grid">' +
+          `<label>Preset IDE<select id="lcsPresetSel">${optHtml(PRESETS)}</select></label>` +
+          '<label>Ngôn ngữ<select id="lcsLangSel"><option value="ts">TypeScript (.ts)</option><option value="py">Python (.py)</option></select></label>' +
+          `<label>Camera Gimbal<select id="lcsCamSel">${optHtml(CAMERAS)}</select></label>` +
+          `<label>Hiệu ứng gõ<select id="lcsEntSel">${optHtml(ENTRANCES)}</select></label>` +
+          `<label style="grid-column:span 2">Mood FX Code 3D<select id="lcsMoodSel">${optHtml(MOODS)}</select></label>` +
+        '</div>';
+      colRight.insertBefore(panel, colRight.firstChild);
+
+      const onChangeCode = () => {
+        const prevLang = ST.lang;
+        const prevPreset = ST.preset;
+        ST.preset = $('lcsPresetSel').value;
+        ST.lang = $('lcsLangSel').value;
+        ST.cameraMode = $('lcsCamSel').value;
+        ST.entranceMode = $('lcsEntSel').value;
+        ST.mood = $('lcsMoodSel').value;
+        ST.cachedRenderKey = '';
+        const J = getJ();
+        if (J && J.ui) J.ui.need = true;
+        if (ST.lang !== prevLang || ST.preset !== prevPreset) {
+          scheduleTranspileSync(140);
+        }
+      };
+      ['lcsPresetSel', 'lcsLangSel', 'lcsCamSel', 'lcsEntSel', 'lcsMoodSel'].forEach((id) => {
+        $(id).addEventListener('change', onChangeCode);
+      });
+
+      $('lcsCodeOmakaseBtn').addEventListener('click', async () => {
+        const btn = $('lcsCodeOmakaseBtn');
+        if (btn) btn.disabled = true;
+        hudStart('OMAKASE 3D', 'Đang đạo diễn lại góc quay Gimbal & hiệu ứng Code 3D…', 40, false);
+        try {
+          const pid = ST.projectId || await saveCurrentToServer(true);
+          if (!pid) return;
+          const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/omakase`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mood: ST.mood,
+              fxConfig: {
+                cameraMode: ST.cameraMode,
+                entranceMode: ST.entranceMode,
+                visualMode: ST.visualMode,
+              },
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            bumpCodeProject(data.project);
+            const J = getJ();
+            if (J && J.ui) J.ui.need = true;
+            hudFinish('done', 'OMAKASE 3D', 'Đã đổi bố cục & chuyển động camera Code 3D!', 3000);
+            toast('Đã đổi cảnh Code 3D (Omakase)!');
+          } else {
+            throw new Error(await res.text());
+          }
+        } catch (err) {
+          hudFinish('error', 'OMAKASE 3D', `Lỗi Omakase Code: ${err.message}`, 5000);
+          toast(`Lỗi Omakase Code: ${err.message}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+      syncCodeControlsUI();
+    }
+
+    // 4. Server SEEK2MP4 Direct NVENC Export buttons (both Easy & Pro export tabs)
+    const exportTargets = [
+      document.querySelector('#easyPanel .outbtns'),
+      document.querySelector('[data-pane="out"] .outbtns'),
+    ];
+    exportTargets.forEach((container) => {
+      if (!container) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lcs-nvenc-btn';
+      btn.textContent = '⚡ Xuất MP4 Siêu tốc (SEEK2MP4 NVENC)';
+      btn.title = 'Xuất MP4 bằng Electron GPU + Direct NVENC trên server cho chế độ hiện tại (JIZURA / Code 3D / Hybrid)';
+      btn.addEventListener('click', () => { void runServerNvencRender(); });
+      container.insertBefore(btn, container.firstChild);
+
+      const box = document.createElement('div');
+      box.className = 'lcs-nvenc-status';
+      box.hidden = true;
+      box.innerHTML =
+        '<div class="lcs-mini-prog"><i></i></div>' +
+        '<div class="lcs-status-text"></div>' +
+        '<a class="lcs-nvenc-dl" href="#" target="_blank" download hidden>⬇ Tải MP4 NVENC</a>';
+      container.parentNode.insertBefore(box, container.nextSibling);
+    });
+  }
+
+  async function initBridge() {
+    if (ST.booted) return;
+    if (!window.J || !window.J.ui || !window.J.ui.renderer || !window.J.uiApi) {
+      setTimeout(initBridge, 80);
+      return;
+    }
+    ST.booted = true;
+    injectUI();
+    installRendererHook();
+    bindMutationListeners();
+
+    try {
+      const savedMode = sessionStorage.getItem('lcs.visualMode');
+      if (savedMode && ['jizura', 'code3d', 'hybrid'].includes(savedMode)) {
+        setVisualMode(savedMode);
+      }
+    } catch {
+      // ignore
+    }
+
+    const list = await refreshProjectList(false);
+    if (list.length > 0 && !sessionStorage.getItem('lcs.bootLoaded')) {
+      sessionStorage.setItem('lcs.bootLoaded', '1');
+      await loadServerProject(list[0].projectId, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initBridge, 120));
+  } else {
+    setTimeout(initBridge, 120);
+  }
+})();

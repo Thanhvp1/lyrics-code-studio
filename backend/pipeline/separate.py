@@ -132,8 +132,13 @@ def separate_vocals(
     sf.write(str(vocals_path), vocals, target_sr, subtype="PCM_16")
     sf.write(str(no_vocals_path), no_vocals, target_sr, subtype="PCM_16")
 
-    # Free RAM aggressively before loading Whisper!
+    # Free RAM & GPU VRAM pool aggressively before loading CTranslate2 Whisper on 4GB GPUs!
     del model, sources, wav_tensor, wav_norm, no_vocals_t, vocals, no_vocals
     gc.collect()
+    try:
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
     logger.info("Saved separated stems to %s", stem_dir)
     return vocals_path, no_vocals_path

@@ -12,6 +12,43 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 _MIN_SEEK2MP4_NODE = (22, 12)
+_DLL_DIR_HANDLES: list[Any] = []
+_DLL_DIR_PATHS: set[str] = set()
+
+
+def _register_windows_cuda_dlls(root_dir: Path = ROOT_DIR) -> list[str]:
+    """Ensure PyTorch/NVIDIA CUDA DLL folders are on PATH and registered with Windows loader for CTranslate2."""
+    candidate_roots = [
+        Path(sys.executable).resolve().parent.parent / "Lib" / "site-packages",
+        root_dir / ".venv" / "Lib" / "site-packages",
+        root_dir / "runtime" / "python" / "Lib" / "site-packages",
+    ]
+    found_dirs: list[str] = []
+    seen: set[Path] = set()
+    for sp in candidate_roots:
+        if not sp.is_dir():
+            continue
+        dll_candidates = [sp / "torch" / "lib"]
+        nvidia_root = sp / "nvidia"
+        if nvidia_root.is_dir():
+            dll_candidates.extend(sorted(nvidia_root.glob("*/bin")))
+        for d in dll_candidates:
+            if not d.is_dir():
+                continue
+            resolved = d.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            _prepend_path(resolved)
+            d_str = str(resolved)
+            found_dirs.append(d_str)
+            if os.name == "nt" and hasattr(os, "add_dll_directory") and d_str not in _DLL_DIR_PATHS:
+                try:
+                    _DLL_DIR_HANDLES.append(os.add_dll_directory(d_str))
+                    _DLL_DIR_PATHS.add(d_str)
+                except OSError:
+                    pass
+    return found_dirs
 
 
 def _exe(name: str) -> str:
@@ -119,6 +156,10 @@ def ensure_runtime_env(root_dir: Path = ROOT_DIR) -> dict[str, str]:
         resolved["ffprobe"] = ffprobe_bin
     if node_bin:
         resolved["node"] = node_bin
+
+    cuda_dll_dirs = _register_windows_cuda_dlls(root_dir)
+    if cuda_dll_dirs:
+        resolved["cuda_dll_dir"] = cuda_dll_dirs[0]
 
     models_root = root_dir / "runtime" / "models"
     if models_root.is_dir():

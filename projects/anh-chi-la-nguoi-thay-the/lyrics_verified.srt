@@ -1,219 +1,271 @@
 1
-00:00:00,340 --> 00:00:02,440
+00:00:00,130 --> 00:00:02,280
 (And I can't believe in love)
 
 2
-00:00:02,660 --> 00:00:05,720
-Em vẫn chưa hề quên được ai đó
+00:00:02,300 --> 00:00:05,690
+Anh vẫn chưa hề quên được ai đó
 
 3
-00:00:05,720 --> 00:00:09,180
-Em vẫn đang vẫn còn nhớ về ai đó
+00:00:05,690 --> 00:00:09,120
+Anh vẫn đang vẫn còn nhớ về ai đó
 
 4
-00:00:09,180 --> 00:00:12,620
-Babe, please don't don't hold me!
+00:00:09,120 --> 00:00:12,950
+Babe, please don't, don't hold me!
 
 5
-00:00:12,760 --> 00:00:16,220
+00:00:12,980 --> 00:00:16,650
 Babe, please don't, don't, don't touch me!
 
 6
-00:00:16,220 --> 00:00:19,440
-Em vẫn chưa hề quên được quá khứ
+00:00:16,710 --> 00:00:19,390
+Anh vẫn chưa hề quên được quá khứ
 
 7
-00:00:19,440 --> 00:00:22,920
-Sao vẫn chấp nhận nói lời yêu anh
+00:00:19,390 --> 00:00:22,550
+Sao vẫn chấp nhận nói lời yêu em
 
 8
-00:00:23,130 --> 00:00:26,390
-Như vậy em trong quá trường thay thế
+00:00:22,610 --> 00:00:26,300
+Như vậy em chẳng qua chỉ là người thay thế
 
 9
-00:00:26,390 --> 00:00:28,590
-Như vậy anh chẳng qua chỉ
+00:00:26,320 --> 00:00:29,050
+Như vậy em chẳng qua chỉ là người thay thế
 
 10
-00:00:28,590 --> 00:00:33,570
-Giờ đây em đang tay nắm tay ai, vui cười sáng nay
+00:00:29,080 --> 00:00:32,050
+Giờ đây anh đang tay nắm tay ai
 
 11
-00:00:33,570 --> 00:00:35,750
-trên con đường của đôi ta
+00:00:32,060 --> 00:00:35,660
+Vui cười sáng nay trên con đường của đôi ta
 
 12
-00:00:35,750 --> 00:00:37,850
-Trời xanh bỗng có một
+00:00:35,680 --> 00:00:39,150
+Trời xanh bỗng có một đám mây đen trêu đùa
 
 13
-00:00:37,850 --> 00:00:40,450
-Đêm chưa đưa cứ vào
+00:00:39,160 --> 00:00:43,130
+Cứ bao vây tâm trạng tối tăm giữa vực thẳm
 
 14
-00:00:40,450 --> 00:00:43,130
-vây tâm trạng tối tăm giữa vực thẳm
+00:00:56,120 --> 00:00:57,280
+Goodbye boy
 
 15
-00:00:56,160 --> 00:00:57,080
-Goodbye my
+00:00:57,350 --> 00:01:01,120
+Sự thật em không còn tin anh
 
 16
-00:00:57,080 --> 00:01:00,540
-girl, sự thật anh không còn tin
-
-17
-00:01:00,540 --> 00:01:04,780
+00:01:01,140 --> 00:01:04,800
 Chẳng còn muốn nghe lời phân trần
 
+17
+00:01:08,890 --> 00:01:10,850
+Goodbye boy
+
 18
-00:01:08,930 --> 00:01:10,830
-Goodbye my
+00:01:11,610 --> 00:01:15,800
+Nhìn lại những tháng ngày bên nhau
 
 19
-00:02:19,130 --> 00:02:25,460
-đang tay nắm tay ai, vui cười sáng nay trên con đường của đôi ta
+00:01:15,810 --> 00:01:21,650
+Mà em nghĩ chúng ta đã từng rất vui
 
 20
-00:02:25,460 --> 00:02:27,280
-Trời xanh bỗng có
+00:01:21,760 --> 00:01:27,050
+Dù em đến sau nhưng con tim yêu anh là thật
 
 21
-00:02:27,280 --> 00:02:33,220
-đen trêu đùa, cứ bao vây tâm trạng tối tăm giữa vực thẳm
+00:01:27,060 --> 00:01:31,040
+Nhưng sao anh có thể nói dối nhiều lần
 
 22
-00:02:46,590 --> 00:02:49,690
-nhưng con tim yêu em là thật
+00:01:31,040 --> 00:01:35,800
+Anh nói rằng chỉ yêu mình em thôi?
 
 23
-00:02:50,250 --> 00:02:53,270
-Nhưng sao em có thể nói dối nhiều lần
+00:01:35,810 --> 00:01:39,380
+Hay chính em đã quá tin?
 
 24
-00:02:53,270 --> 00:02:57,820
-Em nói rằng chỉ yêu mình anh thôi?
+00:01:39,410 --> 00:01:44,300
+Ngay từ đầu anh chẳng hề yêu em
 
 25
-00:02:58,100 --> 00:03:01,340
-Hay chính anh đã quá tin?
+00:01:45,110 --> 00:01:48,630
+Anh chẳng hề yêu em!
 
 26
-00:03:01,820 --> 00:03:07,840
-từ đầu em chẳng hề yêu anh, em
+00:01:50,670 --> 00:01:55,050
+Anh vẫn chưa hề quên được ai đó
 
 27
-00:03:09,110 --> 00:03:10,560
-anh, em chẳng hề yêu
+00:01:55,060 --> 00:01:58,880
+Anh vẫn đang vẫn còn nhớ về ai đó
 
 28
-00:03:13,560 --> 00:03:17,700
-Em vẫn chưa hề quên được ai đó
+00:01:58,880 --> 00:02:02,680
+Babe, please don't, don't hold me!
 
 29
-00:03:18,920 --> 00:03:24,400
-Babe, please don't don't hold me!
+00:02:02,700 --> 00:02:06,480
+Babe, please don't, don't, don't touch me!
 
 30
-00:03:24,760 --> 00:03:28,280
-Babe, please don't, don't, don't touch me!
+00:02:06,480 --> 00:02:09,120
+Anh vẫn chưa hề quên được quá khứ
 
 31
-00:03:28,280 --> 00:03:31,420
-Em vẫn chưa hề quên được quá khứ
+00:02:09,120 --> 00:02:13,250
+Sao vẫn chấp nhận nói lời yêu em
 
 32
-00:03:31,420 --> 00:03:33,660
-Sao vẫn chấp nhận nói
+00:02:13,310 --> 00:02:16,220
+Như vậy em chẳng qua chỉ là người thay thế
 
 33
-00:03:33,660 --> 00:03:35,680
-Lời yêu em như vậy
+00:02:16,220 --> 00:02:19,100
+Như vậy em chẳng qua chỉ là người thay thế
 
 34
-00:03:35,680 --> 00:03:38,460
-chẳng qua chỉ là người thay thế
+00:02:19,100 --> 00:02:22,250
+Giờ đây anh đang tay nắm tay ai
 
 35
-00:03:38,460 --> 00:03:41,300
-Đi về em chẳng qua trường thay
+00:02:22,260 --> 00:02:25,460
+Vui cười sáng nay trên con đường của đôi ta
 
 36
-00:03:41,300 --> 00:03:43,860
-Giờ đây nghe tắm cá
+00:02:25,460 --> 00:02:29,280
+Trời xanh bỗng có một đám mây đen trêu đùa
 
 37
-00:03:43,860 --> 00:03:47,740
-cười sáng nay trên con đường của đôi ta
+00:02:29,280 --> 00:02:33,540
+Cứ bao vây tâm trạng tối tăm giữa vực thẳm
 
 38
-00:03:47,740 --> 00:03:49,780
-Trời xanh bỗng có một
+00:02:45,360 --> 00:02:49,900
+Dù em đến sau nhưng con tim yêu anh là thật
 
 39
-00:03:49,780 --> 00:03:52,500
-Đêm chưa được cứ vào
+00:02:49,970 --> 00:02:53,380
+Nhưng sao anh có thể nói dối nhiều lần
 
 40
-00:03:52,500 --> 00:03:54,580
-Về kinh trạng tôi thông dự
+00:02:53,390 --> 00:02:58,100
+Anh nói rằng chỉ yêu mình em thôi?
 
 41
-00:03:54,580 --> 00:03:58,080
-Em vẫn chưa hề quên được
+00:02:58,110 --> 00:03:02,180
+Hay chính em đã quá tin?
 
 42
-00:03:58,130 --> 00:04:01,150
-Ai đó anh vẫn đang còn nhớ
+00:03:02,210 --> 00:03:07,780
+Ngay từ đầu anh chẳng hề yêu em
 
 43
-00:04:01,150 --> 00:04:02,350
-về ai đó
+00:03:08,840 --> 00:03:11,250
+Anh chẳng hề yêu em!
 
 44
-00:04:02,350 --> 00:04:05,550
-Babe, please don't don't hold me!
+00:03:11,260 --> 00:03:13,550
+(And I can't believe in love)
 
 45
-00:04:05,890 --> 00:04:09,410
-Babe, please don't, don't, don't touch me!
+00:03:13,560 --> 00:03:17,680
+Anh vẫn chưa hề quên được ai đó
 
 46
-00:04:09,410 --> 00:04:11,450
-Em vẫn chưa hề quên
+00:03:17,680 --> 00:03:20,950
+Anh vẫn đang vẫn còn nhớ về ai đó
 
 47
-00:04:11,450 --> 00:04:14,850
-Quá khứ sao vẫn chẳng nhận nói
+00:03:20,980 --> 00:03:24,620
+Babe, please don't, don't hold me!
 
 48
-00:04:14,850 --> 00:04:16,830
-Là yêu em như vậy
+00:03:24,770 --> 00:03:28,260
+Babe, please don't, don't, don't touch me!
 
 49
-00:04:16,830 --> 00:04:19,490
-chẳng qua chỉ là người thay thế
+00:03:28,260 --> 00:03:31,400
+Anh vẫn chưa hề quên được quá khứ
 
 50
-00:04:19,490 --> 00:04:22,020
-Như vậy anh chẳng qua chỉ là
+00:03:31,400 --> 00:03:35,200
+Sao vẫn chấp nhận nói lời yêu em
 
 51
-00:04:22,020 --> 00:04:26,720
-Giờ đây là cái cư sáng này
+00:03:35,220 --> 00:03:38,340
+Như vậy em chẳng qua chỉ là người thay thế
 
 52
-00:04:26,720 --> 00:04:28,920
-trên con đường của đôi ta
+00:03:38,340 --> 00:03:41,280
+Như vậy em chẳng qua chỉ là người thay thế
 
 53
-00:04:28,920 --> 00:04:31,920
-Trời xanh bỗng có một đám mây
+00:03:41,280 --> 00:03:43,880
+Giờ đây anh đang tay nắm tay ai
 
 54
-00:04:31,920 --> 00:04:33,640
-Đêm chưa đưa cứ vào
+00:03:43,880 --> 00:03:47,720
+Vui cười sáng nay trên con đường của đôi ta
 
 55
-00:04:33,640 --> 00:04:36,440
-vây tâm trạng tối tăm giữa vực thẳm
+00:03:47,720 --> 00:03:50,800
+Trời xanh bỗng có một đám mây đen trêu đùa
+
+56
+00:03:50,810 --> 00:03:54,580
+Cứ bao vây tâm trạng tối tăm giữa vực thẳm
+
+57
+00:03:54,640 --> 00:03:58,500
+Anh vẫn chưa hề quên được ai đó
+
+58
+00:03:58,520 --> 00:04:02,300
+Anh vẫn đang vẫn còn nhớ về ai đó
+
+59
+00:04:02,310 --> 00:04:05,550
+Babe, please don't, don't hold me!
+
+60
+00:04:05,760 --> 00:04:09,220
+Babe, please don't, don't, don't touch me!
+
+61
+00:04:09,240 --> 00:04:12,300
+Anh vẫn chưa hề quên được quá khứ
+
+62
+00:04:12,310 --> 00:04:15,600
+Sao vẫn chấp nhận nói lời yêu em
+
+63
+00:04:15,610 --> 00:04:19,480
+Như vậy em chẳng qua chỉ là người thay thế
+
+64
+00:04:19,480 --> 00:04:22,420
+Như vậy em chẳng qua chỉ là người thay thế
+
+65
+00:04:22,440 --> 00:04:25,520
+Giờ đây anh đang tay nắm tay ai
+
+66
+00:04:25,540 --> 00:04:28,900
+Vui cười sáng nay trên con đường của đôi ta
+
+67
+00:04:28,910 --> 00:04:32,350
+Trời xanh bỗng có một đám mây đen trêu đùa
+
+68
+00:04:32,360 --> 00:04:36,680
+Cứ bao vây tâm trạng tối tăm giữa vực thẳm

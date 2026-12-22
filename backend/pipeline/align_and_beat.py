@@ -3,13 +3,14 @@ from __future__ import annotations
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import librosa
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfiltfilt
 
+from ..runtime_env import ensure_runtime_env
 from .models import BeatAnalysis, LyricSegment, WordTiming
 
 logger = logging.getLogger(__name__)
@@ -173,86 +174,133 @@ def align_verified_lyrics(
     duration_ms: int,
     language: str = "vi",
     use_stable_ts: bool = True,
+    on_progress: Callable[[str, int, str], None] | None = None,
 ) -> list[LyricSegment]:
     """Run windowed forced alignment via stable-ts on isolated vocals.wav, then snap to vocal onsets."""
     if not verified_segments:
         return []
 
+    ensure_runtime_env()
     aligned_segments: list[LyricSegment] = []
 
     if use_stable_ts:
         try:
             import stable_whisper
 
-            logger.info("Loading stable-ts faster-whisper aligner ('small' CPU int8 for fast forced alignment)...")
-            # Use 'base' / 'small' for fast accurate alignment of ALREADY-VERIFIED text on isolated vocals
-            align_model = stable_whisper.load_faster_whisper("small", device="cpu", compute_type="int8", cpu_threads=4)
+            align_model = None
+            align_dev = "cpu"
+            try:
+                import ctranslate2
+
+                if int(ctranslate2.get_cuda_device_count()) > 0:
+                    logger.info("Loading stable-ts faster-whisper aligner ('small' CUDA float16)...")
+                    align_model = stable_whisper.load_faster_whisper("small", device="cuda", compute_type="float16")
+                    align_dev = "cuda"
+            except Exception as cuda_exc:
+                logger.warning("CUDA stable-ts load skipped (%s); falling back to CPU int8...", cuda_exc)
+                align_model = None
+
+            if align_model is None:
+                logger.info("Loading stable-ts faster-whisper aligner ('small' CPU int8 for fast forced alignment)...")
+                align_model = stable_whisper.load_faster_whisper("small", device="cpu", compute_type="int8", cpu_threads=4)
+                align_dev = "cpu"
+
+            from math import gcd
+            from scipy.signal import resample_poly
 
             vocal_np, sr = sf.read(str(vocals_wav), dtype="float32", always_2d=True)
             vocal_mono = vocal_np.mean(axis=1)
+            if int(sr) != 16000:
+                g = gcd(int(sr), 16000)
+                vocal_16k = np.ascontiguousarray(
+                    resample_poly(vocal_mono, 16000 // g, int(sr) // g),
+                    dtype=np.float32,
+                )
+            else:
+                vocal_16k = np.ascontiguousarray(vocal_mono, dtype=np.float32)
             blocks = _group_vocal_blocks(verified_segments)
+            n_blocks = len(blocks)
 
-            with tempfile.TemporaryDirectory(prefix="lcs_align_") as tmpdir:
-                for b_idx, block in enumerate(blocks):
-                    pad_ms = 500
-                    win_start_ms = max(0, block[0].start_ms - pad_ms)
-                    win_end_ms = min(duration_ms, block[-1].end_ms + pad_ms)
-                    s0 = int(sr * win_start_ms / 1000)
-                    s1 = min(len(vocal_mono), int(sr * win_end_ms / 1000))
-                    if s1 - s0 < sr * 0.2:
-                        aligned_segments.extend(block)
-                        continue
+            # 100% In-RAM forced alignment (zero temporary .wav files written to C:\Temp!)
+            for b_idx, block in enumerate(blocks):
+                if on_progress:
+                    pct = 72 + int(round(12.0 * (b_idx + 1) / max(1, n_blocks)))
+                    on_progress(
+                        "align",
+                        min(85, pct),
+                        f"[4/6] Đang căn nhịp từng từ trên RAM ({b_idx + 1}/{n_blocks} cụm, {align_dev.upper()})...",
+                    )
+                pad_ms = 500
+                win_start_ms = max(0, block[0].start_ms - pad_ms)
+                win_end_ms = min(duration_ms, block[-1].end_ms + pad_ms)
+                s0 = int(16 * win_start_ms)
+                s1 = min(len(vocal_16k), int(16 * win_end_ms))
+                if s1 - s0 < 3200:
+                    aligned_segments.extend(block)
+                    continue
 
-                    slice_path = Path(tmpdir) / f"slice_{b_idx}.wav"
-                    sf.write(str(slice_path), vocal_mono[s0:s1], sr, subtype="PCM_16")
-                    text_block = " ".join(s.text for s in block).strip()
-                    expected_words = text_block.split()
+                slice_16k = np.ascontiguousarray(vocal_16k[s0:s1], dtype=np.float32)
+                text_block = " ".join(s.text for s in block).strip()
+                expected_words = text_block.split()
 
+                try:
                     try:
-                        # Group language cleanly for bilingual blocks
                         res = align_model.align(
-                            str(slice_path),
+                            slice_16k,
                             text_block,
                             language=language if language in ("vi", "en") else "vi",
                             vad=False,
                             suppress_silence=True,
                         )
-                        flat_words: list[WordTiming] = []
-                        for r_seg in res.segments:
-                            for w in (r_seg.words or []):
-                                wt = (w.word or "").strip()
-                                if not wt:
-                                    continue
-                                ws = win_start_ms + max(0, int(round(w.start * 1000)))
-                                we = win_start_ms + max(0, int(round(w.end * 1000)))
-                                if we <= ws:
-                                    we = ws + 40
-                                flat_words.append(
-                                    WordTiming(
-                                        word=wt,
-                                        start_ms=ws,
-                                        end_ms=we,
-                                        confidence=float(getattr(w, "probability", 0.9) or 0.9),
-                                    )
+                    except RuntimeError as rt_err:
+                        if align_dev == "cuda" and "cublas" in str(rt_err).lower():
+                            logger.warning("CUDA align runtime DLL error (%s); switching aligner to CPU int8", rt_err)
+                            align_model = stable_whisper.load_faster_whisper("small", device="cpu", compute_type="int8", cpu_threads=4)
+                            align_dev = "cpu"
+                            res = align_model.align(
+                                slice_16k,
+                                text_block,
+                                language=language if language in ("vi", "en") else "vi",
+                                vad=False,
+                                suppress_silence=True,
+                            )
+                        else:
+                            raise
+                    flat_words: list[WordTiming] = []
+                    for r_seg in res.segments:
+                        for w in (r_seg.words or []):
+                            wt = (w.word or "").strip()
+                            if not wt:
+                                continue
+                            ws = win_start_ms + max(0, int(round(w.start * 1000)))
+                            we = win_start_ms + max(0, int(round(w.end * 1000)))
+                            if we <= ws:
+                                we = ws + 40
+                            flat_words.append(
+                                WordTiming(
+                                    word=wt,
+                                    start_ms=ws,
+                                    end_ms=we,
+                                    confidence=float(getattr(w, "probability", 0.9) or 0.9),
                                 )
-                        # Validate alignment sanity (no collapsed timestamps)
-                        valid = len(flat_words) == len(expected_words) and all(
-                            w.end_ms > w.start_ms and win_start_ms <= w.start_ms <= win_end_ms + 300
-                            for w in flat_words
-                        )
-                        if valid:
-                            aligned_segments.extend(_map_aligned_words_to_segments(block, flat_words))
-                            continue
-                        logger.debug(
-                            "stable-ts block %d count mismatch (%d vs %d), falling back to ASR timings",
-                            b_idx,
-                            len(flat_words),
-                            len(expected_words),
-                        )
-                    except Exception as exc:
-                        logger.debug("stable-ts block %d align failed (%s), using ASR timings", b_idx, exc)
+                            )
+                    valid = len(flat_words) == len(expected_words) and all(
+                        w.end_ms > w.start_ms and win_start_ms <= w.start_ms <= win_end_ms + 300
+                        for w in flat_words
+                    )
+                    if valid:
+                        aligned_segments.extend(_map_aligned_words_to_segments(block, flat_words))
+                        continue
+                    logger.debug(
+                        "stable-ts block %d count mismatch (%d vs %d), falling back to ASR timings",
+                        b_idx,
+                        len(flat_words),
+                        len(expected_words),
+                    )
+                except Exception as exc:
+                    logger.debug("stable-ts block %d align failed (%s), using ASR timings", b_idx, exc)
 
-                    aligned_segments.extend(block)
+                aligned_segments.extend(block)
         except Exception as exc:
             logger.warning("stable-ts aligner unavailable (%s), using ASR word timings + onset snap", exc)
             aligned_segments = list(verified_segments)

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { render as seekRender } from 'seek2mp4';
@@ -84,6 +84,11 @@ export async function ensureBundle(forceRebuild = false) {
   if (!forceRebuild && fs.existsSync(stampFile)) {
     const saved = Number(fs.readFileSync(stampFile, 'utf-8').trim());
     if (saved >= maxMtime && fs.existsSync(path.join(BUNDLE_CACHE, 'index.html'))) {
+      const pubEng = path.join(FRONTEND_DIR, 'public', 'jizura_engine.js');
+      const bdlEng = path.join(BUNDLE_CACHE, 'jizura_engine.js');
+      if (fs.existsSync(pubEng) && (!fs.existsSync(bdlEng) || fs.statSync(pubEng).mtimeMs > fs.statSync(bdlEng).mtimeMs)) {
+        fs.copyFileSync(pubEng, bdlEng);
+      }
       return BUNDLE_CACHE;
     }
   }
@@ -96,6 +101,10 @@ export async function ensureBundle(forceRebuild = false) {
       if (p === 100) console.log('[Remotion] Bundle complete.');
     },
   });
+  const pubEng = path.join(FRONTEND_DIR, 'public', 'jizura_engine.js');
+  if (fs.existsSync(pubEng)) {
+    fs.copyFileSync(pubEng, path.join(BUNDLE_CACHE, 'jizura_engine.js'));
+  }
   fs.writeFileSync(stampFile, String(maxMtime));
   return serveUrl;
 }
@@ -141,18 +150,140 @@ function applyProjectOverrides(project, args) {
   if (args.preset) project.meta.preset = String(args.preset);
   if (args.fps) project.meta.fps = Number(args.fps);
   if (args.aspect) {
-    project.meta.aspect = String(args.aspect);
-    if (args.aspect === '16:9') {
+    const a = String(args.aspect);
+    project.meta.aspect = a;
+    const base = 1080;
+    const even = (n) => Math.max(64, Math.round(n / 2) * 2);
+    if (a === '16:9') {
       project.meta.width = 1920;
       project.meta.height = 1080;
-    } else if (args.aspect === '1:1') {
+    } else if (a === '1:1') {
       project.meta.width = 1080;
       project.meta.height = 1080;
+    } else if (a === '4:3') {
+      project.meta.width = even(base * 4 / 3);
+      project.meta.height = base;
+    } else if (a === '3:4') {
+      project.meta.width = base;
+      project.meta.height = even(base * 4 / 3);
+    } else if (a === '4:5') {
+      project.meta.width = base;
+      project.meta.height = even(base * 5 / 4);
+    } else if (a === '21:9') {
+      project.meta.width = even(base * 21 / 9);
+      project.meta.height = base;
     } else {
       project.meta.width = 1080;
       project.meta.height = 1920;
     }
   }
+}
+
+function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec) {
+  const engineUrl = pathToFileURL(path.join(FRONTEND_DIR, 'public', 'jizura_engine.js')).href;
+  const safeJson = (obj) => JSON.stringify(obj).replace(/<\//g, '<\\/');
+  const html = `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>JIZURA Deterministic SEEK2MP4 Runner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script src="${engineUrl}"></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script>
+(() => {
+  const JIZURA_PROJECT = ${safeJson(jizuraProject)};
+  const BEATS = ${safeJson(beats || {})};
+  const START_SEC = ${Number(startSec || 0)};
+  const HUD_CHARS = '0123456789:./-_()【】・No.LYRICRECUNTITLEDXYlinebpminterlude—─／ ';
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const seed = Number(JIZURA_PROJECT.seed || 123456789);
+  const origRandom = Math.random;
+  Math.random = mulberry32(seed);
+  const renderer = new window.J.Renderer();
+  Math.random = origRandom;
+
+  const studio = JIZURA_PROJECT._studioMeta || {};
+  const beatsSec = Array.isArray(studio.beatsSec)
+    ? studio.beatsSec
+    : Array.isArray(BEATS.beatsMs)
+      ? BEATS.beatsMs.map((ms) => ms / 1000)
+      : [];
+  const rawEnergy = Array.isArray(studio.energy)
+    ? studio.energy
+    : Array.isArray(BEATS.bassEnvelope)
+      ? BEATS.bassEnvelope.map((v) => Math.max(0, Math.min(1, v / 100)))
+      : [];
+  const audioLike = (beatsSec.length || rawEnergy.length || studio.bpm || BEATS.bpm)
+    ? {
+        name: 'master_audio.wav',
+        duration: Number(studio.durationSec || 0) || (beatsSec.length ? beatsSec[beatsSec.length - 1] + 2 : 30),
+        bpm: Number(studio.bpm || BEATS.bpm || 120),
+        beats: beatsSec,
+        energy: new Float32Array(rawEnergy),
+        energyRate: Number(studio.energyRate || BEATS.fps || 30),
+      }
+    : null;
+
+  const plan = window.J.plan(JIZURA_PROJECT, audioLike);
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d', { alpha: false });
+
+  window.ready = false;
+  window.seek = (t) => {
+    const w = document.documentElement.clientWidth || plan.W;
+    const h = document.documentElement.clientHeight || plan.H;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    const scale = cv.width / Math.max(1, plan.W);
+    renderer.frame(ctx, plan, Math.max(0, START_SEC + Number(t || 0)), { scale });
+  };
+
+  (async () => {
+    try {
+      const txt = String(JIZURA_PROJECT.lyrics || '') + String(JIZURA_PROJECT.title || '') + String(JIZURA_PROJECT.artist || '') + HUD_CHARS;
+      if (window.J.ensureFonts) {
+        const keys = window.J.fontsOfPlan ? window.J.fontsOfPlan(plan) : undefined;
+        await window.J.ensureFonts(txt, keys);
+      }
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch (e) {
+      // fallback fonts
+    } finally {
+      window.seek(0);
+      window.ready = true;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
+`;
+  const runnerPath = path.join(projectDir, '.seek_jizura_runner.html');
+  fs.writeFileSync(runnerPath, html, 'utf-8');
+  return runnerPath;
 }
 
 function buildFxOverride(args) {
@@ -214,6 +345,24 @@ async function main() {
   const compositeTransforms = !Boolean(args['no-composite-transforms']);
 
   const fxConfigOverride = buildFxOverride(args);
+  const visualMode = String(args['visual-mode'] || project.meta?.fxConfig?.visualMode || 'code3d').toLowerCase();
+  if (!['jizura', 'code3d', 'hybrid'].includes(visualMode)) {
+    throw new Error(`Unsupported --visual-mode "${visualMode}". Use jizura, code3d, or hybrid.`);
+  }
+  fxConfigOverride.visualMode = visualMode;
+
+  let jizuraProject = null;
+  const jzPath = path.join(projectDir, 'jizura_project.json');
+  if (fs.existsSync(jzPath)) {
+    try {
+      jizuraProject = JSON.parse(fs.readFileSync(jzPath, 'utf-8'));
+      if (args.aspect) jizuraProject.aspect = String(args.aspect);
+      if (args.fps) jizuraProject.fps = Number(args.fps);
+    } catch {
+      jizuraProject = null;
+    }
+  }
+
   const startOffsetMs = Math.round(startSec * 1000);
   const inputProps = {
     project,
@@ -223,6 +372,8 @@ async function main() {
     presetOverride: args.preset ? String(args.preset) : undefined,
     fxConfigOverride: Object.keys(fxConfigOverride).length ? fxConfigOverride : undefined,
     renderDurationFrames: totalFrames,
+    visualMode,
+    jizuraProject,
   };
 
   const tBundle0 = performance.now();
@@ -292,39 +443,68 @@ async function main() {
   let seekRes = null;
 
   if (chosenRenderer === 'seek2mp4') {
-    // SECURITY: Only pass our locally built Remotion bundle entry to seek2mp4.
-    const bundleEntry = path.join(BUNDLE_CACHE, 'index.html');
     const exactDurationSec = totalFrames / targetFps;
-    console.log(
-      `[SEEK2MP4] Rendering ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf})...`,
-    );
-    let lastLoggedPct = -10;
-    seekRes = await seekRender({
-      entry: bundleEntry,
-      output: silentMp4,
-      width: targetWidth,
-      height: targetHeight,
-      fps: targetFps,
-      duration: exactDurationSec,
-      seek: 'remotion',
-      remotion: {
-        composition: 'MacroCodeLyrics',
-        props: inputProps,
-      },
-      workers,
-      subframes,
-      shutter,
-      crf,
-      compositeTransforms,
-      ...(ffmpegBin !== 'ffmpeg' ? { ffmpegPath: ffmpegBin } : {}),
-      onProgress: (done, total) => {
-        const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
-        if (pct >= lastLoggedPct + 10 || pct === 100) {
-          console.log(`[SEEK2MP4] Progress: ${pct}%`);
-          lastLoggedPct = pct;
-        }
-      },
-    });
+    if (visualMode === 'jizura' && jizuraProject) {
+      const runnerPath = writeJizuraSeekRunner(projectDir, jizuraProject, project.beats, startSec);
+      console.log(
+        `[SEEK2MP4] Rendering JIZURA Canvas2D ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, workers=${workers}, subframes=${subframes}, crf=${crf})...`,
+      );
+      let lastLoggedPct = -10;
+      seekRes = await seekRender({
+        entry: runnerPath,
+        output: silentMp4,
+        width: targetWidth,
+        height: targetHeight,
+        fps: targetFps,
+        duration: exactDurationSec,
+        seek: 'custom',
+        workers,
+        subframes,
+        shutter,
+        crf,
+        ...(ffmpegBin !== 'ffmpeg' ? { ffmpegPath: ffmpegBin } : {}),
+        onProgress: (done, total) => {
+          const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+          if (pct >= lastLoggedPct + 10 || pct === 100) {
+            console.log(`[SEEK2MP4] Progress: ${pct}%`);
+            lastLoggedPct = pct;
+          }
+        },
+      });
+    } else {
+      // SECURITY: Only pass our locally built Remotion bundle entry to seek2mp4.
+      const bundleEntry = path.join(BUNDLE_CACHE, 'index.html');
+      console.log(
+        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf})...`,
+      );
+      let lastLoggedPct = -10;
+      seekRes = await seekRender({
+        entry: bundleEntry,
+        output: silentMp4,
+        width: targetWidth,
+        height: targetHeight,
+        fps: targetFps,
+        duration: exactDurationSec,
+        seek: 'remotion',
+        remotion: {
+          composition: 'MacroCodeLyrics',
+          props: inputProps,
+        },
+        workers,
+        subframes,
+        shutter,
+        crf,
+        compositeTransforms: visualMode === 'hybrid' ? false : compositeTransforms,
+        ...(ffmpegBin !== 'ffmpeg' ? { ffmpegPath: ffmpegBin } : {}),
+        onProgress: (done, total) => {
+          const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+          if (pct >= lastLoggedPct + 10 || pct === 100) {
+            console.log(`[SEEK2MP4] Progress: ${pct}%`);
+            lastLoggedPct = pct;
+          }
+        },
+      });
+    }
   } else {
     const browserExecutable = findChrome();
     const chromiumOptions = {

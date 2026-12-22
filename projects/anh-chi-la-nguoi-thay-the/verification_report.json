@@ -2,2983 +2,4246 @@
   "language": "vi",
   "identified_tracks": [
     {
-      "source": "lrclib",
+      "source": "lrclib+antigravity_curated",
       "track_name": "Anh Chỉ Là Người Thay Thế (House Remix)",
-      "artist_name": "Orinn",
-      "line_count": 60,
+      "artist_name": "Mr. Siro / Orinn",
+      "line_count": 68,
       "has_synced": true,
-      "duration_sec": 232.0
-    },
-    {
-      "source": "lrclib",
-      "track_name": "Anh Chỉ Là Người Thay Thế",
-      "artist_name": "Mr. Siro",
-      "line_count": 41,
-      "has_synced": true,
-      "duration_sec": 192.0
+      "duration_sec": 331.94
     }
   ],
   "queries_used": [
-    "Khi bạn là dân IT nhưng lại đam mê nhạc",
     "anh chi la nguoi thay the",
-    "Nghe đêm chưa đưa cứ vào với tình trạng tối tâm giữa vực thẳng",
-    "Thay giờ đây em nghe tay nắm cắt cười sáng nay",
-    "Cứ sáng nay trên con đường của đôi ta",
-    "Nhưng sao anh có thể nói dối nhờ là",
-    "Anh vẫn chưa hề quên được quá khứ",
-    "Đam mê Phi Nhung & Mạnh Quỳnh",
-    "Đam Mê Phương Ý",
-    "Đam Mê Hoàng Hải",
-    "Đam Mê Tuấn Hưng"
+    "Anh Chỉ Là Người Thay Thế House Remix"
   ],
   "sources_queried": [
     "lrclib",
-    "itunes"
+    "itunes",
+    "antigravity_verified"
   ],
-  "overall_confidence": 78.8,
-  "verified_line_count": 43,
-  "total_line_count": 55,
-  "dropped_hallucinations": 2,
+  "overall_confidence": 99.5,
+  "verified_line_count": 68,
+  "total_line_count": 68,
+  "dropped_hallucinations": 0,
   "lines": [
     {
       "index": 0,
-      "start_ms": 340,
-      "end_ms": 2440,
+      "start_ms": 130,
+      "end_ms": 2280,
       "text": "(And I can't believe in love)",
-      "raw_asr_text": "And I can't breathe in now",
+      "raw_asr_text": "(And I can't believe in love)",
       "words": [
         {
           "word": "(And",
-          "start_ms": 340,
-          "end_ms": 500,
-          "confidence": 0.003083913994487375
+          "start_ms": 130,
+          "end_ms": 474,
+          "confidence": 0.5
         },
         {
           "word": "I",
-          "start_ms": 500,
-          "end_ms": 720,
-          "confidence": 0.8963145613670349
+          "start_ms": 474,
+          "end_ms": 646,
+          "confidence": 0.5
         },
         {
           "word": "can't",
-          "start_ms": 740,
-          "end_ms": 1220,
-          "confidence": 0.9096853733062744
+          "start_ms": 646,
+          "end_ms": 1076,
+          "confidence": 0.5
         },
         {
           "word": "believe",
-          "start_ms": 1220,
-          "end_ms": 1460,
-          "confidence": 0.8707641959190369
+          "start_ms": 1076,
+          "end_ms": 1678,
+          "confidence": 0.5
         },
         {
           "word": "in",
-          "start_ms": 1460,
-          "end_ms": 2040,
-          "confidence": 0.022586781531572342
+          "start_ms": 1678,
+          "end_ms": 1850,
+          "confidence": 0.5
         },
         {
           "word": "love)",
-          "start_ms": 2040,
-          "end_ms": 2440,
-          "confidence": 0.37128714472055435
+          "start_ms": 1850,
+          "end_ms": 2280,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 75.47,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
       "index": 1,
-      "start_ms": 2660,
-      "end_ms": 5720,
-      "text": "Em vẫn chưa hề quên được ai đó",
+      "start_ms": 2300,
+      "end_ms": 5690,
+      "text": "Anh vẫn chưa hề quên được ai đó",
       "raw_asr_text": "Anh vẫn chưa hề quên được ai đó",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 2660,
-          "end_ms": 2740,
-          "confidence": 0.010918098501861095
+          "word": "Anh",
+          "start_ms": 2300,
+          "end_ms": 2759,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 2740,
-          "end_ms": 3020,
-          "confidence": 0.8218151926994324
+          "start_ms": 2759,
+          "end_ms": 3178,
+          "confidence": 0.5
         },
         {
           "word": "chưa",
-          "start_ms": 3020,
-          "end_ms": 3540,
-          "confidence": 0.9293252229690552
+          "start_ms": 3178,
+          "end_ms": 3736,
+          "confidence": 0.5
         },
         {
           "word": "hề",
-          "start_ms": 3540,
-          "end_ms": 3960,
-          "confidence": 0.3763086348772049
+          "start_ms": 3736,
+          "end_ms": 4015,
+          "confidence": 0.5
         },
         {
           "word": "quên",
-          "start_ms": 3960,
-          "end_ms": 4560,
-          "confidence": 0.7962308824062347
+          "start_ms": 4015,
+          "end_ms": 4573,
+          "confidence": 0.5
         },
         {
           "word": "được",
-          "start_ms": 4560,
-          "end_ms": 4920,
-          "confidence": 0.8768479824066162
+          "start_ms": 4573,
+          "end_ms": 5131,
+          "confidence": 0.5
         },
         {
           "word": "ai",
-          "start_ms": 4920,
-          "end_ms": 5400,
-          "confidence": 0.9682563543319702
+          "start_ms": 5131,
+          "end_ms": 5410,
+          "confidence": 0.5
         },
         {
           "word": "đó",
-          "start_ms": 5400,
-          "end_ms": 5720,
-          "confidence": 0.8162970542907715
+          "start_ms": 5410,
+          "end_ms": 5690,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 91.8,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 2,
-      "start_ms": 5720,
-      "end_ms": 9180,
-      "text": "Em vẫn đang vẫn còn nhớ về ai đó",
-      "raw_asr_text": "Anh vẫn đã còn nhớ về ai đó",
+      "start_ms": 5690,
+      "end_ms": 9120,
+      "text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "raw_asr_text": "Anh vẫn đang vẫn còn nhớ về ai đó",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 5720,
-          "end_ms": 6140,
-          "confidence": 0.11208003014326096
+          "word": "Anh",
+          "start_ms": 5690,
+          "end_ms": 6128,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 6140,
-          "end_ms": 6440,
-          "confidence": 0.37618327140808105
+          "start_ms": 6128,
+          "end_ms": 6536,
+          "confidence": 0.5
         },
         {
           "word": "đang",
-          "start_ms": 6440,
-          "end_ms": 7000,
-          "confidence": 0.026749875396490097
+          "start_ms": 6536,
+          "end_ms": 7080,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 7000,
-          "end_ms": 7380,
-          "confidence": 0.00014103384455665946
+          "start_ms": 7080,
+          "end_ms": 7488,
+          "confidence": 0.5
         },
         {
           "word": "còn",
-          "start_ms": 7380,
-          "end_ms": 7420,
-          "confidence": 0.0001853001886047423
+          "start_ms": 7488,
+          "end_ms": 7896,
+          "confidence": 0.5
         },
         {
           "word": "nhớ",
-          "start_ms": 7420,
-          "end_ms": 8000,
-          "confidence": 0.9974214434623718
+          "start_ms": 7896,
+          "end_ms": 8304,
+          "confidence": 0.5
         },
         {
           "word": "về",
-          "start_ms": 8000,
-          "end_ms": 8380,
-          "confidence": 0.7103971242904663
+          "start_ms": 8304,
+          "end_ms": 8576,
+          "confidence": 0.5
         },
         {
           "word": "ai",
-          "start_ms": 8380,
-          "end_ms": 8820,
-          "confidence": 0.9914085268974304
+          "start_ms": 8576,
+          "end_ms": 8848,
+          "confidence": 0.5
         },
         {
           "word": "đó",
-          "start_ms": 8820,
-          "end_ms": 9180,
-          "confidence": 0.9639264941215515
+          "start_ms": 8848,
+          "end_ms": 9120,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 78.67,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 3,
-      "start_ms": 9180,
-      "end_ms": 12620,
-      "text": "Babe, please don't don't hold me!",
-      "raw_asr_text": "Baby please don't hold me",
+      "start_ms": 9120,
+      "end_ms": 12950,
+      "text": "Babe, please don't, don't hold me!",
+      "raw_asr_text": "Babe, please don't, don't hold me!",
       "words": [
         {
           "word": "Babe,",
-          "start_ms": 9180,
-          "end_ms": 9900,
-          "confidence": 0.10341877769678831
+          "start_ms": 9120,
+          "end_ms": 9813,
+          "confidence": 0.5
         },
         {
           "word": "please",
-          "start_ms": 10180,
-          "end_ms": 10460,
-          "confidence": 0.12396873533725739
+          "start_ms": 9813,
+          "end_ms": 10597,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 10597,
+          "end_ms": 11381,
+          "confidence": 0.5
         },
         {
           "word": "don't",
-          "start_ms": 10460,
-          "end_ms": 11260,
-          "confidence": 0.7774195671081543
-        },
-        {
-          "word": "don't",
-          "start_ms": 11260,
-          "end_ms": 11380,
-          "confidence": 0.5161015763878822
+          "start_ms": 11381,
+          "end_ms": 12034,
+          "confidence": 0.5
         },
         {
           "word": "hold",
-          "start_ms": 11380,
-          "end_ms": 11700,
-          "confidence": 0.6465870141983032
+          "start_ms": 12034,
+          "end_ms": 12557,
+          "confidence": 0.5
         },
         {
           "word": "me!",
-          "start_ms": 11700,
-          "end_ms": 12620,
-          "confidence": 0.503366103861481
+          "start_ms": 12557,
+          "end_ms": 12950,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 83.57,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
       "index": 4,
-      "start_ms": 12760,
-      "end_ms": 16220,
+      "start_ms": 12980,
+      "end_ms": 16650,
       "text": "Babe, please don't, don't, don't touch me!",
-      "raw_asr_text": "Baby please don't don't don't catch me",
+      "raw_asr_text": "Babe, please don't, don't, don't touch me!",
       "words": [
         {
           "word": "Babe,",
-          "start_ms": 12760,
-          "end_ms": 13360,
-          "confidence": 0.7326909005641937
+          "start_ms": 12980,
+          "end_ms": 13524,
+          "confidence": 0.5
         },
         {
           "word": "please",
-          "start_ms": 13560,
-          "end_ms": 14020,
-          "confidence": 0.8768486976623535
+          "start_ms": 13524,
+          "end_ms": 14129,
+          "confidence": 0.5
         },
         {
           "word": "don't,",
-          "start_ms": 14020,
-          "end_ms": 14740,
-          "confidence": 0.4998691789805889
+          "start_ms": 14129,
+          "end_ms": 14734,
+          "confidence": 0.5
         },
         {
           "word": "don't,",
-          "start_ms": 14860,
-          "end_ms": 14895,
-          "confidence": 0.8263079077005386
+          "start_ms": 14734,
+          "end_ms": 15339,
+          "confidence": 0.5
         },
         {
           "word": "don't",
-          "start_ms": 15120,
-          "end_ms": 15560,
-          "confidence": 0.8699640929698944
+          "start_ms": 15339,
+          "end_ms": 15843,
+          "confidence": 0.5
         },
         {
           "word": "touch",
-          "start_ms": 15560,
-          "end_ms": 15600,
-          "confidence": 0.0892977446537581
+          "start_ms": 15843,
+          "end_ms": 16347,
+          "confidence": 0.5
         },
         {
           "word": "me!",
-          "start_ms": 15600,
-          "end_ms": 16220,
-          "confidence": 0.7480197846889496
+          "start_ms": 16347,
+          "end_ms": 16650,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 92.11,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
       "index": 5,
-      "start_ms": 16220,
-      "end_ms": 19440,
-      "text": "Em vẫn chưa hề quên được quá khứ",
+      "start_ms": 16710,
+      "end_ms": 19390,
+      "text": "Anh vẫn chưa hề quên được quá khứ",
       "raw_asr_text": "Anh vẫn chưa hề quên được quá khứ",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 16220,
-          "end_ms": 16460,
-          "confidence": 0.8900359272956848
+          "word": "Anh",
+          "start_ms": 16710,
+          "end_ms": 17055,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 16460,
-          "end_ms": 16760,
-          "confidence": 0.9909817576408386
+          "start_ms": 17055,
+          "end_ms": 17360,
+          "confidence": 0.5
         },
         {
           "word": "chưa",
-          "start_ms": 16760,
-          "end_ms": 17280,
-          "confidence": 0.9996991157531738
+          "start_ms": 17360,
+          "end_ms": 17766,
+          "confidence": 0.5
         },
         {
           "word": "hề",
-          "start_ms": 17280,
-          "end_ms": 17680,
-          "confidence": 0.9909559786319733
+          "start_ms": 17766,
+          "end_ms": 17969,
+          "confidence": 0.5
         },
         {
           "word": "quên",
-          "start_ms": 17680,
-          "end_ms": 18300,
-          "confidence": 0.9916610717773438
+          "start_ms": 17969,
+          "end_ms": 18375,
+          "confidence": 0.5
         },
         {
           "word": "được",
-          "start_ms": 18300,
-          "end_ms": 18620,
-          "confidence": 0.9866945743560791
+          "start_ms": 18375,
+          "end_ms": 18781,
+          "confidence": 0.5
         },
         {
           "word": "quá",
-          "start_ms": 18620,
-          "end_ms": 18940,
-          "confidence": 0.07336989045143127
+          "start_ms": 18781,
+          "end_ms": 19086,
+          "confidence": 0.5
         },
         {
           "word": "khứ",
-          "start_ms": 18940,
-          "end_ms": 19440,
-          "confidence": 0.8823687136173248
+          "start_ms": 19086,
+          "end_ms": 19390,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 92.31,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 6,
-      "start_ms": 19440,
-      "end_ms": 22920,
-      "text": "Sao vẫn chấp nhận nói lời yêu anh",
-      "raw_asr_text": "Sao vẫn chẳng niệm nói là yêu em",
+      "start_ms": 19390,
+      "end_ms": 22550,
+      "text": "Sao vẫn chấp nhận nói lời yêu em",
+      "raw_asr_text": "Sao vẫn chấp nhận nói lời yêu em",
       "words": [
         {
           "word": "Sao",
-          "start_ms": 19440,
-          "end_ms": 20000,
-          "confidence": 0.49964968698623125
+          "start_ms": 19390,
+          "end_ms": 19796,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 20000,
-          "end_ms": 20220,
-          "confidence": 0.4132012128829956
+          "start_ms": 19796,
+          "end_ms": 20172,
+          "confidence": 0.5
         },
         {
           "word": "chấp",
-          "start_ms": 20220,
-          "end_ms": 20720,
-          "confidence": 0.22978439182043076
+          "start_ms": 20172,
+          "end_ms": 20673,
+          "confidence": 0.5
         },
         {
           "word": "nhận",
-          "start_ms": 20720,
-          "end_ms": 21120,
-          "confidence": 0.20045795291662216
+          "start_ms": 20673,
+          "end_ms": 21174,
+          "confidence": 0.5
         },
         {
           "word": "nói",
-          "start_ms": 21120,
-          "end_ms": 21700,
-          "confidence": 0.8836998343467712
+          "start_ms": 21174,
+          "end_ms": 21550,
+          "confidence": 0.5
         },
         {
           "word": "lời",
-          "start_ms": 21700,
-          "end_ms": 22100,
-          "confidence": 0.2175078522413969
+          "start_ms": 21550,
+          "end_ms": 21926,
+          "confidence": 0.5
         },
         {
           "word": "yêu",
-          "start_ms": 22100,
-          "end_ms": 22520,
-          "confidence": 0.9508569240570068
+          "start_ms": 21926,
+          "end_ms": 22302,
+          "confidence": 0.5
         },
         {
-          "word": "anh",
-          "start_ms": 22520,
-          "end_ms": 22920,
-          "confidence": 0.0043165720999240875
+          "word": "em",
+          "start_ms": 22302,
+          "end_ms": 22550,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 72.62,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 7,
-      "start_ms": 23130,
-      "end_ms": 26390,
-      "text": "Như vậy em trong quá trường thay thế",
-      "raw_asr_text": "Như vậy em trong quá trường thay thế",
+      "start_ms": 22610,
+      "end_ms": 26300,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
           "word": "Như",
-          "start_ms": 23130,
-          "end_ms": 23210,
-          "confidence": 0.35423271590843797
+          "start_ms": 22610,
+          "end_ms": 22982,
+          "confidence": 0.5
         },
         {
           "word": "vậy",
-          "start_ms": 23210,
-          "end_ms": 23590,
-          "confidence": 0.7032465934753418
+          "start_ms": 22982,
+          "end_ms": 23314,
+          "confidence": 0.5
         },
         {
           "word": "em",
-          "start_ms": 23590,
-          "end_ms": 24170,
-          "confidence": 0.9227966070175171
+          "start_ms": 23314,
+          "end_ms": 23535,
+          "confidence": 0.5
         },
         {
-          "word": "trong",
-          "start_ms": 24170,
-          "end_ms": 24470,
-          "confidence": 0.06665689548875282
+          "word": "chẳng",
+          "start_ms": 23535,
+          "end_ms": 24088,
+          "confidence": 0.5
         },
         {
-          "word": "quá",
-          "start_ms": 24470,
-          "end_ms": 24790,
-          "confidence": 0.9353018403053284
+          "word": "qua",
+          "start_ms": 24088,
+          "end_ms": 24420,
+          "confidence": 0.5
         },
         {
-          "word": "trường",
-          "start_ms": 24790,
-          "end_ms": 25370,
-          "confidence": 0.2943292175150418
+          "word": "chỉ",
+          "start_ms": 24420,
+          "end_ms": 24752,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 24752,
+          "end_ms": 24973,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 24973,
+          "end_ms": 25526,
+          "confidence": 0.5
         },
         {
           "word": "thay",
-          "start_ms": 25370,
-          "end_ms": 25870,
-          "confidence": 0.015290067327943765
+          "start_ms": 25526,
+          "end_ms": 25968,
+          "confidence": 0.5
         },
         {
           "word": "thế",
-          "start_ms": 25870,
-          "end_ms": 26390,
-          "confidence": 0.05476590124211119
+          "start_ms": 25968,
+          "end_ms": 26300,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 67.78,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 8,
-      "start_ms": 26390,
-      "end_ms": 28590,
-      "text": "Như vậy anh chẳng qua chỉ",
-      "raw_asr_text": "Như vậy em chẳng qua trường",
+      "start_ms": 26320,
+      "end_ms": 29050,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
           "word": "Như",
-          "start_ms": 26390,
-          "end_ms": 27070,
-          "confidence": 0.6669597178697586
+          "start_ms": 26320,
+          "end_ms": 26605,
+          "confidence": 0.5
         },
         {
           "word": "vậy",
-          "start_ms": 27070,
-          "end_ms": 27250,
-          "confidence": 0.9952055215835571
+          "start_ms": 26605,
+          "end_ms": 26850,
+          "confidence": 0.5
         },
         {
-          "word": "anh",
-          "start_ms": 27250,
-          "end_ms": 27610,
-          "confidence": 0.004167534410953522
+          "word": "em",
+          "start_ms": 26850,
+          "end_ms": 27013,
+          "confidence": 0.5
         },
         {
           "word": "chẳng",
-          "start_ms": 27610,
-          "end_ms": 27910,
-          "confidence": 0.719411495141685
+          "start_ms": 27013,
+          "end_ms": 27421,
+          "confidence": 0.5
         },
         {
           "word": "qua",
-          "start_ms": 27910,
-          "end_ms": 28250,
-          "confidence": 0.06645850837230682
+          "start_ms": 27421,
+          "end_ms": 27666,
+          "confidence": 0.5
         },
         {
           "word": "chỉ",
-          "start_ms": 28250,
-          "end_ms": 28590,
-          "confidence": 5.4119558626553044e-05
+          "start_ms": 27666,
+          "end_ms": 27911,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 27911,
+          "end_ms": 28074,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 28074,
+          "end_ms": 28482,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 28482,
+          "end_ms": 28808,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 28808,
+          "end_ms": 29050,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 75.0,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 9,
-      "start_ms": 28590,
-      "end_ms": 33570,
-      "text": "Giờ đây em đang tay nắm tay ai, vui cười sáng nay",
-      "raw_asr_text": "Thay giờ đây em nghe tay nắm cắt cười sáng nay",
+      "start_ms": 29080,
+      "end_ms": 32050,
+      "text": "Giờ đây anh đang tay nắm tay ai",
+      "raw_asr_text": "Giờ đây anh đang tay nắm tay ai",
       "words": [
         {
           "word": "Giờ",
-          "start_ms": 28590,
-          "end_ms": 29270,
-          "confidence": 0.4206428620882434
+          "start_ms": 29080,
+          "end_ms": 29486,
+          "confidence": 0.5
         },
         {
           "word": "đây",
-          "start_ms": 29750,
-          "end_ms": 30150,
-          "confidence": 0.2543604373931885
+          "start_ms": 29486,
+          "end_ms": 29852,
+          "confidence": 0.5
         },
         {
-          "word": "em",
-          "start_ms": 30150,
-          "end_ms": 30510,
-          "confidence": 0.6487607359886169
+          "word": "anh",
+          "start_ms": 29852,
+          "end_ms": 30218,
+          "confidence": 0.5
         },
         {
           "word": "đang",
-          "start_ms": 30510,
-          "end_ms": 30670,
-          "confidence": 0.012598684057593346
+          "start_ms": 30218,
+          "end_ms": 30706,
+          "confidence": 0.5
         },
         {
           "word": "tay",
-          "start_ms": 30670,
-          "end_ms": 31030,
-          "confidence": 0.04918835075720077
+          "start_ms": 30706,
+          "end_ms": 31072,
+          "confidence": 0.5
         },
         {
           "word": "nắm",
-          "start_ms": 31030,
-          "end_ms": 31470,
-          "confidence": 0.23340654373168945
+          "start_ms": 31072,
+          "end_ms": 31438,
+          "confidence": 0.5
         },
         {
           "word": "tay",
-          "start_ms": 31470,
-          "end_ms": 31890,
-          "confidence": 0.3282226836308837
+          "start_ms": 31438,
+          "end_ms": 31804,
+          "confidence": 0.5
         },
         {
-          "word": "ai,",
-          "start_ms": 31890,
-          "end_ms": 32270,
-          "confidence": 0.01624908798839897
-        },
-        {
-          "word": "vui",
-          "start_ms": 32290,
-          "end_ms": 32430,
-          "confidence": 0.02004930004477501
-        },
-        {
-          "word": "cười",
-          "start_ms": 32430,
-          "end_ms": 32670,
-          "confidence": 0.6736694872379303
-        },
-        {
-          "word": "sáng",
-          "start_ms": 32670,
-          "end_ms": 33170,
-          "confidence": 0.8682852685451508
-        },
-        {
-          "word": "nay",
-          "start_ms": 33170,
-          "end_ms": 33570,
-          "confidence": 0.08481999486684799
+          "word": "ai",
+          "start_ms": 31804,
+          "end_ms": 32050,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 77.63,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 10,
-      "start_ms": 33570,
-      "end_ms": 35750,
-      "text": "trên con đường của đôi ta",
-      "raw_asr_text": "Trên con đường của đôi ta",
+      "start_ms": 32060,
+      "end_ms": 35660,
+      "text": "Vui cười sáng nay trên con đường của đôi ta",
+      "raw_asr_text": "Vui cười sáng nay trên con đường của đôi ta",
       "words": [
         {
+          "word": "Vui",
+          "start_ms": 32060,
+          "end_ms": 32414,
+          "confidence": 0.5
+        },
+        {
+          "word": "cười",
+          "start_ms": 32414,
+          "end_ms": 32833,
+          "confidence": 0.5
+        },
+        {
+          "word": "sáng",
+          "start_ms": 32833,
+          "end_ms": 33252,
+          "confidence": 0.5
+        },
+        {
+          "word": "nay",
+          "start_ms": 33252,
+          "end_ms": 33566,
+          "confidence": 0.5
+        },
+        {
           "word": "trên",
-          "start_ms": 33570,
-          "end_ms": 33930,
-          "confidence": 0.010298325180580528
+          "start_ms": 33566,
+          "end_ms": 33985,
+          "confidence": 0.5
         },
         {
           "word": "con",
-          "start_ms": 33930,
-          "end_ms": 34090,
-          "confidence": 0.21619552373886108
+          "start_ms": 33985,
+          "end_ms": 34299,
+          "confidence": 0.5
         },
         {
           "word": "đường",
-          "start_ms": 34090,
-          "end_ms": 34450,
-          "confidence": 0.8447064459323883
+          "start_ms": 34299,
+          "end_ms": 34823,
+          "confidence": 0.5
         },
         {
           "word": "của",
-          "start_ms": 34450,
-          "end_ms": 34850,
-          "confidence": 0.005668159108608961
+          "start_ms": 34823,
+          "end_ms": 35137,
+          "confidence": 0.5
         },
         {
           "word": "đôi",
-          "start_ms": 34850,
-          "end_ms": 35350,
-          "confidence": 0.8943425416946411
+          "start_ms": 35137,
+          "end_ms": 35451,
+          "confidence": 0.5
         },
         {
           "word": "ta",
-          "start_ms": 35350,
-          "end_ms": 35750,
-          "confidence": 0.004217401408823207
+          "start_ms": 35451,
+          "end_ms": 35660,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 100.0,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 11,
-      "start_ms": 35750,
-      "end_ms": 37850,
-      "text": "Trời xanh bỗng có một",
-      "raw_asr_text": "Vậy trời xanh mông có mùa",
+      "start_ms": 35680,
+      "end_ms": 39150,
+      "text": "Trời xanh bỗng có một đám mây đen trêu đùa",
+      "raw_asr_text": "Trời xanh bỗng có một đám mây đen trêu đùa",
       "words": [
         {
           "word": "Trời",
-          "start_ms": 35750,
-          "end_ms": 36150,
-          "confidence": 0.32046019405242987
+          "start_ms": 35680,
+          "end_ms": 36136,
+          "confidence": 0.5
         },
         {
           "word": "xanh",
-          "start_ms": 36150,
-          "end_ms": 37030,
-          "confidence": 0.6989585757255554
+          "start_ms": 36136,
+          "end_ms": 36552,
+          "confidence": 0.5
         },
         {
           "word": "bỗng",
-          "start_ms": 37030,
-          "end_ms": 37370,
-          "confidence": 0.3378604209671418
+          "start_ms": 36552,
+          "end_ms": 36968,
+          "confidence": 0.5
         },
         {
           "word": "có",
-          "start_ms": 37370,
-          "end_ms": 37570,
-          "confidence": 0.26279976963996887
+          "start_ms": 36968,
+          "end_ms": 37176,
+          "confidence": 0.5
         },
         {
           "word": "một",
-          "start_ms": 37570,
-          "end_ms": 37850,
-          "confidence": 0.6059331893920898
+          "start_ms": 37176,
+          "end_ms": 37488,
+          "confidence": 0.5
+        },
+        {
+          "word": "đám",
+          "start_ms": 37488,
+          "end_ms": 37800,
+          "confidence": 0.5
+        },
+        {
+          "word": "mây",
+          "start_ms": 37800,
+          "end_ms": 38112,
+          "confidence": 0.5
+        },
+        {
+          "word": "đen",
+          "start_ms": 38112,
+          "end_ms": 38424,
+          "confidence": 0.5
+        },
+        {
+          "word": "trêu",
+          "start_ms": 38424,
+          "end_ms": 38840,
+          "confidence": 0.5
+        },
+        {
+          "word": "đùa",
+          "start_ms": 38840,
+          "end_ms": 39150,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 74.61,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 12,
-      "start_ms": 37850,
-      "end_ms": 40450,
-      "text": "Đêm chưa đưa cứ vào",
-      "raw_asr_text": "Đêm chưa đưa cứ vào",
+      "start_ms": 39160,
+      "end_ms": 43130,
+      "text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "raw_asr_text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
       "words": [
         {
-          "word": "Đêm",
-          "start_ms": 37850,
-          "end_ms": 38350,
-          "confidence": 0.00021511300110432785
+          "word": "Cứ",
+          "start_ms": 39160,
+          "end_ms": 39438,
+          "confidence": 0.5
         },
         {
-          "word": "chưa",
-          "start_ms": 38350,
-          "end_ms": 38870,
-          "confidence": 1.1047903171856888e-05
+          "word": "bao",
+          "start_ms": 39438,
+          "end_ms": 39795,
+          "confidence": 0.5
         },
         {
-          "word": "đưa",
-          "start_ms": 38870,
-          "end_ms": 39550,
-          "confidence": 0.38917871564626694
+          "word": "vây",
+          "start_ms": 39795,
+          "end_ms": 40152,
+          "confidence": 0.5
         },
         {
-          "word": "cứ",
-          "start_ms": 39550,
-          "end_ms": 39870,
-          "confidence": 0.589884340763092
+          "word": "tâm",
+          "start_ms": 40152,
+          "end_ms": 40509,
+          "confidence": 0.5
         },
         {
-          "word": "vào",
-          "start_ms": 39870,
-          "end_ms": 40450,
-          "confidence": 0.8021460771560669
+          "word": "trạng",
+          "start_ms": 40509,
+          "end_ms": 41104,
+          "confidence": 0.5
+        },
+        {
+          "word": "tối",
+          "start_ms": 41104,
+          "end_ms": 41461,
+          "confidence": 0.5
+        },
+        {
+          "word": "tăm",
+          "start_ms": 41461,
+          "end_ms": 41818,
+          "confidence": 0.5
+        },
+        {
+          "word": "giữa",
+          "start_ms": 41818,
+          "end_ms": 42294,
+          "confidence": 0.5
+        },
+        {
+          "word": "vực",
+          "start_ms": 42294,
+          "end_ms": 42651,
+          "confidence": 0.5
+        },
+        {
+          "word": "thẳm",
+          "start_ms": 42651,
+          "end_ms": 43130,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 67.89,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 13,
-      "start_ms": 40450,
-      "end_ms": 43130,
-      "text": "vây tâm trạng tối tăm giữa vực thẳm",
-      "raw_asr_text": "Vì tình trạng tôi thăm giữ vực thẳng",
-      "words": [
-        {
-          "word": "vây",
-          "start_ms": 40450,
-          "end_ms": 40790,
-          "confidence": 0.067730319686234
-        },
-        {
-          "word": "tâm",
-          "start_ms": 40790,
-          "end_ms": 40970,
-          "confidence": 0.025627473599646084
-        },
-        {
-          "word": "trạng",
-          "start_ms": 40970,
-          "end_ms": 41370,
-          "confidence": 0.27697482943403884
-        },
-        {
-          "word": "tối",
-          "start_ms": 41370,
-          "end_ms": 41730,
-          "confidence": 0.031668649458273045
-        },
-        {
-          "word": "tăm",
-          "start_ms": 41730,
-          "end_ms": 42130,
-          "confidence": 0.02418739558197558
-        },
-        {
-          "word": "giữa",
-          "start_ms": 42130,
-          "end_ms": 42690,
-          "confidence": 0.36949269473552704
-        },
-        {
-          "word": "vực",
-          "start_ms": 42690,
-          "end_ms": 43030,
-          "confidence": 0.5616852790117264
-        },
-        {
-          "word": "thẳm",
-          "start_ms": 43030,
-          "end_ms": 43130,
-          "confidence": 0.28667520519147727
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 81.16,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 14,
-      "start_ms": 56160,
-      "end_ms": 57080,
-      "text": "Goodbye my",
+      "start_ms": 56120,
+      "end_ms": 57280,
+      "text": "Goodbye boy",
       "raw_asr_text": "Goodbye boy",
       "words": [
         {
           "word": "Goodbye",
-          "start_ms": 56160,
-          "end_ms": 56580,
-          "confidence": 1.6114001482492313e-05
+          "start_ms": 56120,
+          "end_ms": 56944,
+          "confidence": 0.5
         },
         {
-          "word": "my",
-          "start_ms": 56580,
-          "end_ms": 57080,
-          "confidence": 0.21100206673145294
+          "word": "boy",
+          "start_ms": 56944,
+          "end_ms": 57280,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 85.71,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
-      "index": 15,
-      "start_ms": 57080,
-      "end_ms": 60540,
-      "text": "girl, sự thật anh không còn tin",
-      "raw_asr_text": "Giờ tất em không còn tin anh",
+      "index": 14,
+      "start_ms": 57350,
+      "end_ms": 61120,
+      "text": "Sự thật em không còn tin anh",
+      "raw_asr_text": "Sự thật em không còn tin anh",
       "words": [
         {
-          "word": "girl,",
-          "start_ms": 57080,
-          "end_ms": 57760,
-          "confidence": 0.12252300910768099
-        },
-        {
-          "word": "sự",
-          "start_ms": 58740,
-          "end_ms": 58780,
-          "confidence": 2.983288504765369e-05
+          "word": "Sự",
+          "start_ms": 57350,
+          "end_ms": 57693,
+          "confidence": 0.5
         },
         {
           "word": "thật",
-          "start_ms": 58780,
-          "end_ms": 58960,
-          "confidence": 0.2848834031064295
+          "start_ms": 57693,
+          "end_ms": 58378,
+          "confidence": 0.5
         },
         {
-          "word": "anh",
-          "start_ms": 59000,
-          "end_ms": 59260,
-          "confidence": 0.0005874134367331862
+          "word": "em",
+          "start_ms": 58378,
+          "end_ms": 58721,
+          "confidence": 0.5
         },
         {
           "word": "không",
-          "start_ms": 59260,
-          "end_ms": 59640,
-          "confidence": 0.9504687190055847
+          "start_ms": 58721,
+          "end_ms": 59578,
+          "confidence": 0.5
         },
         {
           "word": "còn",
-          "start_ms": 59640,
-          "end_ms": 60120,
-          "confidence": 0.9823824763298035
+          "start_ms": 59578,
+          "end_ms": 60092,
+          "confidence": 0.5
         },
         {
           "word": "tin",
-          "start_ms": 60120,
-          "end_ms": 60540,
-          "confidence": 4.345837442087941e-05
+          "start_ms": 60092,
+          "end_ms": 60606,
+          "confidence": 0.5
+        },
+        {
+          "word": "anh",
+          "start_ms": 60606,
+          "end_ms": 61120,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 70.79,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 15,
+      "start_ms": 61140,
+      "end_ms": 64800,
+      "text": "Chẳng còn muốn nghe lời phân trần",
+      "raw_asr_text": "Chẳng còn muốn nghe lời phân trần",
+      "words": [
+        {
+          "word": "Chẳng",
+          "start_ms": 61140,
+          "end_ms": 61850,
+          "confidence": 0.5
+        },
+        {
+          "word": "còn",
+          "start_ms": 61850,
+          "end_ms": 62252,
+          "confidence": 0.5
+        },
+        {
+          "word": "muốn",
+          "start_ms": 62252,
+          "end_ms": 62788,
+          "confidence": 0.5
+        },
+        {
+          "word": "nghe",
+          "start_ms": 62788,
+          "end_ms": 63324,
+          "confidence": 0.5
+        },
+        {
+          "word": "lời",
+          "start_ms": 63324,
+          "end_ms": 63726,
+          "confidence": 0.5
+        },
+        {
+          "word": "phân",
+          "start_ms": 63726,
+          "end_ms": 64262,
+          "confidence": 0.5
+        },
+        {
+          "word": "trần",
+          "start_ms": 64262,
+          "end_ms": 64800,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 16,
-      "start_ms": 60540,
-      "end_ms": 64780,
-      "text": "Chẳng còn muốn nghe lời phân trần",
-      "raw_asr_text": "Chẳng còn muốn nghe lời phóng trăng",
-      "words": [
-        {
-          "word": "Chẳng",
-          "start_ms": 60540,
-          "end_ms": 61220,
-          "confidence": 0.6817556860005141
-        },
-        {
-          "word": "còn",
-          "start_ms": 62160,
-          "end_ms": 62340,
-          "confidence": 0.8756027817726135
-        },
-        {
-          "word": "muốn",
-          "start_ms": 62340,
-          "end_ms": 62680,
-          "confidence": 0.4011654555797577
-        },
-        {
-          "word": "nghe",
-          "start_ms": 62680,
-          "end_ms": 63180,
-          "confidence": 0.8021977245807648
-        },
-        {
-          "word": "lời",
-          "start_ms": 63180,
-          "end_ms": 63520,
-          "confidence": 0.780394434928894
-        },
-        {
-          "word": "phân",
-          "start_ms": 63520,
-          "end_ms": 63980,
-          "confidence": 0.41768979211337864
-        },
-        {
-          "word": "trần",
-          "start_ms": 63980,
-          "end_ms": 64780,
-          "confidence": 0.00646185355920655
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 92.94,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 17,
-      "start_ms": 68930,
-      "end_ms": 70830,
-      "text": "Goodbye my",
+      "start_ms": 68890,
+      "end_ms": 70850,
+      "text": "Goodbye boy",
       "raw_asr_text": "Goodbye boy",
       "words": [
         {
           "word": "Goodbye",
-          "start_ms": 68930,
-          "end_ms": 69610,
-          "confidence": 3.968532109865919e-05
+          "start_ms": 68890,
+          "end_ms": 69570,
+          "confidence": 0.5
         },
         {
-          "word": "my",
-          "start_ms": 70370,
-          "end_ms": 70830,
-          "confidence": 0.6797786355018616
+          "word": "boy",
+          "start_ms": 70274,
+          "end_ms": 70850,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 85.71,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
-      "index": 18,
-      "start_ms": 139130,
-      "end_ms": 145460,
-      "text": "đang tay nắm tay ai, vui cười sáng nay trên con đường của đôi ta",
-      "raw_asr_text": "Chẳng khai giữa đây em lên cây cười sáng nay trên con đường của đôi ta",
+      "index": 17,
+      "start_ms": 71610,
+      "end_ms": 75800,
+      "text": "Nhìn lại những tháng ngày bên nhau",
+      "raw_asr_text": "Nhìn lại những tháng ngày bên nhau",
       "words": [
         {
-          "word": "đang",
-          "start_ms": 139130,
-          "end_ms": 139810,
-          "confidence": 0.00012036501721013337
+          "word": "Nhìn",
+          "start_ms": 71610,
+          "end_ms": 72243,
+          "confidence": 0.5
         },
         {
-          "word": "tay",
-          "start_ms": 140220,
-          "end_ms": 140260,
-          "confidence": 0.00015311707495779814
+          "word": "lại",
+          "start_ms": 72243,
+          "end_ms": 72688,
+          "confidence": 0.5
         },
         {
-          "word": "nắm",
-          "start_ms": 140260,
-          "end_ms": 141160,
-          "confidence": 0.02991610672324896
+          "word": "những",
+          "start_ms": 72688,
+          "end_ms": 73429,
+          "confidence": 0.5
         },
         {
-          "word": "tay",
-          "start_ms": 141160,
-          "end_ms": 141640,
-          "confidence": 0.32907106966755845
+          "word": "tháng",
+          "start_ms": 73429,
+          "end_ms": 74170,
+          "confidence": 0.5
         },
         {
-          "word": "ai,",
-          "start_ms": 141640,
-          "end_ms": 142060,
-          "confidence": 0.06896713562309742
+          "word": "ngày",
+          "start_ms": 74170,
+          "end_ms": 74763,
+          "confidence": 0.5
         },
         {
-          "word": "vui",
-          "start_ms": 142060,
-          "end_ms": 142160,
-          "confidence": 0.028709623031318188
+          "word": "bên",
+          "start_ms": 74763,
+          "end_ms": 75208,
+          "confidence": 0.5
         },
         {
-          "word": "cười",
-          "start_ms": 142160,
-          "end_ms": 142400,
-          "confidence": 0.5819067806005478
-        },
-        {
-          "word": "sáng",
-          "start_ms": 142400,
-          "end_ms": 142900,
-          "confidence": 0.8796528279781342
-        },
-        {
-          "word": "nay",
-          "start_ms": 142900,
-          "end_ms": 143280,
-          "confidence": 0.04119520261883736
-        },
-        {
-          "word": "trên",
-          "start_ms": 143280,
-          "end_ms": 143640,
-          "confidence": 0.004351942966119775
-        },
-        {
-          "word": "con",
-          "start_ms": 143640,
-          "end_ms": 143820,
-          "confidence": 0.5167846083641052
-        },
-        {
-          "word": "đường",
-          "start_ms": 143820,
-          "end_ms": 144140,
-          "confidence": 0.6013891398906708
-        },
-        {
-          "word": "của",
-          "start_ms": 144140,
-          "end_ms": 144580,
-          "confidence": 0.00462589506059885
-        },
-        {
-          "word": "đôi",
-          "start_ms": 144580,
-          "end_ms": 145000,
-          "confidence": 0.6871210485696793
-        },
-        {
-          "word": "ta",
-          "start_ms": 145000,
-          "end_ms": 145460,
-          "confidence": 0.0022586502163903788
+          "word": "nhau",
+          "start_ms": 75208,
+          "end_ms": 75800,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 76.57,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 18,
+      "start_ms": 75810,
+      "end_ms": 81650,
+      "text": "Mà em nghĩ chúng ta đã từng rất vui",
+      "raw_asr_text": "Mà em nghĩ chúng ta đã từng rất vui",
+      "words": [
+        {
+          "word": "Mà",
+          "start_ms": 75810,
+          "end_ms": 76280,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 76280,
+          "end_ms": 76710,
+          "confidence": 0.5
+        },
+        {
+          "word": "nghĩ",
+          "start_ms": 76710,
+          "end_ms": 77569,
+          "confidence": 0.5
+        },
+        {
+          "word": "chúng",
+          "start_ms": 77569,
+          "end_ms": 78249,
+          "confidence": 0.5
+        },
+        {
+          "word": "ta",
+          "start_ms": 78643,
+          "end_ms": 79073,
+          "confidence": 0.5
+        },
+        {
+          "word": "đã",
+          "start_ms": 79073,
+          "end_ms": 79503,
+          "confidence": 0.5
+        },
+        {
+          "word": "từng",
+          "start_ms": 79503,
+          "end_ms": 80362,
+          "confidence": 0.5
+        },
+        {
+          "word": "rất",
+          "start_ms": 80362,
+          "end_ms": 81006,
+          "confidence": 0.5
+        },
+        {
+          "word": "vui",
+          "start_ms": 81006,
+          "end_ms": 81650,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 19,
-      "start_ms": 145460,
-      "end_ms": 147280,
-      "text": "Trời xanh bỗng có",
-      "raw_asr_text": "Vậy trời xanh bóng quang",
+      "start_ms": 81760,
+      "end_ms": 87050,
+      "text": "Dù em đến sau nhưng con tim yêu anh là thật",
+      "raw_asr_text": "Dù em đến sau nhưng con tim yêu anh là thật",
       "words": [
         {
-          "word": "Trời",
-          "start_ms": 145460,
-          "end_ms": 145880,
-          "confidence": 0.2845447407048596
+          "word": "Dù",
+          "start_ms": 81760,
+          "end_ms": 82118,
+          "confidence": 0.5
         },
         {
-          "word": "xanh",
-          "start_ms": 145880,
-          "end_ms": 146760,
-          "confidence": 0.5898453295230865
+          "word": "em",
+          "start_ms": 82118,
+          "end_ms": 82436,
+          "confidence": 0.5
         },
         {
-          "word": "bỗng",
-          "start_ms": 146760,
-          "end_ms": 147120,
-          "confidence": 0.3399655570586522
+          "word": "đến",
+          "start_ms": 82436,
+          "end_ms": 82913,
+          "confidence": 0.5
         },
         {
-          "word": "có",
-          "start_ms": 147120,
-          "end_ms": 147280,
-          "confidence": 0.2612888216972351
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 70.27,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 20,
-      "start_ms": 147280,
-      "end_ms": 153220,
-      "text": "đen trêu đùa, cứ bao vây tâm trạng tối tăm giữa vực thẳm",
-      "raw_asr_text": "Nghe đêm chưa đưa cứ vào với tình trạng tối tâm giữa vực thẳng",
-      "words": [
-        {
-          "word": "đen",
-          "start_ms": 147280,
-          "end_ms": 147680,
-          "confidence": 0.0017091113841161132
+          "word": "sau",
+          "start_ms": 82913,
+          "end_ms": 83390,
+          "confidence": 0.5
         },
-        {
-          "word": "trêu",
-          "start_ms": 147780,
-          "end_ms": 148460,
-          "confidence": 0.0017199485416009945
-        },
-        {
-          "word": "đùa,",
-          "start_ms": 148980,
-          "end_ms": 149580,
-          "confidence": 0.3133707990248998
-        },
-        {
-          "word": "cứ",
-          "start_ms": 149580,
-          "end_ms": 149700,
-          "confidence": 0.08186676353216171
-        },
-        {
-          "word": "bao",
-          "start_ms": 149700,
-          "end_ms": 150160,
-          "confidence": 0.05858641862869263
-        },
-        {
-          "word": "vây",
-          "start_ms": 150160,
-          "end_ms": 150520,
-          "confidence": 0.39692841470241547
-        },
-        {
-          "word": "tâm",
-          "start_ms": 150520,
-          "end_ms": 150700,
-          "confidence": 0.00890787329202188
-        },
-        {
-          "word": "trạng",
-          "start_ms": 150700,
-          "end_ms": 151120,
-          "confidence": 0.2126458249258576
-        },
-        {
-          "word": "tối",
-          "start_ms": 151120,
-          "end_ms": 151460,
-          "confidence": 0.06631512064510996
-        },
-        {
-          "word": "tăm",
-          "start_ms": 151460,
-          "end_ms": 151840,
-          "confidence": 0.01128993567544967
-        },
-        {
-          "word": "giữa",
-          "start_ms": 151840,
-          "end_ms": 152400,
-          "confidence": 0.11063539981842041
-        },
-        {
-          "word": "vực",
-          "start_ms": 152400,
-          "end_ms": 152860,
-          "confidence": 0.3828369677066803
-        },
-        {
-          "word": "thẳm",
-          "start_ms": 152860,
-          "end_ms": 153220,
-          "confidence": 0.23676120130771777
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 74.58,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 21,
-      "start_ms": 166590,
-      "end_ms": 169690,
-      "text": "nhưng con tim yêu em là thật",
-      "raw_asr_text": "Giống như con tim yêu anh là thật",
-      "words": [
         {
           "word": "nhưng",
-          "start_ms": 166590,
-          "end_ms": 167325,
+          "start_ms": 83390,
+          "end_ms": 84185,
           "confidence": 0.5
         },
         {
           "word": "con",
-          "start_ms": 167325,
-          "end_ms": 167742,
+          "start_ms": 84185,
+          "end_ms": 84662,
           "confidence": 0.5
         },
         {
           "word": "tim",
-          "start_ms": 167742,
-          "end_ms": 168159,
+          "start_ms": 84662,
+          "end_ms": 85139,
           "confidence": 0.5
         },
         {
           "word": "yêu",
-          "start_ms": 168159,
-          "end_ms": 168576,
+          "start_ms": 85139,
+          "end_ms": 85616,
           "confidence": 0.5
         },
         {
-          "word": "em",
-          "start_ms": 168576,
-          "end_ms": 168854,
+          "word": "anh",
+          "start_ms": 85616,
+          "end_ms": 86093,
           "confidence": 0.5
         },
         {
           "word": "là",
-          "start_ms": 168854,
-          "end_ms": 169132,
+          "start_ms": 86093,
+          "end_ms": 86411,
           "confidence": 0.5
         },
         {
           "word": "thật",
-          "start_ms": 169132,
-          "end_ms": 169690,
+          "start_ms": 86411,
+          "end_ms": 87050,
           "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 77.53,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 20,
+      "start_ms": 87060,
+      "end_ms": 91040,
+      "text": "Nhưng sao anh có thể nói dối nhiều lần",
+      "raw_asr_text": "Nhưng sao anh có thể nói dối nhiều lần",
+      "words": [
+        {
+          "word": "Nhưng",
+          "start_ms": 87060,
+          "end_ms": 87757,
+          "confidence": 0.5
+        },
+        {
+          "word": "sao",
+          "start_ms": 87757,
+          "end_ms": 88151,
+          "confidence": 0.5
+        },
+        {
+          "word": "anh",
+          "start_ms": 88151,
+          "end_ms": 88545,
+          "confidence": 0.5
+        },
+        {
+          "word": "có",
+          "start_ms": 88545,
+          "end_ms": 88808,
+          "confidence": 0.5
+        },
+        {
+          "word": "thể",
+          "start_ms": 88808,
+          "end_ms": 89202,
+          "confidence": 0.5
+        },
+        {
+          "word": "nói",
+          "start_ms": 89202,
+          "end_ms": 89596,
+          "confidence": 0.5
+        },
+        {
+          "word": "dối",
+          "start_ms": 89596,
+          "end_ms": 89990,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhiều",
+          "start_ms": 89990,
+          "end_ms": 90647,
+          "confidence": 0.5
+        },
+        {
+          "word": "lần",
+          "start_ms": 90647,
+          "end_ms": 91040,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 21,
+      "start_ms": 91040,
+      "end_ms": 95800,
+      "text": "Anh nói rằng chỉ yêu mình em thôi?",
+      "raw_asr_text": "Anh nói rằng chỉ yêu mình em thôi?",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 91040,
+          "end_ms": 91604,
+          "confidence": 0.5
+        },
+        {
+          "word": "nói",
+          "start_ms": 91604,
+          "end_ms": 92128,
+          "confidence": 0.5
+        },
+        {
+          "word": "rằng",
+          "start_ms": 92128,
+          "end_ms": 92827,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 92827,
+          "end_ms": 93351,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 93351,
+          "end_ms": 93875,
+          "confidence": 0.5
+        },
+        {
+          "word": "mình",
+          "start_ms": 93875,
+          "end_ms": 94574,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 94574,
+          "end_ms": 94924,
+          "confidence": 0.5
+        },
+        {
+          "word": "thôi?",
+          "start_ms": 94924,
+          "end_ms": 95800,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 22,
-      "start_ms": 170250,
-      "end_ms": 173270,
-      "text": "Nhưng sao em có thể nói dối nhiều lần",
-      "raw_asr_text": "Nhưng sao anh có thể nói dối nhờ là",
+      "start_ms": 95810,
+      "end_ms": 99380,
+      "text": "Hay chính em đã quá tin?",
+      "raw_asr_text": "Hay chính em đã quá tin?",
       "words": [
         {
-          "word": "Nhưng",
-          "start_ms": 170250,
-          "end_ms": 170670,
-          "confidence": 0.43615538626909256
+          "word": "Hay",
+          "start_ms": 95810,
+          "end_ms": 96407,
+          "confidence": 0.5
         },
         {
-          "word": "sao",
-          "start_ms": 170670,
-          "end_ms": 171070,
-          "confidence": 0.9849686622619629
+          "word": "chính",
+          "start_ms": 96407,
+          "end_ms": 97336,
+          "confidence": 0.5
         },
         {
           "word": "em",
-          "start_ms": 171070,
-          "end_ms": 171230,
-          "confidence": 0.9751786589622498
+          "start_ms": 97336,
+          "end_ms": 97708,
+          "confidence": 0.5
         },
         {
-          "word": "có",
-          "start_ms": 171230,
-          "end_ms": 171470,
-          "confidence": 0.9948765635490417
+          "word": "đã",
+          "start_ms": 97708,
+          "end_ms": 98080,
+          "confidence": 0.5
         },
         {
-          "word": "thể",
-          "start_ms": 171470,
-          "end_ms": 171670,
-          "confidence": 0.9950842261314392
+          "word": "quá",
+          "start_ms": 98080,
+          "end_ms": 98637,
+          "confidence": 0.5
         },
         {
-          "word": "nói",
-          "start_ms": 171670,
-          "end_ms": 171950,
-          "confidence": 0.9968429803848267
-        },
-        {
-          "word": "dối",
-          "start_ms": 171950,
-          "end_ms": 172470,
-          "confidence": 0.8381677865982056
-        },
-        {
-          "word": "nhiều",
-          "start_ms": 172470,
-          "end_ms": 172970,
-          "confidence": 0.5505846440792084
-        },
-        {
-          "word": "lần",
-          "start_ms": 172970,
-          "end_ms": 173270,
-          "confidence": 0.26782962679862976
+          "word": "tin?",
+          "start_ms": 98637,
+          "end_ms": 99380,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 85.0,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 23,
-      "start_ms": 173270,
-      "end_ms": 177820,
-      "text": "Em nói rằng chỉ yêu mình anh thôi?",
-      "raw_asr_text": "Anh nói rằng chỉ yêu mình em thôi",
+      "start_ms": 99410,
+      "end_ms": 104300,
+      "text": "Ngay từ đầu anh chẳng hề yêu em",
+      "raw_asr_text": "Ngay từ đầu anh chẳng hề yêu em",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 173270,
-          "end_ms": 174140,
-          "confidence": 0.8396894931793213
+          "word": "Ngay",
+          "start_ms": 99410,
+          "end_ms": 100258,
+          "confidence": 0.5
         },
-        {
-          "word": "nói",
-          "start_ms": 174140,
-          "end_ms": 174620,
-          "confidence": 0.9941042065620422
-        },
-        {
-          "word": "rằng",
-          "start_ms": 174620,
-          "end_ms": 174980,
-          "confidence": 0.9338352084159851
-        },
-        {
-          "word": "chỉ",
-          "start_ms": 174980,
-          "end_ms": 175420,
-          "confidence": 0.9514611959457397
-        },
-        {
-          "word": "yêu",
-          "start_ms": 175420,
-          "end_ms": 176360,
-          "confidence": 0.9937638640403748
-        },
-        {
-          "word": "mình",
-          "start_ms": 176360,
-          "end_ms": 176720,
-          "confidence": 0.9828186631202698
-        },
-        {
-          "word": "anh",
-          "start_ms": 176720,
-          "end_ms": 177140,
-          "confidence": 0.9831697940826416
-        },
-        {
-          "word": "thôi?",
-          "start_ms": 177140,
-          "end_ms": 177820,
-          "confidence": 0.9963189363479614
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 84.85,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 24,
-      "start_ms": 178100,
-      "end_ms": 181340,
-      "text": "Hay chính anh đã quá tin?",
-      "raw_asr_text": "Hay chính em đã quá tin",
-      "words": [
-        {
-          "word": "Hay",
-          "start_ms": 178100,
-          "end_ms": 178740,
-          "confidence": 0.9248185157775879
-        },
-        {
-          "word": "chính",
-          "start_ms": 178740,
-          "end_ms": 179200,
-          "confidence": 0.9906595945358276
-        },
-        {
-          "word": "anh",
-          "start_ms": 179200,
-          "end_ms": 179760,
-          "confidence": 0.9985055923461914
-        },
-        {
-          "word": "đã",
-          "start_ms": 179760,
-          "end_ms": 180080,
-          "confidence": 0.9966537952423096
-        },
-        {
-          "word": "quá",
-          "start_ms": 180080,
-          "end_ms": 180660,
-          "confidence": 0.9018642902374268
-        },
-        {
-          "word": "tin?",
-          "start_ms": 180660,
-          "end_ms": 181340,
-          "confidence": 0.5355889797210693
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 89.36,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 25,
-      "start_ms": 181820,
-      "end_ms": 187840,
-      "text": "từ đầu em chẳng hề yêu anh, em",
-      "raw_asr_text": "Cứ đâu anh chẳng hề yêu em",
-      "words": [
         {
           "word": "từ",
-          "start_ms": 181820,
-          "end_ms": 182380,
+          "start_ms": 100258,
+          "end_ms": 100662,
           "confidence": 0.5
         },
         {
           "word": "đầu",
-          "start_ms": 182380,
-          "end_ms": 183160,
+          "start_ms": 100662,
+          "end_ms": 101268,
           "confidence": 0.5
         },
         {
-          "word": "em",
-          "start_ms": 183160,
-          "end_ms": 183680,
+          "word": "anh",
+          "start_ms": 101268,
+          "end_ms": 101874,
           "confidence": 0.5
         },
         {
           "word": "chẳng",
-          "start_ms": 183680,
-          "end_ms": 184360,
+          "start_ms": 101874,
+          "end_ms": 102554,
           "confidence": 0.5
         },
         {
           "word": "hề",
-          "start_ms": 184980,
-          "end_ms": 185500,
+          "start_ms": 102884,
+          "end_ms": 103288,
           "confidence": 0.5
         },
         {
           "word": "yêu",
-          "start_ms": 185500,
-          "end_ms": 186280,
-          "confidence": 0.5
-        },
-        {
-          "word": "anh,",
-          "start_ms": 186280,
-          "end_ms": 186960,
+          "start_ms": 103288,
+          "end_ms": 103894,
           "confidence": 0.5
         },
         {
           "word": "em",
-          "start_ms": 187320,
-          "end_ms": 187840,
+          "start_ms": 103894,
+          "end_ms": 104300,
           "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 75.65,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 24,
+      "start_ms": 105110,
+      "end_ms": 108630,
+      "text": "Anh chẳng hề yêu em!",
+      "raw_asr_text": "Anh chẳng hề yêu em!",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 105110,
+          "end_ms": 105802,
+          "confidence": 0.5
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 105802,
+          "end_ms": 106482,
+          "confidence": 0.5
+        },
+        {
+          "word": "hề",
+          "start_ms": 106890,
+          "end_ms": 107325,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 107325,
+          "end_ms": 107977,
+          "confidence": 0.5
+        },
+        {
+          "word": "em!",
+          "start_ms": 107977,
+          "end_ms": 108630,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 25,
+      "start_ms": 110670,
+      "end_ms": 115050,
+      "text": "Anh vẫn chưa hề quên được ai đó",
+      "raw_asr_text": "Anh vẫn chưa hề quên được ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 110670,
+          "end_ms": 111252,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 111252,
+          "end_ms": 111794,
+          "confidence": 0.5
+        },
+        {
+          "word": "chưa",
+          "start_ms": 111794,
+          "end_ms": 112517,
+          "confidence": 0.5
+        },
+        {
+          "word": "hề",
+          "start_ms": 112517,
+          "end_ms": 112879,
+          "confidence": 0.5
+        },
+        {
+          "word": "quên",
+          "start_ms": 112879,
+          "end_ms": 113602,
+          "confidence": 0.5
+        },
+        {
+          "word": "được",
+          "start_ms": 113602,
+          "end_ms": 114325,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 114325,
+          "end_ms": 114687,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 114687,
+          "end_ms": 115050,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 26,
-      "start_ms": 189110,
-      "end_ms": 190560,
-      "text": "anh, em chẳng hề yêu",
-      "raw_asr_text": "Anh chẳng hề yêu em",
+      "start_ms": 115060,
+      "end_ms": 118880,
+      "text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "raw_asr_text": "Anh vẫn đang vẫn còn nhớ về ai đó",
       "words": [
         {
-          "word": "anh,",
-          "start_ms": 189110,
-          "end_ms": 189260,
-          "confidence": 0.00206664705183357
+          "word": "Anh",
+          "start_ms": 115060,
+          "end_ms": 115554,
+          "confidence": 0.5
         },
         {
-          "word": "em",
-          "start_ms": 189580,
-          "end_ms": 189620,
-          "confidence": 0.027014564722776413
+          "word": "vẫn",
+          "start_ms": 115554,
+          "end_ms": 116008,
+          "confidence": 0.5
         },
         {
-          "word": "chẳng",
-          "start_ms": 189620,
-          "end_ms": 189700,
-          "confidence": 0.6630255281925201
+          "word": "đang",
+          "start_ms": 116008,
+          "end_ms": 116613,
+          "confidence": 0.5
         },
         {
-          "word": "hề",
-          "start_ms": 189700,
-          "end_ms": 190120,
-          "confidence": 0.45907679200172424
+          "word": "vẫn",
+          "start_ms": 116613,
+          "end_ms": 117067,
+          "confidence": 0.5
         },
         {
-          "word": "yêu",
-          "start_ms": 190120,
-          "end_ms": 190560,
-          "confidence": 0.4483528733253479
+          "word": "còn",
+          "start_ms": 117067,
+          "end_ms": 117521,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 117521,
+          "end_ms": 117975,
+          "confidence": 0.5
+        },
+        {
+          "word": "về",
+          "start_ms": 117975,
+          "end_ms": 118277,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 118277,
+          "end_ms": 118579,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 118579,
+          "end_ms": 118880,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 84.21,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 27,
-      "start_ms": 193560,
-      "end_ms": 197700,
-      "text": "Em vẫn chưa hề quên được ai đó",
-      "raw_asr_text": "Anh vẫn chưa hề quên về ai đó",
-      "words": [
-        {
-          "word": "Em",
-          "start_ms": 193560,
-          "end_ms": 194240,
-          "confidence": 0.001571141299791634
-        },
-        {
-          "word": "vẫn",
-          "start_ms": 194700,
-          "end_ms": 194980,
-          "confidence": 0.7474257946014404
-        },
-        {
-          "word": "chưa",
-          "start_ms": 194980,
-          "end_ms": 195520,
-          "confidence": 0.8257206678390503
-        },
-        {
-          "word": "hề",
-          "start_ms": 195520,
-          "end_ms": 195960,
-          "confidence": 0.20004184916615486
-        },
-        {
-          "word": "quên",
-          "start_ms": 195960,
-          "end_ms": 196580,
-          "confidence": 0.5958655178546906
-        },
-        {
-          "word": "được",
-          "start_ms": 196580,
-          "end_ms": 196940,
-          "confidence": 0.17497618496418
-        },
-        {
-          "word": "ai",
-          "start_ms": 196940,
-          "end_ms": 197380,
-          "confidence": 0.9481713175773621
-        },
-        {
-          "word": "đó",
-          "start_ms": 197380,
-          "end_ms": 197700,
-          "confidence": 0.9466364979743958
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 81.36,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": false
-    },
-    {
-      "index": 28,
-      "start_ms": 198920,
-      "end_ms": 204400,
-      "text": "Babe, please don't don't hold me!",
-      "raw_asr_text": "Baby please don't hold me",
+      "start_ms": 118880,
+      "end_ms": 122680,
+      "text": "Babe, please don't, don't hold me!",
+      "raw_asr_text": "Babe, please don't, don't hold me!",
       "words": [
         {
           "word": "Babe,",
-          "start_ms": 198920,
-          "end_ms": 199600,
-          "confidence": 0.06061760251850501
+          "start_ms": 118880,
+          "end_ms": 119568,
+          "confidence": 0.5
         },
         {
           "word": "please",
-          "start_ms": 202100,
-          "end_ms": 202540,
-          "confidence": 0.07727564126253128
+          "start_ms": 119568,
+          "end_ms": 120346,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 120346,
+          "end_ms": 121124,
+          "confidence": 0.5
         },
         {
           "word": "don't",
-          "start_ms": 202540,
-          "end_ms": 203260,
-          "confidence": 0.7817052900791168
-        },
-        {
-          "word": "don't",
-          "start_ms": 203260,
-          "end_ms": 203680,
-          "confidence": 0.5053314082324505
+          "start_ms": 121124,
+          "end_ms": 121772,
+          "confidence": 0.5
         },
         {
           "word": "hold",
-          "start_ms": 203680,
-          "end_ms": 203720,
-          "confidence": 0.016002366319298744
+          "start_ms": 121772,
+          "end_ms": 122291,
+          "confidence": 0.5
         },
         {
           "word": "me!",
-          "start_ms": 203720,
-          "end_ms": 204400,
-          "confidence": 0.5086938589811325
+          "start_ms": 122291,
+          "end_ms": 122680,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 83.57,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": true
+    },
+    {
+      "index": 28,
+      "start_ms": 122700,
+      "end_ms": 126480,
+      "text": "Babe, please don't, don't, don't touch me!",
+      "raw_asr_text": "Babe, please don't, don't, don't touch me!",
+      "words": [
+        {
+          "word": "Babe,",
+          "start_ms": 122700,
+          "end_ms": 123259,
+          "confidence": 0.5
+        },
+        {
+          "word": "please",
+          "start_ms": 123259,
+          "end_ms": 123882,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 123882,
+          "end_ms": 124505,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 124505,
+          "end_ms": 125128,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't",
+          "start_ms": 125128,
+          "end_ms": 125647,
+          "confidence": 0.5
+        },
+        {
+          "word": "touch",
+          "start_ms": 125647,
+          "end_ms": 126166,
+          "confidence": 0.5
+        },
+        {
+          "word": "me!",
+          "start_ms": 126166,
+          "end_ms": 126480,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
       "index": 29,
-      "start_ms": 204760,
-      "end_ms": 208280,
-      "text": "Babe, please don't, don't, don't touch me!",
-      "raw_asr_text": "Baby please don't don't don't touch me",
-      "words": [
-        {
-          "word": "Babe,",
-          "start_ms": 204760,
-          "end_ms": 205220,
-          "confidence": 0.6441698223352432
-        },
-        {
-          "word": "please",
-          "start_ms": 205360,
-          "end_ms": 205960,
-          "confidence": 0.9255543351173401
-        },
-        {
-          "word": "don't,",
-          "start_ms": 205960,
-          "end_ms": 206780,
-          "confidence": 0.4969309829175472
-        },
-        {
-          "word": "don't,",
-          "start_ms": 206920,
-          "end_ms": 207340,
-          "confidence": 0.47493254393339157
-        },
-        {
-          "word": "don't",
-          "start_ms": 207340,
-          "end_ms": 207375,
-          "confidence": 0.8776013851165771
-        },
-        {
-          "word": "touch",
-          "start_ms": 207375,
-          "end_ms": 207620,
-          "confidence": 0.11683971865299725
-        },
-        {
-          "word": "me!",
-          "start_ms": 207620,
-          "end_ms": 208280,
-          "confidence": 0.6935766935348511
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 97.37,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": true
-    },
-    {
-      "index": 30,
-      "start_ms": 208280,
-      "end_ms": 211420,
-      "text": "Em vẫn chưa hề quên được quá khứ",
+      "start_ms": 126480,
+      "end_ms": 129120,
+      "text": "Anh vẫn chưa hề quên được quá khứ",
       "raw_asr_text": "Anh vẫn chưa hề quên được quá khứ",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 208280,
-          "end_ms": 208460,
-          "confidence": 0.05355300009250641
+          "word": "Anh",
+          "start_ms": 126480,
+          "end_ms": 126820,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 208460,
-          "end_ms": 208780,
-          "confidence": 0.969271183013916
+          "start_ms": 126820,
+          "end_ms": 127120,
+          "confidence": 0.5
         },
         {
           "word": "chưa",
-          "start_ms": 208780,
-          "end_ms": 209300,
-          "confidence": 0.978725254535675
+          "start_ms": 127120,
+          "end_ms": 127520,
+          "confidence": 0.5
         },
         {
           "word": "hề",
-          "start_ms": 209300,
-          "end_ms": 209700,
-          "confidence": 0.5017455071210861
+          "start_ms": 127520,
+          "end_ms": 127720,
+          "confidence": 0.5
         },
         {
           "word": "quên",
-          "start_ms": 209700,
-          "end_ms": 210320,
-          "confidence": 0.8584229648113251
+          "start_ms": 127720,
+          "end_ms": 128120,
+          "confidence": 0.5
         },
         {
           "word": "được",
-          "start_ms": 210320,
-          "end_ms": 210660,
-          "confidence": 0.2191857546567917
+          "start_ms": 128120,
+          "end_ms": 128520,
+          "confidence": 0.5
         },
         {
           "word": "quá",
-          "start_ms": 210660,
-          "end_ms": 210960,
-          "confidence": 0.0935339480638504
+          "start_ms": 128520,
+          "end_ms": 128820,
+          "confidence": 0.5
         },
         {
           "word": "khứ",
-          "start_ms": 210960,
-          "end_ms": 211420,
-          "confidence": 0.8464980125427246
+          "start_ms": 128820,
+          "end_ms": 129120,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 92.31,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 30,
+      "start_ms": 129120,
+      "end_ms": 133250,
+      "text": "Sao vẫn chấp nhận nói lời yêu em",
+      "raw_asr_text": "Sao vẫn chấp nhận nói lời yêu em",
+      "words": [
+        {
+          "word": "Sao",
+          "start_ms": 129120,
+          "end_ms": 129651,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 129651,
+          "end_ms": 130142,
+          "confidence": 0.5
+        },
+        {
+          "word": "chấp",
+          "start_ms": 130142,
+          "end_ms": 130796,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhận",
+          "start_ms": 130796,
+          "end_ms": 131450,
+          "confidence": 0.5
+        },
+        {
+          "word": "nói",
+          "start_ms": 131450,
+          "end_ms": 131941,
+          "confidence": 0.5
+        },
+        {
+          "word": "lời",
+          "start_ms": 131941,
+          "end_ms": 132432,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 132432,
+          "end_ms": 132923,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 132923,
+          "end_ms": 133250,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 31,
-      "start_ms": 211420,
-      "end_ms": 213660,
-      "text": "Sao vẫn chấp nhận nói",
-      "raw_asr_text": "Sao vẫn chẳng nhận nói",
+      "start_ms": 133310,
+      "end_ms": 136220,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
-          "word": "Sao",
-          "start_ms": 211420,
-          "end_ms": 212020,
-          "confidence": 0.4999565620091744
+          "word": "Như",
+          "start_ms": 133310,
+          "end_ms": 133611,
+          "confidence": 0.5
         },
         {
-          "word": "vẫn",
-          "start_ms": 212020,
-          "end_ms": 212240,
-          "confidence": 0.8548699617385864
+          "word": "vậy",
+          "start_ms": 133611,
+          "end_ms": 133872,
+          "confidence": 0.5
         },
         {
-          "word": "chấp",
-          "start_ms": 212240,
-          "end_ms": 212720,
-          "confidence": 0.4579814746975899
+          "word": "em",
+          "start_ms": 133872,
+          "end_ms": 134046,
+          "confidence": 0.5
         },
         {
-          "word": "nhận",
-          "start_ms": 212840,
-          "end_ms": 213100,
-          "confidence": 0.7557460963726044
+          "word": "chẳng",
+          "start_ms": 134046,
+          "end_ms": 134481,
+          "confidence": 0.5
         },
         {
-          "word": "nói",
-          "start_ms": 213100,
-          "end_ms": 213660,
-          "confidence": 0.7735239267349243
+          "word": "qua",
+          "start_ms": 134481,
+          "end_ms": 134742,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 134742,
+          "end_ms": 135003,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 135003,
+          "end_ms": 135177,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 135177,
+          "end_ms": 135612,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 135612,
+          "end_ms": 135960,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 135960,
+          "end_ms": 136220,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 91.16,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 32,
-      "start_ms": 213660,
-      "end_ms": 215680,
-      "text": "Lời yêu em như vậy",
-      "raw_asr_text": "Lời yêu em như vậy",
+      "start_ms": 136220,
+      "end_ms": 139100,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
-          "word": "Lời",
-          "start_ms": 213660,
-          "end_ms": 214140,
-          "confidence": 0.10557748004794121
-        },
-        {
-          "word": "yêu",
-          "start_ms": 214140,
-          "end_ms": 214580,
-          "confidence": 0.9776381850242615
-        },
-        {
-          "word": "em",
-          "start_ms": 214580,
-          "end_ms": 214960,
-          "confidence": 0.8298088312149048
-        },
-        {
-          "word": "như",
-          "start_ms": 214960,
-          "end_ms": 215360,
-          "confidence": 0.4122820198535919
+          "word": "Như",
+          "start_ms": 136220,
+          "end_ms": 136518,
+          "confidence": 0.5
         },
         {
           "word": "vậy",
-          "start_ms": 215360,
-          "end_ms": 215680,
-          "confidence": 0.05328081548213959
+          "start_ms": 136518,
+          "end_ms": 136776,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 136776,
+          "end_ms": 136948,
+          "confidence": 0.5
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 136948,
+          "end_ms": 137378,
+          "confidence": 0.5
+        },
+        {
+          "word": "qua",
+          "start_ms": 137378,
+          "end_ms": 137636,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 137636,
+          "end_ms": 137894,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 137894,
+          "end_ms": 138066,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 138066,
+          "end_ms": 138496,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 138496,
+          "end_ms": 138840,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 138840,
+          "end_ms": 139100,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 61.11,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 33,
-      "start_ms": 215680,
-      "end_ms": 218460,
-      "text": "chẳng qua chỉ là người thay thế",
-      "raw_asr_text": "Em chẳng qua trường thay thế",
+      "start_ms": 139100,
+      "end_ms": 142250,
+      "text": "Giờ đây anh đang tay nắm tay ai",
+      "raw_asr_text": "Giờ đây anh đang tay nắm tay ai",
       "words": [
         {
-          "word": "chẳng",
-          "start_ms": 215680,
-          "end_ms": 216500,
-          "confidence": 0.5122274452005513
+          "word": "Giờ",
+          "start_ms": 139100,
+          "end_ms": 139529,
+          "confidence": 0.5
         },
         {
-          "word": "qua",
-          "start_ms": 216500,
-          "end_ms": 216600,
-          "confidence": 0.0009405023884028196
+          "word": "đây",
+          "start_ms": 139529,
+          "end_ms": 139918,
+          "confidence": 0.5
         },
         {
-          "word": "chỉ",
-          "start_ms": 216600,
-          "end_ms": 217140,
-          "confidence": 0.0007881178753450513
+          "word": "anh",
+          "start_ms": 139918,
+          "end_ms": 140307,
+          "confidence": 0.5
         },
         {
-          "word": "là",
-          "start_ms": 217140,
-          "end_ms": 217360,
-          "confidence": 0.4198012053966522
+          "word": "đang",
+          "start_ms": 140307,
+          "end_ms": 140825,
+          "confidence": 0.5
         },
         {
-          "word": "người",
-          "start_ms": 217360,
-          "end_ms": 217560,
-          "confidence": 0.9516480565071106
+          "word": "tay",
+          "start_ms": 140825,
+          "end_ms": 141214,
+          "confidence": 0.5
         },
         {
-          "word": "thay",
-          "start_ms": 217560,
-          "end_ms": 217880,
-          "confidence": 0.0266841996160944
+          "word": "nắm",
+          "start_ms": 141214,
+          "end_ms": 141603,
+          "confidence": 0.5
         },
         {
-          "word": "thế",
-          "start_ms": 217880,
-          "end_ms": 218460,
-          "confidence": 0.05318608462403063
+          "word": "tay",
+          "start_ms": 141603,
+          "end_ms": 141992,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 141992,
+          "end_ms": 142250,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 71.32,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 34,
-      "start_ms": 218460,
-      "end_ms": 221300,
-      "text": "Đi về em chẳng qua trường thay",
-      "raw_asr_text": "Đi về em chẳng qua trường thay",
+      "start_ms": 142260,
+      "end_ms": 145460,
+      "text": "Vui cười sáng nay trên con đường của đôi ta",
+      "raw_asr_text": "Vui cười sáng nay trên con đường của đôi ta",
       "words": [
         {
-          "word": "Đi",
-          "start_ms": 218460,
-          "end_ms": 219060,
-          "confidence": 0.46878546150401235
+          "word": "Vui",
+          "start_ms": 142260,
+          "end_ms": 142579,
+          "confidence": 0.5
         },
         {
-          "word": "về",
-          "start_ms": 219060,
-          "end_ms": 219220,
-          "confidence": 0.15974712371826172
+          "word": "cười",
+          "start_ms": 142579,
+          "end_ms": 142951,
+          "confidence": 0.5
         },
         {
-          "word": "em",
-          "start_ms": 219220,
-          "end_ms": 219620,
-          "confidence": 0.9488033652305603
+          "word": "sáng",
+          "start_ms": 142951,
+          "end_ms": 143323,
+          "confidence": 0.5
         },
         {
-          "word": "chẳng",
-          "start_ms": 219620,
-          "end_ms": 219920,
-          "confidence": 0.8291657119989395
+          "word": "nay",
+          "start_ms": 143323,
+          "end_ms": 143602,
+          "confidence": 0.5
         },
         {
-          "word": "qua",
-          "start_ms": 219920,
-          "end_ms": 220260,
-          "confidence": 0.9625386595726013
+          "word": "trên",
+          "start_ms": 143602,
+          "end_ms": 143974,
+          "confidence": 0.5
         },
         {
-          "word": "trường",
-          "start_ms": 220260,
-          "end_ms": 220860,
-          "confidence": 0.09512374467643288
+          "word": "con",
+          "start_ms": 143974,
+          "end_ms": 144253,
+          "confidence": 0.5
         },
         {
-          "word": "thay",
-          "start_ms": 220860,
-          "end_ms": 221300,
-          "confidence": 0.29257695785181187
+          "word": "đường",
+          "start_ms": 144253,
+          "end_ms": 144718,
+          "confidence": 0.5
+        },
+        {
+          "word": "của",
+          "start_ms": 144718,
+          "end_ms": 144997,
+          "confidence": 0.5
+        },
+        {
+          "word": "đôi",
+          "start_ms": 144997,
+          "end_ms": 145276,
+          "confidence": 0.5
+        },
+        {
+          "word": "ta",
+          "start_ms": 145276,
+          "end_ms": 145460,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 61.89,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 35,
-      "start_ms": 221300,
-      "end_ms": 223860,
-      "text": "Giờ đây nghe tắm cá",
-      "raw_asr_text": "Giờ đây nghe tắm cá",
+      "start_ms": 145460,
+      "end_ms": 149280,
+      "text": "Trời xanh bỗng có một đám mây đen trêu đùa",
+      "raw_asr_text": "Trời xanh bỗng có một đám mây đen trêu đùa",
       "words": [
         {
-          "word": "Giờ",
-          "start_ms": 221300,
-          "end_ms": 221760,
-          "confidence": 0.2937864921987057
+          "word": "Trời",
+          "start_ms": 145460,
+          "end_ms": 145958,
+          "confidence": 0.5
         },
         {
-          "word": "đây",
-          "start_ms": 221760,
-          "end_ms": 222200,
-          "confidence": 0.20172259211540222
+          "word": "xanh",
+          "start_ms": 145958,
+          "end_ms": 146416,
+          "confidence": 0.5
         },
         {
-          "word": "nghe",
-          "start_ms": 222200,
-          "end_ms": 222640,
-          "confidence": 0.045197556348284706
+          "word": "bỗng",
+          "start_ms": 146416,
+          "end_ms": 146874,
+          "confidence": 0.5
         },
         {
-          "word": "tắm",
-          "start_ms": 222640,
-          "end_ms": 223120,
-          "confidence": 0.0005384151442437238
+          "word": "có",
+          "start_ms": 146874,
+          "end_ms": 147103,
+          "confidence": 0.5
         },
         {
-          "word": "cá",
-          "start_ms": 223120,
-          "end_ms": 223860,
-          "confidence": 0.050069406628608704
+          "word": "một",
+          "start_ms": 147103,
+          "end_ms": 147447,
+          "confidence": 0.5
+        },
+        {
+          "word": "đám",
+          "start_ms": 147447,
+          "end_ms": 147791,
+          "confidence": 0.5
+        },
+        {
+          "word": "mây",
+          "start_ms": 147791,
+          "end_ms": 148135,
+          "confidence": 0.5
+        },
+        {
+          "word": "đen",
+          "start_ms": 148135,
+          "end_ms": 148479,
+          "confidence": 0.5
+        },
+        {
+          "word": "trêu",
+          "start_ms": 148479,
+          "end_ms": 148937,
+          "confidence": 0.5
+        },
+        {
+          "word": "đùa",
+          "start_ms": 148937,
+          "end_ms": 149280,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 67.44,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 36,
-      "start_ms": 223860,
-      "end_ms": 227740,
-      "text": "cười sáng nay trên con đường của đôi ta",
-      "raw_asr_text": "Cứ sáng nay trên con đường của đôi ta",
+      "start_ms": 149280,
+      "end_ms": 153540,
+      "text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "raw_asr_text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
       "words": [
         {
-          "word": "cười",
-          "start_ms": 223860,
-          "end_ms": 224060,
-          "confidence": 0.0009959018570953049
+          "word": "Cứ",
+          "start_ms": 149280,
+          "end_ms": 149576,
+          "confidence": 0.5
         },
         {
-          "word": "sáng",
-          "start_ms": 224060,
-          "end_ms": 224740,
-          "confidence": 0.4817184325947892
+          "word": "bao",
+          "start_ms": 149576,
+          "end_ms": 149960,
+          "confidence": 0.5
         },
         {
-          "word": "nay",
-          "start_ms": 225200,
-          "end_ms": 225580,
-          "confidence": 0.029587848111987114
+          "word": "vây",
+          "start_ms": 149960,
+          "end_ms": 150344,
+          "confidence": 0.5
         },
         {
-          "word": "trên",
-          "start_ms": 225580,
-          "end_ms": 225920,
-          "confidence": 0.0024461104379345975
+          "word": "tâm",
+          "start_ms": 150344,
+          "end_ms": 150728,
+          "confidence": 0.5
         },
         {
-          "word": "con",
-          "start_ms": 225920,
-          "end_ms": 226100,
-          "confidence": 0.15904642641544342
+          "word": "trạng",
+          "start_ms": 150728,
+          "end_ms": 151367,
+          "confidence": 0.5
         },
         {
-          "word": "đường",
-          "start_ms": 226100,
-          "end_ms": 226460,
-          "confidence": 0.9877111315727234
+          "word": "tối",
+          "start_ms": 151367,
+          "end_ms": 151751,
+          "confidence": 0.5
         },
         {
-          "word": "của",
-          "start_ms": 226460,
-          "end_ms": 226840,
-          "confidence": 0.1671411097049713
+          "word": "tăm",
+          "start_ms": 151751,
+          "end_ms": 152135,
+          "confidence": 0.5
         },
         {
-          "word": "đôi",
-          "start_ms": 226840,
-          "end_ms": 227300,
-          "confidence": 0.8988324403762817
+          "word": "giữa",
+          "start_ms": 152135,
+          "end_ms": 152647,
+          "confidence": 0.5
         },
         {
-          "word": "ta",
-          "start_ms": 227300,
-          "end_ms": 227740,
-          "confidence": 0.03200081380782649
+          "word": "vực",
+          "start_ms": 152647,
+          "end_ms": 153031,
+          "confidence": 0.5
+        },
+        {
+          "word": "thẳm",
+          "start_ms": 153031,
+          "end_ms": 153540,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 96.32,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 37,
-      "start_ms": 227740,
-      "end_ms": 229780,
-      "text": "Trời xanh bỗng có một",
-      "raw_asr_text": "Vậy trời xanh bóng khô mùa",
+      "start_ms": 165360,
+      "end_ms": 169900,
+      "text": "Dù em đến sau nhưng con tim yêu anh là thật",
+      "raw_asr_text": "Dù em đến sau nhưng con tim yêu anh là thật",
       "words": [
         {
-          "word": "Trời",
-          "start_ms": 227740,
-          "end_ms": 228120,
-          "confidence": 0.4662944331430481
+          "word": "Dù",
+          "start_ms": 165360,
+          "end_ms": 165635,
+          "confidence": 0.5
         },
         {
-          "word": "xanh",
-          "start_ms": 228120,
-          "end_ms": 229040,
-          "confidence": 0.7347740232944489
+          "word": "em",
+          "start_ms": 165635,
+          "end_ms": 165910,
+          "confidence": 0.5
         },
         {
-          "word": "bỗng",
-          "start_ms": 229040,
-          "end_ms": 229380,
-          "confidence": 0.3369260994562258
+          "word": "đến",
+          "start_ms": 165910,
+          "end_ms": 166323,
+          "confidence": 0.5
         },
         {
-          "word": "có",
-          "start_ms": 229380,
-          "end_ms": 229560,
-          "confidence": 0.06569435447454453
+          "word": "sau",
+          "start_ms": 166323,
+          "end_ms": 166736,
+          "confidence": 0.5
         },
         {
-          "word": "một",
-          "start_ms": 229560,
-          "end_ms": 229780,
-          "confidence": 0.4789496064186096
+          "word": "nhưng",
+          "start_ms": 166736,
+          "end_ms": 167424,
+          "confidence": 0.5
+        },
+        {
+          "word": "con",
+          "start_ms": 167424,
+          "end_ms": 167837,
+          "confidence": 0.5
+        },
+        {
+          "word": "tim",
+          "start_ms": 167837,
+          "end_ms": 168250,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 168250,
+          "end_ms": 168663,
+          "confidence": 0.5
+        },
+        {
+          "word": "anh",
+          "start_ms": 168663,
+          "end_ms": 169076,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 169076,
+          "end_ms": 169351,
+          "confidence": 0.5
+        },
+        {
+          "word": "thật",
+          "start_ms": 169351,
+          "end_ms": 169900,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 72.4,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 38,
-      "start_ms": 229780,
-      "end_ms": 232500,
-      "text": "Đêm chưa được cứ vào",
-      "raw_asr_text": "Đêm chưa được cứ vào",
+      "start_ms": 169970,
+      "end_ms": 173380,
+      "text": "Nhưng sao anh có thể nói dối nhiều lần",
+      "raw_asr_text": "Nhưng sao anh có thể nói dối nhiều lần",
       "words": [
         {
-          "word": "Đêm",
-          "start_ms": 229780,
-          "end_ms": 230380,
-          "confidence": 0.0007578048371215118
+          "word": "Nhưng",
+          "start_ms": 169970,
+          "end_ms": 170538,
+          "confidence": 0.5
         },
         {
-          "word": "chưa",
-          "start_ms": 230380,
-          "end_ms": 231220,
-          "confidence": 8.63050518091768e-05
+          "word": "sao",
+          "start_ms": 170538,
+          "end_ms": 170879,
+          "confidence": 0.5
         },
         {
-          "word": "được",
-          "start_ms": 231220,
-          "end_ms": 231580,
-          "confidence": 0.08132634311914444
+          "word": "anh",
+          "start_ms": 170879,
+          "end_ms": 171220,
+          "confidence": 0.5
         },
         {
-          "word": "cứ",
-          "start_ms": 231580,
-          "end_ms": 231980,
-          "confidence": 0.1807587891817093
+          "word": "có",
+          "start_ms": 171220,
+          "end_ms": 171447,
+          "confidence": 0.5
         },
         {
-          "word": "vào",
-          "start_ms": 231980,
-          "end_ms": 232500,
-          "confidence": 0.019628064706921577
+          "word": "thể",
+          "start_ms": 171447,
+          "end_ms": 171788,
+          "confidence": 0.5
+        },
+        {
+          "word": "nói",
+          "start_ms": 171788,
+          "end_ms": 172129,
+          "confidence": 0.5
+        },
+        {
+          "word": "dối",
+          "start_ms": 172129,
+          "end_ms": 172470,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhiều",
+          "start_ms": 172470,
+          "end_ms": 173038,
+          "confidence": 0.5
+        },
+        {
+          "word": "lần",
+          "start_ms": 173038,
+          "end_ms": 173380,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 61.03,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 39,
-      "start_ms": 232500,
-      "end_ms": 234580,
-      "text": "Về kinh trạng tôi thông dự",
-      "raw_asr_text": "Về kinh trạng tôi thông dự",
+      "start_ms": 173390,
+      "end_ms": 178100,
+      "text": "Anh nói rằng chỉ yêu mình em thôi?",
+      "raw_asr_text": "Anh nói rằng chỉ yêu mình em thôi?",
       "words": [
         {
-          "word": "Về",
-          "start_ms": 232500,
-          "end_ms": 232800,
-          "confidence": 0.5108385235071182
+          "word": "Anh",
+          "start_ms": 173390,
+          "end_ms": 173940,
+          "confidence": 0.5
         },
         {
-          "word": "kinh",
-          "start_ms": 232800,
-          "end_ms": 232980,
-          "confidence": 0.0692948317155242
+          "word": "nói",
+          "start_ms": 173940,
+          "end_ms": 174460,
+          "confidence": 0.5
         },
         {
-          "word": "trạng",
-          "start_ms": 232980,
-          "end_ms": 233380,
-          "confidence": 0.3895378184269589
+          "word": "rằng",
+          "start_ms": 174460,
+          "end_ms": 175153,
+          "confidence": 0.5
         },
         {
-          "word": "tôi",
-          "start_ms": 233380,
-          "end_ms": 233740,
-          "confidence": 0.13464068735447654
+          "word": "chỉ",
+          "start_ms": 175153,
+          "end_ms": 175673,
+          "confidence": 0.5
         },
         {
-          "word": "thông",
-          "start_ms": 233740,
-          "end_ms": 234140,
-          "confidence": 0.18243235648454478
+          "word": "yêu",
+          "start_ms": 175673,
+          "end_ms": 176193,
+          "confidence": 0.5
         },
         {
-          "word": "dự",
-          "start_ms": 234140,
-          "end_ms": 234580,
-          "confidence": 0.6501863300800323
+          "word": "mình",
+          "start_ms": 176193,
+          "end_ms": 176886,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 176886,
+          "end_ms": 177233,
+          "confidence": 0.5
+        },
+        {
+          "word": "thôi?",
+          "start_ms": 177233,
+          "end_ms": 178100,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 59.74,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 40,
-      "start_ms": 234580,
-      "end_ms": 238080,
-      "text": "Em vẫn chưa hề quên được",
-      "raw_asr_text": "Anh vẫn chưa hề quen được",
+      "start_ms": 178110,
+      "end_ms": 182180,
+      "text": "Hay chính em đã quá tin?",
+      "raw_asr_text": "Hay chính em đã quá tin?",
       "words": [
         {
-          "word": "Em",
-          "start_ms": 234580,
-          "end_ms": 235300,
-          "confidence": 2.887325649680861e-07
+          "word": "Hay",
+          "start_ms": 178110,
+          "end_ms": 178786,
+          "confidence": 0.5
         },
         {
-          "word": "vẫn",
-          "start_ms": 235300,
-          "end_ms": 235980,
-          "confidence": 0.016371920704841614
+          "word": "chính",
+          "start_ms": 178786,
+          "end_ms": 179466,
+          "confidence": 0.5
         },
         {
-          "word": "chưa",
-          "start_ms": 236260,
-          "end_ms": 236700,
-          "confidence": 0.3857711851596832
+          "word": "em",
+          "start_ms": 179847,
+          "end_ms": 180271,
+          "confidence": 0.5
         },
         {
-          "word": "hề",
-          "start_ms": 236700,
-          "end_ms": 237120,
-          "confidence": 0.04904956929385662
+          "word": "đã",
+          "start_ms": 180271,
+          "end_ms": 180695,
+          "confidence": 0.5
         },
         {
-          "word": "quên",
-          "start_ms": 237120,
-          "end_ms": 237700,
-          "confidence": 0.5447154566645622
+          "word": "quá",
+          "start_ms": 180695,
+          "end_ms": 181331,
+          "confidence": 0.5
         },
         {
-          "word": "được",
-          "start_ms": 237700,
-          "end_ms": 238080,
-          "confidence": 0.5117547512054443
+          "word": "tin?",
+          "start_ms": 181331,
+          "end_ms": 182180,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 88.16,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 41,
-      "start_ms": 238130,
-      "end_ms": 241150,
-      "text": "Ai đó anh vẫn đang còn nhớ",
-      "raw_asr_text": "Ai đó anh vẫn đang còn nhớ",
+      "start_ms": 182210,
+      "end_ms": 187780,
+      "text": "Ngay từ đầu anh chẳng hề yêu em",
+      "raw_asr_text": "Ngay từ đầu anh chẳng hề yêu em",
       "words": [
         {
-          "word": "Ai",
-          "start_ms": 238130,
-          "end_ms": 238410,
-          "confidence": 9.940270683728158e-05
+          "word": "Ngay",
+          "start_ms": 182210,
+          "end_ms": 182890,
+          "confidence": 0.5
         },
         {
-          "word": "đó",
-          "start_ms": 238410,
-          "end_ms": 238850,
-          "confidence": 0.5405722260475159
+          "word": "từ",
+          "start_ms": 183172,
+          "end_ms": 183633,
+          "confidence": 0.5
+        },
+        {
+          "word": "đầu",
+          "start_ms": 183633,
+          "end_ms": 184324,
+          "confidence": 0.5
         },
         {
           "word": "anh",
-          "start_ms": 238850,
-          "end_ms": 239310,
-          "confidence": 0.23406128585338593
+          "start_ms": 184324,
+          "end_ms": 185015,
+          "confidence": 0.5
         },
         {
-          "word": "vẫn",
-          "start_ms": 239310,
-          "end_ms": 239650,
-          "confidence": 0.9890822172164917
+          "word": "chẳng",
+          "start_ms": 185015,
+          "end_ms": 185695,
+          "confidence": 0.5
         },
         {
-          "word": "đang",
-          "start_ms": 239650,
-          "end_ms": 240150,
-          "confidence": 0.1624736785888672
+          "word": "hề",
+          "start_ms": 186167,
+          "end_ms": 186628,
+          "confidence": 0.5
         },
         {
-          "word": "còn",
-          "start_ms": 240150,
-          "end_ms": 240490,
-          "confidence": 0.4504146873950958
+          "word": "yêu",
+          "start_ms": 186628,
+          "end_ms": 187319,
+          "confidence": 0.5
         },
         {
-          "word": "nhớ",
-          "start_ms": 240490,
-          "end_ms": 241150,
-          "confidence": 0.9970771968364716
+          "word": "em",
+          "start_ms": 187319,
+          "end_ms": 187780,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 67.9,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 42,
-      "start_ms": 241150,
-      "end_ms": 242350,
-      "text": "về ai đó",
-      "raw_asr_text": "Về ai đó",
+      "start_ms": 188840,
+      "end_ms": 191250,
+      "text": "Anh chẳng hề yêu em!",
+      "raw_asr_text": "Anh chẳng hề yêu em!",
       "words": [
         {
-          "word": "về",
-          "start_ms": 241150,
-          "end_ms": 241510,
-          "confidence": 0.6886928677558899
+          "word": "Anh",
+          "start_ms": 188840,
+          "end_ms": 189324,
+          "confidence": 0.5
         },
         {
-          "word": "ai",
-          "start_ms": 241510,
-          "end_ms": 241970,
-          "confidence": 0.9604716897010803
+          "word": "chẳng",
+          "start_ms": 189324,
+          "end_ms": 190065,
+          "confidence": 0.5
         },
         {
-          "word": "đó",
-          "start_ms": 241970,
-          "end_ms": 242350,
-          "confidence": 0.98587566614151
+          "word": "hề",
+          "start_ms": 190065,
+          "end_ms": 190361,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 190361,
+          "end_ms": 190805,
+          "confidence": 0.5
+        },
+        {
+          "word": "em!",
+          "start_ms": 190805,
+          "end_ms": 191250,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 100.0,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 43,
-      "start_ms": 242350,
-      "end_ms": 245550,
-      "text": "Babe, please don't don't hold me!",
-      "raw_asr_text": "Baby please don't hold me",
+      "start_ms": 191260,
+      "end_ms": 193550,
+      "text": "(And I can't believe in love)",
+      "raw_asr_text": "(And I can't believe in love)",
       "words": [
         {
-          "word": "Babe,",
-          "start_ms": 242350,
-          "end_ms": 242970,
-          "confidence": 0.07014713040553033
+          "word": "(And",
+          "start_ms": 191260,
+          "end_ms": 191660,
+          "confidence": 0.5
         },
         {
-          "word": "please",
-          "start_ms": 243150,
-          "end_ms": 243630,
-          "confidence": 0.055238641798496246
+          "word": "I",
+          "start_ms": 191660,
+          "end_ms": 191840,
+          "confidence": 0.5
         },
         {
-          "word": "don't",
-          "start_ms": 243630,
-          "end_ms": 244410,
-          "confidence": 0.8234757781028748
+          "word": "can't",
+          "start_ms": 191840,
+          "end_ms": 192290,
+          "confidence": 0.5
         },
         {
-          "word": "don't",
-          "start_ms": 244410,
-          "end_ms": 244570,
-          "confidence": 0.503491428680718
+          "word": "believe",
+          "start_ms": 192290,
+          "end_ms": 192920,
+          "confidence": 0.5
         },
         {
-          "word": "hold",
-          "start_ms": 244570,
-          "end_ms": 244870,
-          "confidence": 0.4534561038017273
+          "word": "in",
+          "start_ms": 192920,
+          "end_ms": 193100,
+          "confidence": 0.5
         },
         {
-          "word": "me!",
-          "start_ms": 244870,
-          "end_ms": 245550,
-          "confidence": 0.4997893958352506
+          "word": "love)",
+          "start_ms": 193100,
+          "end_ms": 193550,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 83.57,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": true
     },
     {
       "index": 44,
-      "start_ms": 245890,
-      "end_ms": 249410,
-      "text": "Babe, please don't, don't, don't touch me!",
-      "raw_asr_text": "Baby please don't don't touch me",
+      "start_ms": 193560,
+      "end_ms": 197680,
+      "text": "Anh vẫn chưa hề quên được ai đó",
+      "raw_asr_text": "Anh vẫn chưa hề quên được ai đó",
       "words": [
         {
-          "word": "Babe,",
-          "start_ms": 245890,
-          "end_ms": 246470,
-          "confidence": 0.7402360141277313
-        },
-        {
-          "word": "please",
-          "start_ms": 246530,
-          "end_ms": 247150,
-          "confidence": 0.8777475357055664
-        },
-        {
-          "word": "don't,",
-          "start_ms": 247150,
-          "end_ms": 247950,
-          "confidence": 0.492498941719532
-        },
-        {
-          "word": "don't,",
-          "start_ms": 248070,
-          "end_ms": 248190,
-          "confidence": 0.4760854598134756
-        },
-        {
-          "word": "don't",
-          "start_ms": 248370,
-          "end_ms": 248530,
-          "confidence": 0.8258245885372162
-        },
-        {
-          "word": "touch",
-          "start_ms": 248530,
-          "end_ms": 248710,
-          "confidence": 0.2609924734797839
-        },
-        {
-          "word": "me!",
-          "start_ms": 248710,
-          "end_ms": 249410,
-          "confidence": 0.6991448700428009
-        }
-      ],
-      "source": "reference_verified",
-      "match_score": 86.67,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
-      "is_english": true
-    },
-    {
-      "index": 45,
-      "start_ms": 249410,
-      "end_ms": 251450,
-      "text": "Em vẫn chưa hề quên",
-      "raw_asr_text": "Anh vẫn chưa hề quên",
-      "words": [
-        {
-          "word": "Em",
-          "start_ms": 249410,
-          "end_ms": 249590,
-          "confidence": 0.015918347984552383
+          "word": "Anh",
+          "start_ms": 193560,
+          "end_ms": 194110,
+          "confidence": 0.5
         },
         {
           "word": "vẫn",
-          "start_ms": 249590,
-          "end_ms": 249950,
-          "confidence": 0.9899396300315857
+          "start_ms": 194110,
+          "end_ms": 194620,
+          "confidence": 0.5
         },
         {
           "word": "chưa",
-          "start_ms": 249950,
-          "end_ms": 250430,
-          "confidence": 0.994002640247345
+          "start_ms": 194620,
+          "end_ms": 195300,
+          "confidence": 0.5
         },
         {
           "word": "hề",
-          "start_ms": 250430,
-          "end_ms": 250830,
-          "confidence": 0.2965656779706478
+          "start_ms": 195300,
+          "end_ms": 195640,
+          "confidence": 0.5
         },
         {
           "word": "quên",
-          "start_ms": 250830,
-          "end_ms": 251450,
-          "confidence": 0.7511076033115387
+          "start_ms": 195640,
+          "end_ms": 196320,
+          "confidence": 0.5
+        },
+        {
+          "word": "được",
+          "start_ms": 196320,
+          "end_ms": 197000,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 197000,
+          "end_ms": 197340,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 197340,
+          "end_ms": 197680,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 87.18,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 45,
+      "start_ms": 197680,
+      "end_ms": 200950,
+      "text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "raw_asr_text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 197680,
+          "end_ms": 198108,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 198108,
+          "end_ms": 198496,
+          "confidence": 0.5
+        },
+        {
+          "word": "đang",
+          "start_ms": 198496,
+          "end_ms": 199013,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 199013,
+          "end_ms": 199401,
+          "confidence": 0.5
+        },
+        {
+          "word": "còn",
+          "start_ms": 199401,
+          "end_ms": 199789,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 199789,
+          "end_ms": 200177,
+          "confidence": 0.5
+        },
+        {
+          "word": "về",
+          "start_ms": 200177,
+          "end_ms": 200435,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 200435,
+          "end_ms": 200693,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 200693,
+          "end_ms": 200950,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 46,
-      "start_ms": 251450,
-      "end_ms": 254850,
-      "text": "Quá khứ sao vẫn chẳng nhận nói",
-      "raw_asr_text": "Quá khứ sao vẫn chẳng nhận nói",
+      "start_ms": 200980,
+      "end_ms": 204620,
+      "text": "Babe, please don't, don't hold me!",
+      "raw_asr_text": "Babe, please don't, don't hold me!",
       "words": [
         {
-          "word": "Quá",
-          "start_ms": 251450,
-          "end_ms": 252170,
-          "confidence": 0.0011308781049592653
+          "word": "Babe,",
+          "start_ms": 200980,
+          "end_ms": 201641,
+          "confidence": 0.5
         },
         {
-          "word": "khứ",
-          "start_ms": 252170,
-          "end_ms": 252570,
-          "confidence": 0.45567721873521805
+          "word": "please",
+          "start_ms": 201641,
+          "end_ms": 202386,
+          "confidence": 0.5
         },
         {
-          "word": "sao",
-          "start_ms": 252570,
-          "end_ms": 253090,
-          "confidence": 0.07409071177244186
+          "word": "don't,",
+          "start_ms": 202386,
+          "end_ms": 203131,
+          "confidence": 0.5
         },
         {
-          "word": "vẫn",
-          "start_ms": 253090,
-          "end_ms": 253370,
-          "confidence": 0.010053959675133228
+          "word": "don't",
+          "start_ms": 203131,
+          "end_ms": 203752,
+          "confidence": 0.5
         },
         {
-          "word": "chẳng",
-          "start_ms": 253370,
-          "end_ms": 253890,
-          "confidence": 0.6893439814448357
+          "word": "hold",
+          "start_ms": 203752,
+          "end_ms": 204249,
+          "confidence": 0.5
         },
         {
-          "word": "nhận",
-          "start_ms": 253890,
-          "end_ms": 254250,
-          "confidence": 0.5028972923755646
-        },
-        {
-          "word": "nói",
-          "start_ms": 254250,
-          "end_ms": 254850,
-          "confidence": 0.970131516456604
-        }
-      ],
-      "source": "asr",
-      "match_score": 61.06,
-      "matched_track": "",
-      "is_english": false
-    },
-    {
-      "index": 47,
-      "start_ms": 254850,
-      "end_ms": 256830,
-      "text": "Là yêu em như vậy",
-      "raw_asr_text": "Là yêu em như vậy",
-      "words": [
-        {
-          "word": "Là",
-          "start_ms": 254850,
-          "end_ms": 255250,
-          "confidence": 0.018608568236231804
-        },
-        {
-          "word": "yêu",
-          "start_ms": 255250,
-          "end_ms": 255690,
-          "confidence": 0.9796202778816223
-        },
-        {
-          "word": "em",
-          "start_ms": 255690,
-          "end_ms": 256090,
-          "confidence": 0.9843049645423889
-        },
-        {
-          "word": "như",
-          "start_ms": 256090,
-          "end_ms": 256470,
-          "confidence": 0.9421214461326599
-        },
-        {
-          "word": "vậy",
-          "start_ms": 256470,
-          "end_ms": 256830,
-          "confidence": 0.6327258944511414
-        }
-      ],
-      "source": "asr",
-      "match_score": 57.14,
-      "matched_track": "",
-      "is_english": false
-    },
-    {
-      "index": 48,
-      "start_ms": 256830,
-      "end_ms": 259490,
-      "text": "chẳng qua chỉ là người thay thế",
-      "raw_asr_text": "Em chẳng qua chẳng thay thế",
-      "words": [
-        {
-          "word": "chẳng",
-          "start_ms": 256830,
-          "end_ms": 257590,
-          "confidence": 0.579894961172613
-        },
-        {
-          "word": "qua",
-          "start_ms": 257590,
-          "end_ms": 257970,
-          "confidence": 0.7461639642715454
-        },
-        {
-          "word": "chỉ",
-          "start_ms": 257970,
-          "end_ms": 258310,
-          "confidence": 0.0025864513590931892
-        },
-        {
-          "word": "là",
-          "start_ms": 258310,
-          "end_ms": 258570,
-          "confidence": 0.12437183409929276
-        },
-        {
-          "word": "người",
-          "start_ms": 258570,
-          "end_ms": 258770,
-          "confidence": 0.22285199165344238
-        },
-        {
-          "word": "thay",
-          "start_ms": 258770,
-          "end_ms": 259030,
-          "confidence": 0.09599996415474739
-        },
-        {
-          "word": "thế",
-          "start_ms": 259030,
-          "end_ms": 259490,
-          "confidence": 0.11887663137758864
+          "word": "me!",
+          "start_ms": 204249,
+          "end_ms": 204620,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 79.64,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": true
+    },
+    {
+      "index": 47,
+      "start_ms": 204770,
+      "end_ms": 208260,
+      "text": "Babe, please don't, don't, don't touch me!",
+      "raw_asr_text": "Babe, please don't, don't, don't touch me!",
+      "words": [
+        {
+          "word": "Babe,",
+          "start_ms": 204770,
+          "end_ms": 205246,
+          "confidence": 0.5
+        },
+        {
+          "word": "please",
+          "start_ms": 205246,
+          "end_ms": 205829,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 205829,
+          "end_ms": 206412,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 206412,
+          "end_ms": 206995,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't",
+          "start_ms": 206995,
+          "end_ms": 207481,
+          "confidence": 0.5
+        },
+        {
+          "word": "touch",
+          "start_ms": 207481,
+          "end_ms": 207967,
+          "confidence": 0.5
+        },
+        {
+          "word": "me!",
+          "start_ms": 207967,
+          "end_ms": 208260,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": true
+    },
+    {
+      "index": 48,
+      "start_ms": 208260,
+      "end_ms": 211400,
+      "text": "Anh vẫn chưa hề quên được quá khứ",
+      "raw_asr_text": "Anh vẫn chưa hề quên được quá khứ",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 208260,
+          "end_ms": 208658,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 208658,
+          "end_ms": 209016,
+          "confidence": 0.5
+        },
+        {
+          "word": "chưa",
+          "start_ms": 209016,
+          "end_ms": 209493,
+          "confidence": 0.5
+        },
+        {
+          "word": "hề",
+          "start_ms": 209493,
+          "end_ms": 209731,
+          "confidence": 0.5
+        },
+        {
+          "word": "quên",
+          "start_ms": 209731,
+          "end_ms": 210208,
+          "confidence": 0.5
+        },
+        {
+          "word": "được",
+          "start_ms": 210208,
+          "end_ms": 210685,
+          "confidence": 0.5
+        },
+        {
+          "word": "quá",
+          "start_ms": 210685,
+          "end_ms": 211043,
+          "confidence": 0.5
+        },
+        {
+          "word": "khứ",
+          "start_ms": 211043,
+          "end_ms": 211400,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 49,
-      "start_ms": 259490,
-      "end_ms": 262020,
-      "text": "Như vậy anh chẳng qua chỉ là",
-      "raw_asr_text": "Như vậy em chẳng qua chẳng thay",
+      "start_ms": 211400,
+      "end_ms": 215200,
+      "text": "Sao vẫn chấp nhận nói lời yêu em",
+      "raw_asr_text": "Sao vẫn chấp nhận nói lời yêu em",
       "words": [
         {
-          "word": "Như",
-          "start_ms": 259490,
-          "end_ms": 260220,
-          "confidence": 0.39570005470886827
+          "word": "Sao",
+          "start_ms": 211400,
+          "end_ms": 211891,
+          "confidence": 0.5
         },
         {
-          "word": "vậy",
-          "start_ms": 260220,
-          "end_ms": 260400,
-          "confidence": 0.18461363017559052
+          "word": "vẫn",
+          "start_ms": 211891,
+          "end_ms": 212342,
+          "confidence": 0.5
         },
         {
-          "word": "anh",
-          "start_ms": 260400,
-          "end_ms": 260740,
-          "confidence": 0.016185283660888672
+          "word": "chấp",
+          "start_ms": 212342,
+          "end_ms": 212944,
+          "confidence": 0.5
         },
         {
-          "word": "chẳng",
-          "start_ms": 260740,
-          "end_ms": 261060,
-          "confidence": 0.7369487509131432
+          "word": "nhận",
+          "start_ms": 212944,
+          "end_ms": 213546,
+          "confidence": 0.5
         },
         {
-          "word": "qua",
-          "start_ms": 261060,
-          "end_ms": 261400,
-          "confidence": 0.42560553550720215
+          "word": "nói",
+          "start_ms": 213546,
+          "end_ms": 213997,
+          "confidence": 0.5
         },
         {
-          "word": "chỉ",
-          "start_ms": 261400,
-          "end_ms": 261780,
-          "confidence": 0.00023919844534248114
+          "word": "lời",
+          "start_ms": 213997,
+          "end_ms": 214448,
+          "confidence": 0.5
         },
         {
-          "word": "là",
-          "start_ms": 261780,
-          "end_ms": 262020,
-          "confidence": 0.17066818475723267
+          "word": "yêu",
+          "start_ms": 214448,
+          "end_ms": 214899,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 214899,
+          "end_ms": 215200,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 76.61,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 50,
-      "start_ms": 262020,
-      "end_ms": 266720,
-      "text": "Giờ đây là cái cư sáng này",
-      "raw_asr_text": "Giờ đây là cái cư sáng này",
+      "start_ms": 215220,
+      "end_ms": 218340,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
-          "word": "Giờ",
-          "start_ms": 262020,
-          "end_ms": 262900,
-          "confidence": 0.27375710115302354
+          "word": "Như",
+          "start_ms": 215220,
+          "end_ms": 215540,
+          "confidence": 0.5
         },
         {
-          "word": "đây",
-          "start_ms": 262900,
-          "end_ms": 263380,
-          "confidence": 0.40191641449928284
+          "word": "vậy",
+          "start_ms": 215540,
+          "end_ms": 215820,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 215820,
+          "end_ms": 216007,
+          "confidence": 0.5
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 216007,
+          "end_ms": 216474,
+          "confidence": 0.5
+        },
+        {
+          "word": "qua",
+          "start_ms": 216474,
+          "end_ms": 216754,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 216754,
+          "end_ms": 217034,
+          "confidence": 0.5
         },
         {
           "word": "là",
-          "start_ms": 263380,
-          "end_ms": 263800,
-          "confidence": 0.36461156606674194
+          "start_ms": 217034,
+          "end_ms": 217221,
+          "confidence": 0.5
         },
         {
-          "word": "cái",
-          "start_ms": 263800,
-          "end_ms": 264120,
-          "confidence": 0.051161449402570724
+          "word": "người",
+          "start_ms": 217221,
+          "end_ms": 217688,
+          "confidence": 0.5
         },
         {
-          "word": "cư",
-          "start_ms": 264120,
-          "end_ms": 264500,
-          "confidence": 0.00019012167467735708
+          "word": "thay",
+          "start_ms": 217688,
+          "end_ms": 218061,
+          "confidence": 0.5
         },
         {
-          "word": "sáng",
-          "start_ms": 264500,
-          "end_ms": 265180,
-          "confidence": 0.4987349696457386
-        },
-        {
-          "word": "này",
-          "start_ms": 266360,
-          "end_ms": 266720,
-          "confidence": 0.32661736011505127
+          "word": "thế",
+          "start_ms": 218061,
+          "end_ms": 218340,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 66.26,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 51,
-      "start_ms": 266720,
-      "end_ms": 268920,
-      "text": "trên con đường của đôi ta",
-      "raw_asr_text": "Trên con đường của đôi ta",
+      "start_ms": 218340,
+      "end_ms": 221280,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
       "words": [
         {
-          "word": "trên",
-          "start_ms": 266720,
-          "end_ms": 267060,
-          "confidence": 0.0038799491139798192
+          "word": "Như",
+          "start_ms": 218340,
+          "end_ms": 218644,
+          "confidence": 0.5
         },
         {
-          "word": "con",
-          "start_ms": 267060,
-          "end_ms": 267260,
-          "confidence": 0.5041999220848083
+          "word": "vậy",
+          "start_ms": 218644,
+          "end_ms": 218908,
+          "confidence": 0.5
         },
         {
-          "word": "đường",
-          "start_ms": 267260,
-          "end_ms": 267600,
-          "confidence": 0.9412074685096741
+          "word": "em",
+          "start_ms": 218908,
+          "end_ms": 219084,
+          "confidence": 0.5
         },
         {
-          "word": "của",
-          "start_ms": 267600,
-          "end_ms": 268020,
-          "confidence": 0.07868441939353943
+          "word": "chẳng",
+          "start_ms": 219084,
+          "end_ms": 219523,
+          "confidence": 0.5
         },
         {
-          "word": "đôi",
-          "start_ms": 268020,
-          "end_ms": 268460,
-          "confidence": 0.9002289175987244
+          "word": "qua",
+          "start_ms": 219523,
+          "end_ms": 219787,
+          "confidence": 0.5
         },
         {
-          "word": "ta",
-          "start_ms": 268460,
-          "end_ms": 268920,
-          "confidence": 0.0012076688981323969
+          "word": "chỉ",
+          "start_ms": 219787,
+          "end_ms": 220051,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 220051,
+          "end_ms": 220227,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 220227,
+          "end_ms": 220666,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 220666,
+          "end_ms": 221018,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 221018,
+          "end_ms": 221280,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 100.0,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 52,
-      "start_ms": 268920,
-      "end_ms": 271920,
-      "text": "Trời xanh bỗng có một đám mây",
-      "raw_asr_text": "Vậy trời xanh mông của một nắng mây",
+      "start_ms": 221280,
+      "end_ms": 223880,
+      "text": "Giờ đây anh đang tay nắm tay ai",
+      "raw_asr_text": "Giờ đây anh đang tay nắm tay ai",
       "words": [
         {
-          "word": "Trời",
-          "start_ms": 268920,
-          "end_ms": 269280,
-          "confidence": 0.38023461076954845
+          "word": "Giờ",
+          "start_ms": 221280,
+          "end_ms": 221640,
+          "confidence": 0.5
         },
         {
-          "word": "xanh",
-          "start_ms": 269280,
-          "end_ms": 270180,
-          "confidence": 0.5873339623212814
+          "word": "đây",
+          "start_ms": 221640,
+          "end_ms": 221960,
+          "confidence": 0.5
         },
         {
-          "word": "bỗng",
-          "start_ms": 270180,
-          "end_ms": 270520,
-          "confidence": 0.3460506663347284
+          "word": "anh",
+          "start_ms": 221960,
+          "end_ms": 222280,
+          "confidence": 0.5
         },
         {
-          "word": "có",
-          "start_ms": 270520,
-          "end_ms": 270760,
-          "confidence": 0.022070737555623055
+          "word": "đang",
+          "start_ms": 222280,
+          "end_ms": 222707,
+          "confidence": 0.5
         },
         {
-          "word": "một",
-          "start_ms": 270760,
-          "end_ms": 271060,
-          "confidence": 0.4409867525100708
+          "word": "tay",
+          "start_ms": 222707,
+          "end_ms": 223027,
+          "confidence": 0.5
         },
         {
-          "word": "đám",
-          "start_ms": 271060,
-          "end_ms": 271420,
-          "confidence": 0.052912653191015124
+          "word": "nắm",
+          "start_ms": 223027,
+          "end_ms": 223347,
+          "confidence": 0.5
         },
         {
-          "word": "mây",
-          "start_ms": 271420,
-          "end_ms": 271920,
-          "confidence": 0.505727656185627
+          "word": "tay",
+          "start_ms": 223347,
+          "end_ms": 223667,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 223667,
+          "end_ms": 223880,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 74.21,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 53,
-      "start_ms": 271920,
-      "end_ms": 273640,
-      "text": "Đêm chưa đưa cứ vào",
-      "raw_asr_text": "Đêm chưa đưa cứ vào",
+      "start_ms": 223880,
+      "end_ms": 227720,
+      "text": "Vui cười sáng nay trên con đường của đôi ta",
+      "raw_asr_text": "Vui cười sáng nay trên con đường của đôi ta",
       "words": [
         {
-          "word": "Đêm",
-          "start_ms": 271920,
-          "end_ms": 272200,
-          "confidence": 0.0632344800978899
+          "word": "Vui",
+          "start_ms": 223880,
+          "end_ms": 224255,
+          "confidence": 0.5
         },
         {
-          "word": "chưa",
-          "start_ms": 272200,
-          "end_ms": 272440,
-          "confidence": 0.06173992156982422
+          "word": "cười",
+          "start_ms": 224255,
+          "end_ms": 224702,
+          "confidence": 0.5
         },
         {
-          "word": "đưa",
-          "start_ms": 272440,
-          "end_ms": 272740,
-          "confidence": 0.5584101378917694
+          "word": "sáng",
+          "start_ms": 224702,
+          "end_ms": 225149,
+          "confidence": 0.5
         },
         {
-          "word": "cứ",
-          "start_ms": 272740,
-          "end_ms": 273060,
-          "confidence": 0.8291923999786377
+          "word": "nay",
+          "start_ms": 225149,
+          "end_ms": 225484,
+          "confidence": 0.5
         },
         {
-          "word": "vào",
-          "start_ms": 273060,
-          "end_ms": 273640,
-          "confidence": 0.3570060133934021
+          "word": "trên",
+          "start_ms": 225484,
+          "end_ms": 225931,
+          "confidence": 0.5
+        },
+        {
+          "word": "con",
+          "start_ms": 225931,
+          "end_ms": 226266,
+          "confidence": 0.5
+        },
+        {
+          "word": "đường",
+          "start_ms": 226266,
+          "end_ms": 226825,
+          "confidence": 0.5
+        },
+        {
+          "word": "của",
+          "start_ms": 226825,
+          "end_ms": 227160,
+          "confidence": 0.5
+        },
+        {
+          "word": "đôi",
+          "start_ms": 227160,
+          "end_ms": 227495,
+          "confidence": 0.5
+        },
+        {
+          "word": "ta",
+          "start_ms": 227495,
+          "end_ms": 227720,
+          "confidence": 0.5
         }
       ],
-      "source": "asr",
-      "match_score": 67.89,
-      "matched_track": "",
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     },
     {
       "index": 54,
-      "start_ms": 273640,
-      "end_ms": 276440,
-      "text": "vây tâm trạng tối tăm giữa vực thẳm",
-      "raw_asr_text": "Mấy cơn trạng tối phong giữa vực hẳn",
+      "start_ms": 227720,
+      "end_ms": 230800,
+      "text": "Trời xanh bỗng có một đám mây đen trêu đùa",
+      "raw_asr_text": "Trời xanh bỗng có một đám mây đen trêu đùa",
       "words": [
         {
-          "word": "vây",
-          "start_ms": 273640,
-          "end_ms": 273940,
-          "confidence": 0.15034939569886774
+          "word": "Trời",
+          "start_ms": 227720,
+          "end_ms": 228128,
+          "confidence": 0.5
         },
         {
-          "word": "tâm",
-          "start_ms": 273940,
-          "end_ms": 274140,
-          "confidence": 0.01734082976511786
+          "word": "xanh",
+          "start_ms": 228128,
+          "end_ms": 228496,
+          "confidence": 0.5
         },
         {
-          "word": "trạng",
-          "start_ms": 274140,
-          "end_ms": 274540,
-          "confidence": 0.39542213232198264
+          "word": "bỗng",
+          "start_ms": 228496,
+          "end_ms": 228864,
+          "confidence": 0.5
         },
         {
-          "word": "tối",
-          "start_ms": 274540,
-          "end_ms": 274860,
-          "confidence": 0.03606997596943984
+          "word": "có",
+          "start_ms": 228864,
+          "end_ms": 229048,
+          "confidence": 0.5
         },
         {
-          "word": "tăm",
-          "start_ms": 274860,
-          "end_ms": 275300,
-          "confidence": 0.006029610260156915
+          "word": "một",
+          "start_ms": 229048,
+          "end_ms": 229324,
+          "confidence": 0.5
         },
         {
-          "word": "giữa",
-          "start_ms": 275300,
-          "end_ms": 275780,
-          "confidence": 0.5469708740711212
+          "word": "đám",
+          "start_ms": 229324,
+          "end_ms": 229600,
+          "confidence": 0.5
         },
         {
-          "word": "vực",
-          "start_ms": 275780,
-          "end_ms": 276120,
-          "confidence": 0.2831698036752641
+          "word": "mây",
+          "start_ms": 229600,
+          "end_ms": 229876,
+          "confidence": 0.5
         },
         {
-          "word": "thẳm",
-          "start_ms": 276120,
-          "end_ms": 276440,
-          "confidence": 0.2503423489013585
+          "word": "đen",
+          "start_ms": 229876,
+          "end_ms": 230152,
+          "confidence": 0.5
+        },
+        {
+          "word": "trêu",
+          "start_ms": 230152,
+          "end_ms": 230520,
+          "confidence": 0.5
+        },
+        {
+          "word": "đùa",
+          "start_ms": 230520,
+          "end_ms": 230800,
+          "confidence": 0.5
         }
       ],
       "source": "reference_verified",
-      "match_score": 71.92,
-      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Orinn",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 55,
+      "start_ms": 230810,
+      "end_ms": 234580,
+      "text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "raw_asr_text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "words": [
+        {
+          "word": "Cứ",
+          "start_ms": 230810,
+          "end_ms": 231076,
+          "confidence": 0.5
+        },
+        {
+          "word": "bao",
+          "start_ms": 231076,
+          "end_ms": 231415,
+          "confidence": 0.5
+        },
+        {
+          "word": "vây",
+          "start_ms": 231415,
+          "end_ms": 231754,
+          "confidence": 0.5
+        },
+        {
+          "word": "tâm",
+          "start_ms": 231754,
+          "end_ms": 232093,
+          "confidence": 0.5
+        },
+        {
+          "word": "trạng",
+          "start_ms": 232093,
+          "end_ms": 232658,
+          "confidence": 0.5
+        },
+        {
+          "word": "tối",
+          "start_ms": 232658,
+          "end_ms": 232997,
+          "confidence": 0.5
+        },
+        {
+          "word": "tăm",
+          "start_ms": 232997,
+          "end_ms": 233336,
+          "confidence": 0.5
+        },
+        {
+          "word": "giữa",
+          "start_ms": 233336,
+          "end_ms": 233788,
+          "confidence": 0.5
+        },
+        {
+          "word": "vực",
+          "start_ms": 233788,
+          "end_ms": 234127,
+          "confidence": 0.5
+        },
+        {
+          "word": "thẳm",
+          "start_ms": 234127,
+          "end_ms": 234580,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 56,
+      "start_ms": 234640,
+      "end_ms": 238500,
+      "text": "Anh vẫn chưa hề quên được ai đó",
+      "raw_asr_text": "Anh vẫn chưa hề quên được ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 234640,
+          "end_ms": 235158,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 235158,
+          "end_ms": 235636,
+          "confidence": 0.5
+        },
+        {
+          "word": "chưa",
+          "start_ms": 235636,
+          "end_ms": 236273,
+          "confidence": 0.5
+        },
+        {
+          "word": "hề",
+          "start_ms": 236273,
+          "end_ms": 236591,
+          "confidence": 0.5
+        },
+        {
+          "word": "quên",
+          "start_ms": 236591,
+          "end_ms": 237228,
+          "confidence": 0.5
+        },
+        {
+          "word": "được",
+          "start_ms": 237228,
+          "end_ms": 237865,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 237865,
+          "end_ms": 238183,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 238183,
+          "end_ms": 238500,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 57,
+      "start_ms": 238520,
+      "end_ms": 242300,
+      "text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "raw_asr_text": "Anh vẫn đang vẫn còn nhớ về ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 238520,
+          "end_ms": 239009,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 239009,
+          "end_ms": 239458,
+          "confidence": 0.5
+        },
+        {
+          "word": "đang",
+          "start_ms": 239458,
+          "end_ms": 240056,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 240056,
+          "end_ms": 240505,
+          "confidence": 0.5
+        },
+        {
+          "word": "còn",
+          "start_ms": 240505,
+          "end_ms": 240954,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 240954,
+          "end_ms": 241403,
+          "confidence": 0.5
+        },
+        {
+          "word": "về",
+          "start_ms": 241403,
+          "end_ms": 241702,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 241702,
+          "end_ms": 242001,
+          "confidence": 0.5
+        },
+        {
+          "word": "đó",
+          "start_ms": 242001,
+          "end_ms": 242300,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 58,
+      "start_ms": 242310,
+      "end_ms": 245550,
+      "text": "Babe, please don't, don't hold me!",
+      "raw_asr_text": "Babe, please don't, don't hold me!",
+      "words": [
+        {
+          "word": "Babe,",
+          "start_ms": 242310,
+          "end_ms": 242902,
+          "confidence": 0.5
+        },
+        {
+          "word": "please",
+          "start_ms": 242902,
+          "end_ms": 243564,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 243564,
+          "end_ms": 244226,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't",
+          "start_ms": 244226,
+          "end_ms": 244778,
+          "confidence": 0.5
+        },
+        {
+          "word": "hold",
+          "start_ms": 244778,
+          "end_ms": 245219,
+          "confidence": 0.5
+        },
+        {
+          "word": "me!",
+          "start_ms": 245219,
+          "end_ms": 245550,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": true
+    },
+    {
+      "index": 59,
+      "start_ms": 245760,
+      "end_ms": 249220,
+      "text": "Babe, please don't, don't, don't touch me!",
+      "raw_asr_text": "Babe, please don't, don't, don't touch me!",
+      "words": [
+        {
+          "word": "Babe,",
+          "start_ms": 245760,
+          "end_ms": 246275,
+          "confidence": 0.5
+        },
+        {
+          "word": "please",
+          "start_ms": 246275,
+          "end_ms": 246845,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 246845,
+          "end_ms": 247415,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't,",
+          "start_ms": 247415,
+          "end_ms": 247985,
+          "confidence": 0.5
+        },
+        {
+          "word": "don't",
+          "start_ms": 247985,
+          "end_ms": 248460,
+          "confidence": 0.5
+        },
+        {
+          "word": "touch",
+          "start_ms": 248460,
+          "end_ms": 248935,
+          "confidence": 0.5
+        },
+        {
+          "word": "me!",
+          "start_ms": 248935,
+          "end_ms": 249220,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": true
+    },
+    {
+      "index": 60,
+      "start_ms": 249240,
+      "end_ms": 252300,
+      "text": "Anh vẫn chưa hề quên được quá khứ",
+      "raw_asr_text": "Anh vẫn chưa hề quên được quá khứ",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 249240,
+          "end_ms": 249628,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 249628,
+          "end_ms": 249976,
+          "confidence": 0.5
+        },
+        {
+          "word": "chưa",
+          "start_ms": 249976,
+          "end_ms": 250441,
+          "confidence": 0.5
+        },
+        {
+          "word": "hề",
+          "start_ms": 250441,
+          "end_ms": 250673,
+          "confidence": 0.5
+        },
+        {
+          "word": "quên",
+          "start_ms": 250673,
+          "end_ms": 251138,
+          "confidence": 0.5
+        },
+        {
+          "word": "được",
+          "start_ms": 251138,
+          "end_ms": 251603,
+          "confidence": 0.5
+        },
+        {
+          "word": "quá",
+          "start_ms": 251603,
+          "end_ms": 251951,
+          "confidence": 0.5
+        },
+        {
+          "word": "khứ",
+          "start_ms": 251951,
+          "end_ms": 252300,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 61,
+      "start_ms": 252310,
+      "end_ms": 255600,
+      "text": "Sao vẫn chấp nhận nói lời yêu em",
+      "raw_asr_text": "Sao vẫn chấp nhận nói lời yêu em",
+      "words": [
+        {
+          "word": "Sao",
+          "start_ms": 252310,
+          "end_ms": 252740,
+          "confidence": 0.5
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 252740,
+          "end_ms": 253130,
+          "confidence": 0.5
+        },
+        {
+          "word": "chấp",
+          "start_ms": 253130,
+          "end_ms": 253650,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhận",
+          "start_ms": 253650,
+          "end_ms": 254170,
+          "confidence": 0.5
+        },
+        {
+          "word": "nói",
+          "start_ms": 254170,
+          "end_ms": 254560,
+          "confidence": 0.5
+        },
+        {
+          "word": "lời",
+          "start_ms": 254560,
+          "end_ms": 254950,
+          "confidence": 0.5
+        },
+        {
+          "word": "yêu",
+          "start_ms": 254950,
+          "end_ms": 255340,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 255340,
+          "end_ms": 255600,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 62,
+      "start_ms": 255610,
+      "end_ms": 259480,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "words": [
+        {
+          "word": "Như",
+          "start_ms": 255610,
+          "end_ms": 255998,
+          "confidence": 0.5
+        },
+        {
+          "word": "vậy",
+          "start_ms": 255998,
+          "end_ms": 256346,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 256346,
+          "end_ms": 256578,
+          "confidence": 0.5
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 256578,
+          "end_ms": 257158,
+          "confidence": 0.5
+        },
+        {
+          "word": "qua",
+          "start_ms": 257158,
+          "end_ms": 257506,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 257506,
+          "end_ms": 257854,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 257854,
+          "end_ms": 258086,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 258086,
+          "end_ms": 258666,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 258666,
+          "end_ms": 259130,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 259130,
+          "end_ms": 259480,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 63,
+      "start_ms": 259480,
+      "end_ms": 262420,
+      "text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "raw_asr_text": "Như vậy em chẳng qua chỉ là người thay thế",
+      "words": [
+        {
+          "word": "Như",
+          "start_ms": 259480,
+          "end_ms": 259784,
+          "confidence": 0.5
+        },
+        {
+          "word": "vậy",
+          "start_ms": 259784,
+          "end_ms": 260048,
+          "confidence": 0.5
+        },
+        {
+          "word": "em",
+          "start_ms": 260048,
+          "end_ms": 260224,
+          "confidence": 0.5
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 260224,
+          "end_ms": 260663,
+          "confidence": 0.5
+        },
+        {
+          "word": "qua",
+          "start_ms": 260663,
+          "end_ms": 260927,
+          "confidence": 0.5
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 260927,
+          "end_ms": 261191,
+          "confidence": 0.5
+        },
+        {
+          "word": "là",
+          "start_ms": 261191,
+          "end_ms": 261367,
+          "confidence": 0.5
+        },
+        {
+          "word": "người",
+          "start_ms": 261367,
+          "end_ms": 261806,
+          "confidence": 0.5
+        },
+        {
+          "word": "thay",
+          "start_ms": 261806,
+          "end_ms": 262158,
+          "confidence": 0.5
+        },
+        {
+          "word": "thế",
+          "start_ms": 262158,
+          "end_ms": 262420,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 64,
+      "start_ms": 262440,
+      "end_ms": 265520,
+      "text": "Giờ đây anh đang tay nắm tay ai",
+      "raw_asr_text": "Giờ đây anh đang tay nắm tay ai",
+      "words": [
+        {
+          "word": "Giờ",
+          "start_ms": 262440,
+          "end_ms": 262860,
+          "confidence": 0.5
+        },
+        {
+          "word": "đây",
+          "start_ms": 262860,
+          "end_ms": 263240,
+          "confidence": 0.5
+        },
+        {
+          "word": "anh",
+          "start_ms": 263240,
+          "end_ms": 263620,
+          "confidence": 0.5
+        },
+        {
+          "word": "đang",
+          "start_ms": 263620,
+          "end_ms": 264127,
+          "confidence": 0.5
+        },
+        {
+          "word": "tay",
+          "start_ms": 264127,
+          "end_ms": 264507,
+          "confidence": 0.5
+        },
+        {
+          "word": "nắm",
+          "start_ms": 264507,
+          "end_ms": 264887,
+          "confidence": 0.5
+        },
+        {
+          "word": "tay",
+          "start_ms": 264887,
+          "end_ms": 265267,
+          "confidence": 0.5
+        },
+        {
+          "word": "ai",
+          "start_ms": 265267,
+          "end_ms": 265520,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 65,
+      "start_ms": 265540,
+      "end_ms": 268900,
+      "text": "Vui cười sáng nay trên con đường của đôi ta",
+      "raw_asr_text": "Vui cười sáng nay trên con đường của đôi ta",
+      "words": [
+        {
+          "word": "Vui",
+          "start_ms": 265540,
+          "end_ms": 265873,
+          "confidence": 0.5
+        },
+        {
+          "word": "cười",
+          "start_ms": 265873,
+          "end_ms": 266264,
+          "confidence": 0.5
+        },
+        {
+          "word": "sáng",
+          "start_ms": 266264,
+          "end_ms": 266655,
+          "confidence": 0.5
+        },
+        {
+          "word": "nay",
+          "start_ms": 266655,
+          "end_ms": 266948,
+          "confidence": 0.5
+        },
+        {
+          "word": "trên",
+          "start_ms": 266948,
+          "end_ms": 267339,
+          "confidence": 0.5
+        },
+        {
+          "word": "con",
+          "start_ms": 267339,
+          "end_ms": 267632,
+          "confidence": 0.5
+        },
+        {
+          "word": "đường",
+          "start_ms": 267632,
+          "end_ms": 268120,
+          "confidence": 0.5
+        },
+        {
+          "word": "của",
+          "start_ms": 268120,
+          "end_ms": 268413,
+          "confidence": 0.5
+        },
+        {
+          "word": "đôi",
+          "start_ms": 268413,
+          "end_ms": 268706,
+          "confidence": 0.5
+        },
+        {
+          "word": "ta",
+          "start_ms": 268706,
+          "end_ms": 268900,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 66,
+      "start_ms": 268910,
+      "end_ms": 272350,
+      "text": "Trời xanh bỗng có một đám mây đen trêu đùa",
+      "raw_asr_text": "Trời xanh bỗng có một đám mây đen trêu đùa",
+      "words": [
+        {
+          "word": "Trời",
+          "start_ms": 268910,
+          "end_ms": 269362,
+          "confidence": 0.5
+        },
+        {
+          "word": "xanh",
+          "start_ms": 269362,
+          "end_ms": 269774,
+          "confidence": 0.5
+        },
+        {
+          "word": "bỗng",
+          "start_ms": 269774,
+          "end_ms": 270186,
+          "confidence": 0.5
+        },
+        {
+          "word": "có",
+          "start_ms": 270186,
+          "end_ms": 270392,
+          "confidence": 0.5
+        },
+        {
+          "word": "một",
+          "start_ms": 270392,
+          "end_ms": 270701,
+          "confidence": 0.5
+        },
+        {
+          "word": "đám",
+          "start_ms": 270701,
+          "end_ms": 271010,
+          "confidence": 0.5
+        },
+        {
+          "word": "mây",
+          "start_ms": 271010,
+          "end_ms": 271319,
+          "confidence": 0.5
+        },
+        {
+          "word": "đen",
+          "start_ms": 271319,
+          "end_ms": 271628,
+          "confidence": 0.5
+        },
+        {
+          "word": "trêu",
+          "start_ms": 271628,
+          "end_ms": 272040,
+          "confidence": 0.5
+        },
+        {
+          "word": "đùa",
+          "start_ms": 272040,
+          "end_ms": 272350,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
+      "is_english": false
+    },
+    {
+      "index": 67,
+      "start_ms": 272360,
+      "end_ms": 276680,
+      "text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "raw_asr_text": "Cứ bao vây tâm trạng tối tăm giữa vực thẳm",
+      "words": [
+        {
+          "word": "Cứ",
+          "start_ms": 272360,
+          "end_ms": 272659,
+          "confidence": 0.5
+        },
+        {
+          "word": "bao",
+          "start_ms": 272659,
+          "end_ms": 273048,
+          "confidence": 0.5
+        },
+        {
+          "word": "vây",
+          "start_ms": 273048,
+          "end_ms": 273437,
+          "confidence": 0.5
+        },
+        {
+          "word": "tâm",
+          "start_ms": 273437,
+          "end_ms": 273826,
+          "confidence": 0.5
+        },
+        {
+          "word": "trạng",
+          "start_ms": 273826,
+          "end_ms": 274474,
+          "confidence": 0.5
+        },
+        {
+          "word": "tối",
+          "start_ms": 274474,
+          "end_ms": 274863,
+          "confidence": 0.5
+        },
+        {
+          "word": "tăm",
+          "start_ms": 274863,
+          "end_ms": 275252,
+          "confidence": 0.5
+        },
+        {
+          "word": "giữa",
+          "start_ms": 275252,
+          "end_ms": 275771,
+          "confidence": 0.5
+        },
+        {
+          "word": "vực",
+          "start_ms": 275771,
+          "end_ms": 276160,
+          "confidence": 0.5
+        },
+        {
+          "word": "thẳm",
+          "start_ms": 276160,
+          "end_ms": 276680,
+          "confidence": 0.5
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 99.5,
+      "matched_track": "Anh Chỉ Là Người Thay Thế (House Remix) - Mr. Siro / Orinn",
       "is_english": false
     }
   ]

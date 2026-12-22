@@ -10,7 +10,9 @@ from typing import Any, Callable
 
 from unidecode import unidecode
 
+from ..runtime_env import ensure_runtime_env
 from ..transpiler.code_transpiler import build_project_json, export_lrc, export_srt
+from ..transpiler.jizura_bridge import project_json_to_jizura
 from .align_and_beat import align_verified_lyrics, analyze_beats
 from .ingest import ingest_media
 from .lyrics_verifier import extract_and_verify_lyrics
@@ -19,11 +21,18 @@ from .separate import separate_vocals
 logger = logging.getLogger(__name__)
 
 ProgressCallback = Callable[[str, int, str], None]
+CancelCheckCallback = Callable[[], bool]
+
+
+class JobCancelledError(RuntimeError):
+    """Raised when an active studio pipeline job is cancelled by the user."""
 
 
 def slugify_project_id(text: str) -> str:
     asc = unidecode(text or "song").lower()
     asc = re.sub(r"[^a-z0-9]+", "-", asc).strip("-")
+    if asc in {"", "upload", "raw", "audio", "master-audio"}:
+        asc = "track"
     slug = asc[:36].strip("-") or "song"
     stamp = time.strftime("%H%M%S")
     return f"{slug}-{stamp}"
@@ -42,33 +51,43 @@ def run_analyze_pipeline(
     whisper_model_size: str = "large-v3-turbo",
     language_hint: str | None = None,
     skip_separation: bool = False,
-    use_stable_ts: bool = True,
+    use_stable_ts: bool = False,
     trim_start_sec: float = 0.0,
     trim_duration_sec: float | None = None,
+    title_hint: str = "",
+    artist_hint: str = "",
     on_progress: ProgressCallback | None = None,
+    cancel_check: CancelCheckCallback | None = None,
 ) -> dict[str, Any]:
     """Run complete URL/file -> Demucs -> Whisper -> LRCLIB/iTunes verify -> stable-ts align -> Beat -> Code AST pipeline."""
+    ensure_runtime_env()
 
     def report(stage: str, pct: int, msg: str) -> None:
+        if cancel_check and cancel_check():
+            raise JobCancelledError("Đã hủy tác vụ theo yêu cầu người dùng.")
         logger.info("[%s %d%%] %s", stage, pct, msg)
         if on_progress:
             on_progress(stage, pct, msg)
 
-    pid = project_id or slugify_project_id(Path(source).stem if not source.startswith("http") else "track")
+    base_name = title_hint.strip() or (Path(source).stem if not source.startswith("http") else "track")
+    pid = project_id or slugify_project_id(base_name)
     project_dir = projects_root / pid
     project_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Media Ingestion
-    report("ingest", 8, "Downloading media and extracting 48kHz master audio...")
+    report("ingest", 8, "[1/6] Đang tải/chuẩn bị âm thanh chuẩn 48kHz...")
     media_info = ingest_media(
         source,
         project_dir,
         trim_start_sec=trim_start_sec,
         trim_duration_sec=trim_duration_sec,
+        title_hint=title_hint,
+        artist_hint=artist_hint,
     )
 
-    # Update generic project folder metadata without renaming mid-flight
-    report("separate", 22, "Isolating vocals and instrumental stems (Demucs htdemucs)...")
+    # 2. Vocal Isolation
+    stem_label = "bỏ qua tách nhạc (--fast)" if skip_separation else "Demucs htdemucs (GPU/CPU)"
+    report("separate", 20, f"[2/6] Đang tách giọng hát & nhạc nền ({stem_label})...")
     vocals_wav, no_vocals_wav = separate_vocals(
         master_wav=Path(media_info.master_audio_path),
         cache_dir=cache_dir,
@@ -76,33 +95,42 @@ def run_analyze_pipeline(
         skip_separation=skip_separation,
     )
 
-    # 2. Extract lyrics & cross-verify against public databases
-    report("verify", 45, "Transcribing isolated vocals & cross-checking reference lyrics...")
+    # 3. Extract lyrics & cross-verify against public databases
+    report("verify", 34, "[3/6] Đang nhận diện giọng hát Whisper & đối chiếu lời chuẩn LRCLIB/iTunes...")
     verified, whisper_model = extract_and_verify_lyrics(
         vocals_wav=vocals_wav,
         meta=media_info,
         manual_lyrics_path=manual_lyrics_path,
         model_size=whisper_model_size,
         language=language_hint,
+        on_progress=report,
     )
-    # Free heavy Whisper model RAM before loading stable-ts aligner
+    # Free heavy Whisper model RAM & CUDA pool before loading stable-ts aligner
     del whisper_model
     gc.collect()
+    try:
+        import torch
 
-    # 3. Windowed Forced Alignment + Vocal Onset Snap
-    report("align", 70, "Running forced alignment & snapping to vocal onsets...")
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+    # 4. Windowed Forced Alignment + Vocal Onset Snap
+    report("align", 72, "[4/6] Đang căn khớp từng từ theo âm tiết hát (Forced Alignment)...")
     aligned_segments = align_verified_lyrics(
         vocals_wav=vocals_wav,
         verified_segments=verified.segments,
         duration_ms=media_info.duration_ms,
         language=verified.language,
         use_stable_ts=use_stable_ts,
+        on_progress=report,
     )
     verified.segments = aligned_segments
     gc.collect()
 
-    # 4. Multiband Beat & Bass-Drop Analysis
-    report("beats", 85, "Analyzing multiband beat grid & bass-drop energy envelope...")
+    # 5. Multiband Beat & Bass-Drop Analysis
+    report("beats", 86, "[5/6] Đang phân tích BPM, lưới nhịp & phổ năng lượng Bass-Drop...")
     beats = analyze_beats(
         no_vocals_wav=no_vocals_wav,
         master_wav=Path(media_info.master_audio_path),
@@ -110,8 +138,16 @@ def run_analyze_pipeline(
         duration_ms=media_info.duration_ms,
     )
 
-    # 5. Transpile to Lyrics Code AST & Save Single Source of Truth
-    report("transpile", 94, "Transpiling verified lyrics into beat-locked code AST...")
+    # 6. Transpile to Lyrics Code AST + JIZURA Project & Save Single Source of Truth
+    report("transpile", 95, "[6/6] Đang biên dịch JIZURA Motion & Lyrics Code 3D...")
+    existing_fx_cfg: dict[str, Any] | None = None
+    existing_pj = project_dir / "project.json"
+    if existing_pj.exists():
+        try:
+            existing_fx_cfg = (json.loads(existing_pj.read_text(encoding="utf-8")).get("meta") or {}).get("fxConfig")
+        except Exception:
+            existing_fx_cfg = None
+
     project_json = build_project_json(
         project_id=pid,
         meta=media_info,
@@ -121,6 +157,7 @@ def run_analyze_pipeline(
         preset=preset,
         aspect=aspect,
         fps=fps,
+        fx_config=existing_fx_cfg,
     )
 
     (project_dir / "verification_report.json").write_text(
@@ -131,6 +168,16 @@ def run_analyze_pipeline(
         json.dumps(project_json, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    existing_jz: dict[str, Any] | None = None
+    jp_path = project_dir / "jizura_project.json"
+    if jp_path.exists():
+        try:
+            existing_jz = json.loads(jp_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_jz = None
+    jz_data = project_json_to_jizura(project_json, existing_jizura=existing_jz, refresh_lyrics=True)
+    jp_path.write_text(json.dumps(jz_data, ensure_ascii=False, indent=2), encoding="utf-8")
+
     (project_dir / "lyrics_verified.lrc").write_text(export_lrc(verified.segments), encoding="utf-8")
     (project_dir / "lyrics_verified.srt").write_text(export_srt(verified.segments), encoding="utf-8")
     (project_dir / "stems.json").write_text(
@@ -138,5 +185,9 @@ def run_analyze_pipeline(
         encoding="utf-8",
     )
 
-    report("done", 100, f"Ready! {verified.verified_line_count}/{verified.total_line_count} lines verified ({verified.overall_confidence:.1f}% confidence), BPM={beats.bpm}")
+    report(
+        "done",
+        100,
+        f"Hoàn tất! Đã xác thực {verified.verified_line_count}/{verified.total_line_count} dòng ({verified.overall_confidence:.1f}% tin cậy), BPM={beats.bpm}",
+    )
     return project_json

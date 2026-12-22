@@ -93,7 +93,9 @@ if not errorlevel 1 (
 echo [5/5] Installing frontend packages ^& setting up SEEK2MP4 engine...
 call npm --prefix frontend install || exit /b 1
 call npx --prefix frontend seek2mp4 setup --apply-gpu-pref || call npx --prefix frontend seek2mp4 setup || echo [WARN] seek2mp4 setup skipped (will fallback to Remotion)
+".venv\Scripts\python.exe" jizura_core\build_web.py --emit-engine || exit /b 1
 call npm --prefix frontend run build || exit /b 1
+".venv\Scripts\python.exe" jizura_core\build_web.py --emit-pages --check || exit /b 1
 node frontend\scripts\render.mjs bundle || echo [WARN] Remotion bundle pre-warm skipped (will bundle on first render)
 
 echo.
