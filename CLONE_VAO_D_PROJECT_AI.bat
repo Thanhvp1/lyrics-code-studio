@@ -3,11 +3,11 @@ chcp 65001 >nul
 setlocal enabledelayedexpansion
 
 set "REPO_URL=https://github.com/Thanhvp1/lyrics-code-studio.git"
-set "TARGET_ROOT=D:\01. Project AI"
+set "TARGET_ROOT=D:\01. Project AI\Repo"
 set "TARGET_DIR=%TARGET_ROOT%\lyrics-code-studio"
 
 echo ================================================================
-echo   Lyrics Code Studio V3 — Clone / Update vao D:\01. Project AI
+echo   Lyrics Code Studio V3 — Clone / Update vao D:\01. Project AI\Repo
 echo ================================================================
 echo.
 
