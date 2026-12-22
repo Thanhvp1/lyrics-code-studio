@@ -109,9 +109,60 @@ def clean_song_title(raw: str) -> str:
     return s
 
 
+_HOMOGLYPH_TRANS = str.maketrans({
+    "\u0443": "y", "\u0423": "Y",
+    "\u03f9": "C", "\u03f2": "c",
+    "\u0421": "C", "\u0441": "c",
+    "\u0405": "S", "\u0455": "s",
+    "\u0456": "i", "\u0406": "I",
+    "\u0430": "a", "\u0410": "A",
+    "\u0435": "e", "\u0415": "E",
+    "\u043e": "o", "\u041e": "O",
+    "\u0440": "p", "\u0420": "P",
+    "\u0445": "x", "\u0425": "X",
+})
+
+
+def sanitize_lyric_homoglyphs(text: str) -> str:
+    """Normalize anti-scrape Cyrillic/Greek lookalike chars to Latin, strip redundant echo parens, and drop ad-lib-only lines."""
+    if not text:
+        return ""
+    out_lines: list[str] = []
+    for raw_ln in text.splitlines():
+        # Preserve LRC timestamp prefix if present
+        ts_prefix = ""
+        m_ts = re.match(r"^((?:\[\d+:\d+(?:[.,]\d+)?\])+)\s*(.*)$", raw_ln)
+        if m_ts:
+            ts_prefix = m_ts.group(1)
+            body = m_ts.group(2)
+        else:
+            body = raw_ln
+        body = unicodedata.normalize("NFC", body).translate(_HOMOGLYPH_TRANS).strip()
+        if not body:
+            if not ts_prefix:
+                out_lines.append("")
+            continue
+        # Drop standalone ad-lib lines like "(YA)" or "(Oh)"
+        if re.fullmatch(r"\([^()]{1,20}\)", body):
+            continue
+        # Strip trailing echo parenthetical when normalized echo text already appears earlier on the line
+        m_echo = re.search(r"\s*\(([^()]{1,35})\)\s*$", body)
+        if m_echo:
+            inner = m_echo.group(1).strip()
+            before = body[: m_echo.start()].strip()
+            norm_inner = unidecode(inner).lower()
+            norm_before = unidecode(before).lower()
+            norm_inner = re.sub(r"[^a-z0-9\s]+", " ", norm_inner).strip()
+            norm_before = re.sub(r"[^a-z0-9\s]+", " ", norm_before).strip()
+            if norm_inner and norm_inner in norm_before:
+                body = before
+        out_lines.append(f"{ts_prefix}{body}" if ts_prefix else body)
+    return "\n".join(out_lines)
+
+
 def normalize_text(text: str, ascii_fold: bool = False, phonetic: bool = False) -> str:
     """Normalize Vietnamese/English lyric text for matching."""
-    s = unicodedata.normalize("NFC", text).lower().strip()
+    s = unicodedata.normalize("NFC", text).translate(_HOMOGLYPH_TRANS).lower().strip()
     # Expand common English contractions nicely
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
     s = re.sub(r"[^\w\sÀ-ỹ']", " ", s)
@@ -616,7 +667,25 @@ def _build_search_queries(meta: MediaInfo, asr_segments: list[LyricSegment]) -> 
             seen.add(key)
             queries.append(clean)
 
-    # 1. Explicit track + artist metadata
+    # 1. Explicit track + artist metadata (including individual parts of "Song A x Song B" mashups)
+    def _add_split_parts(raw_title: str, artist_str: str) -> None:
+        if not raw_title:
+            return
+        parts = [p.strip() for p in re.split(r"\s+(?:x|×|vs\.?|ft\.?)\s+|/", raw_title, flags=re.IGNORECASE) if p.strip()]
+        if len(parts) >= 2:
+            c_artist = clean_song_title(artist_str) if artist_str else ""
+            for part in parts:
+                c_part = clean_song_title(part)
+                if len(c_part) >= 4:
+                    if c_artist:
+                        add(f"{c_part} {c_artist}")
+                    add(c_part)
+
+    if meta.track:
+        _add_split_parts(meta.track, meta.artist)
+    if meta.title:
+        _add_split_parts(meta.title, meta.artist)
+
     if meta.track and meta.artist:
         add(f"{clean_song_title(meta.track)} {clean_song_title(meta.artist)}")
     if meta.track:
@@ -654,8 +723,8 @@ def _query_lrclib(client: httpx.Client, query: str) -> list[ReferenceCandidate]:
         if not isinstance(items, list):
             return out
         for item in items[:6]:
-            plain = str(item.get("plainLyrics") or "").strip()
-            synced = str(item.get("syncedLyrics") or "").strip()
+            plain = sanitize_lyric_homoglyphs(str(item.get("plainLyrics") or "")).strip()
+            synced = sanitize_lyric_homoglyphs(str(item.get("syncedLyrics") or "")).strip()
             if not plain and not synced:
                 continue
             out.append(
@@ -699,14 +768,15 @@ def _query_syncedlyrics(query: str) -> list[ReferenceCandidate]:
 
         res = syncedlyrics.search(query, providers=["Lrclib", "NetEase", "Megalobiz"])
         if res and isinstance(res, str) and len(res.strip()) > 30:
-            has_ts = bool(re.search(r"\[\d+:\d+", res))
+            cleaned_res = sanitize_lyric_homoglyphs(res).strip()
+            has_ts = bool(re.search(r"\[\d+:\d+", cleaned_res))
             return [
                 ReferenceCandidate(
                     source="syncedlyrics",
                     track_name=query,
                     artist_name="",
-                    plain_lyrics="" if has_ts else res.strip(),
-                    synced_lyrics=res.strip() if has_ts else "",
+                    plain_lyrics="" if has_ts else cleaned_res,
+                    synced_lyrics=cleaned_res if has_ts else "",
                 )
             ]
     except Exception as exc:
@@ -727,7 +797,7 @@ def fetch_reference_lyrics(
     queries = _build_search_queries(meta, asr_segments)
 
     if manual_lyrics_path and manual_lyrics_path.exists():
-        text = manual_lyrics_path.read_text(encoding="utf-8", errors="ignore").strip()
+        text = sanitize_lyric_homoglyphs(manual_lyrics_path.read_text(encoding="utf-8", errors="ignore")).strip()
         if text:
             has_ts = bool(re.search(r"\[\d+:\d+", text))
             candidates.append(

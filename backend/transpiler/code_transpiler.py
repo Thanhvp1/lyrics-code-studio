@@ -71,6 +71,13 @@ def derive_song_identifiers(title: str, lang: str = "ts") -> tuple[str, str]:
     # Strip trailing artist suffix like "Không Cảm Xúc - Hồ Quang Hiếu"
     raw = re.split(r"\s+[-–—|]\s+", raw)[0]
     raw = re.sub(r"(remix|vinahouse|official|mv|lyrics?|tiktok|audio|full|hd|4k|cover|ver\.?\s*\w*)", " ", raw, flags=re.IGNORECASE)
+    # Preserve first song name cleanly for "Song A x Song B" mashups
+    mashup_parts = [p.strip() for p in re.split(r"\s+(?:x|×)\s+", raw, flags=re.IGNORECASE) if p.strip()]
+    if len(mashup_parts) >= 2:
+        fn = derive_chapter_function_name(mashup_parts[0], lang=lang)
+        if lang == "py":
+            return f"{fn}_mashup.py", fn
+        return f"{fn}Mashup.ts", fn
     words = [w for w in re.findall(r"[A-Za-zÀ-ỹ0-9]+", raw) if w]
     # Keep last 2 words for long titles ("Anh Chỉ Là Người Thay Thế" -> "thayThe"),
     # and keep all 3 words for crisp 3-word titles ("Không Cảm Xúc" -> "khongCamXuc")
@@ -102,10 +109,10 @@ def derive_chapter_function_name(title: str, lang: str = "ts") -> str:
     words = [w for w in re.findall(r"[A-Za-zÀ-ỹ0-9]+", raw) if w]
     if not words:
         words = ["chapter"]
-    chosen = words if len(words) <= 5 else words[:5]
+    chosen = words if len(words) <= 6 else words[:6]
     if lang == "py":
-        return _to_snake_case(chosen, max_words=5)
-    return _to_camel_case(chosen, max_words=5)
+        return _to_snake_case(chosen, max_words=6)
+    return _to_camel_case(chosen, max_words=6)
 
 
 def _safe_str_escape(text: str) -> str:
@@ -642,9 +649,10 @@ def build_project_json(
     """Compile verified lyric segments and beat analysis into Remotion's single-source-of-truth project.json."""
     from .fx_director import build_fx_plan
 
+    is_multi_song = bool((chapters and len(chapters) >= 2) or len(verified.identified_tracks) >= 2)
     display_title = (
         meta.track or meta.title or project_id
-        if (chapters and len(chapters) >= 2)
+        if is_multi_song
         else (
             verified.identified_tracks[0]["track_name"]
             if verified.identified_tracks and verified.identified_tracks[0].get("track_name")
@@ -701,6 +709,10 @@ def build_project_json(
         opener_start = 0
         opener_end = 90
     opener_title = ch_titles[0] if ch_titles else display_title
+    if not ch_funcs and verified.segments and verified.segments[0].matched_track:
+        init_fn = derive_chapter_function_name(verified.segments[0].matched_track, lang=lang)
+        func_name = init_fn
+        opener_title = verified.segments[0].matched_track
     opener_code = f"async def {func_name}():" if lang == "py" else f"async function {func_name}() {{"
     opener_words = [WordTiming(opener_code, opener_start, opener_end)]
     opener_spans = [(0, len(opener_code), opener_start, opener_end)]
@@ -765,21 +777,31 @@ def build_project_json(
                     chapter_switched = True
                 cur_chapter_idx = target_ch
 
-        # Insert section reset opener after a major instrumental break / remix drop (>= 5.5s gap)
+        # Insert section reset opener after a major instrumental break / remix drop (>= 4.5s gap)
         gap = seg.start_ms - last_vocal_end
-        if not chapter_switched and gap >= 5500 and len(lines) > 2:
-            active_fn = ch_funcs[cur_chapter_idx] if ch_funcs else func_name
-            active_title = ch_titles[cur_chapter_idx] if ch_titles else display_title
-            if lang == "ts" and open_blocks > 0:
-                close_start = max(prev_end + 80, last_vocal_end + 250)
-                close_end = close_start + 120
-                lines.append(
-                    _build_line_entry(
-                        len(lines), "closer", 0, "}", "", [], [],
-                        close_start, close_end, prev_end, lang, "declaration", 100.0,
+        if not chapter_switched and gap >= 4500 and len(lines) > 2:
+            active_fn = (
+                ch_funcs[cur_chapter_idx]
+                if ch_funcs
+                else (derive_chapter_function_name(seg.matched_track, lang=lang) if seg.matched_track else func_name)
+            )
+            active_title = (
+                ch_titles[cur_chapter_idx]
+                if ch_titles
+                else (seg.matched_track or display_title)
+            )
+            if lang == "ts":
+                while open_blocks > 0:
+                    open_blocks -= 1
+                    close_start = max(prev_end + 60, last_vocal_end + 220)
+                    close_end = close_start + 90
+                    lines.append(
+                        _build_line_entry(
+                            len(lines), "closer", open_blocks, "}", "", [], [],
+                            close_start, close_end, prev_end, lang, "declaration", 100.0,
+                        )
                     )
-                )
-                prev_end = close_end
+                    prev_end = close_end
             reopen_start = max(prev_end + 200, seg.start_ms - 950)
             reopen_end = max(reopen_start + 450, seg.start_ms - 120)
             reopen_code = f"async def {active_fn}():" if lang == "py" else f"async function {active_fn}() {{"
@@ -793,6 +815,7 @@ def build_project_json(
             )
             indent = 1
             open_blocks = 1
+            lines_since_error = 2
             prev_end = reopen_end
 
         new_entries, indent, lines_since_error, open_blocks = _transpile_segment(

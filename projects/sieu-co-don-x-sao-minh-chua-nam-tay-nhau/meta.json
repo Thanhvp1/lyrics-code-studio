@@ -1,0 +1,18 @@
+{
+  "source": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1789163548",
+  "is_url": true,
+  "title": "Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau",
+  "artist": "Yan Nguyễn",
+  "track": "Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau (OC Remix)",
+  "description": "",
+  "hashtags": [],
+  "duration_ms": 284500,
+  "master_audio_path": "/home/antigravity/lyrics-code-studio/projects/sieu-co-don-x-sao-minh-chua-nam-tay-nhau/master_audio.wav",
+  "analysis_16k_path": "/home/antigravity/lyrics-code-studio/projects/sieu-co-don-x-sao-minh-chua-nam-tay-nhau/analysis_16k.wav",
+  "audio_sha256": "c3f91cce48046690f3aa452b5c4bdb7422b9ab2ae196188b37d3fe8a08c375dd",
+  "embedded_subtitles": [],
+  "source_url": "https://soundcloud.com/th-nh-d-ng-289902946/sao-minh-chua-nam-tay-nhau-x-sieu-co-don",
+  "uploader": "Vthanh",
+  "trim_start_sec": 0.0,
+  "trim_duration_sec": 284.5
+}

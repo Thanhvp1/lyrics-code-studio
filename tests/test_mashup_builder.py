@@ -326,3 +326,106 @@ def test_ltas_spectral_matching_reduces_centroid_spread():
     assert raw_spread > 800.0
     assert new_spread < raw_spread * 0.65, f"Expected substantial LTAS convergence: {raw_spread} -> {new_spread}"
 
+
+def test_sanitize_lyric_homoglyphs_and_mashup_queries():
+    from backend.pipeline.lyrics_verifier import _build_search_queries, sanitize_lyric_homoglyphs
+
+    dirty = (
+        "[00:12.50]\u03f9òn hoài loa\u0443 hoa\u0443\n"
+        "Hàng ngàn ngôi sao dìu em đến (dìu em đến)\n"
+        "\u0405ao chưa xiết đôi bàn ta\u0443\n"
+        "(YA)\n"
+    )
+    cleaned = sanitize_lyric_homoglyphs(dirty)
+    lines = [ln for ln in cleaned.splitlines() if ln.strip()]
+    assert lines == [
+        "[00:12.50]Còn hoài loay hoay",
+        "Hàng ngàn ngôi sao dìu em đến",
+        "Sao chưa xiết đôi bàn tay",
+    ]
+    for ch in ("\u03f9", "\u0405", "\u0443"):
+        assert ch not in cleaned
+
+    meta = MediaInfo(
+        source="https://api.soundcloud.com/tracks/test",
+        is_url=True,
+        title="Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau",
+        artist="Yan Nguyễn",
+        track="Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau",
+        description="",
+        hashtags=[],
+        duration_ms=284500,
+        master_audio_path="",
+        analysis_16k_path="",
+        audio_sha256="xyz",
+    )
+    qs = _build_search_queries(meta, [])
+    low_qs = [q.lower() for q in qs]
+    assert any("siêu cô đơn" in q and "sao mình" not in q for q in low_qs), qs
+    assert any("sao mình chưa nắm tay nhau" in q and "siêu cô đơn" not in q for q in low_qs), qs
+
+
+def test_derive_song_identifiers_mashup_and_section_reset_closes_all_blocks():
+    from backend.transpiler.code_transpiler import derive_song_identifiers
+
+    fname_ts, fn_ts = derive_song_identifiers("Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau", lang="ts")
+    assert fname_ts == "sieuCoDonMashup.ts"
+    assert fn_ts == "sieuCoDon"
+    fname_py, fn_py = derive_song_identifiers("Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau", lang="py")
+    assert fname_py == "sieu_co_don_mashup.py"
+    assert fn_py == "sieu_co_don"
+
+    # Conditional block ("Nếu mai...") followed by a 6s EDM drop must close BOTH '{' braces and switch function name
+    segs = [
+        _mk_seg(0, 1000, 3200, "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ", "Siêu Cô Đơn - Yan Nguyễn"),
+        _mk_seg(1, 3600, 6200, "Nếu mai sau ta còn gặp nhau", "Siêu Cô Đơn - Yan Nguyễn"),
+        _mk_seg(2, 12500, 15200, "Vậy sao chưa cầm tay nhau để đông không còn", "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn"),
+    ]
+    meta = MediaInfo(
+        source="sc",
+        is_url=True,
+        title="Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau",
+        artist="Yan Nguyễn",
+        track="Siêu Cô Đơn x Sao Mình Chưa Nắm Tay Nhau",
+        description="",
+        hashtags=[],
+        duration_ms=18000,
+        master_audio_path="",
+        analysis_16k_path="",
+        audio_sha256="mash1",
+    )
+    ver = VerifiedLyricsResult(
+        language="vi",
+        segments=segs,
+        identified_tracks=[
+            {"track_name": "Siêu Cô Đơn", "artist_name": "Yan Nguyễn"},
+            {"track_name": "Sao Mình Chưa Nắm Tay Nhau", "artist_name": "Yan Nguyễn"},
+        ],
+        queries_used=[],
+        sources_queried=["lrclib"],
+        overall_confidence=95.0,
+        verified_line_count=3,
+        total_line_count=3,
+        dropped_hallucinations=0,
+    )
+    beats = BeatAnalysis(
+        bpm=140.0,
+        beats_ms=list(range(0, 18000, 428)),
+        drop_ms=[7500],
+        fps=60,
+        bass_envelope=[40] * 1080,
+        mid_envelope=[30] * 1080,
+        high_envelope=[20] * 1080,
+    )
+    proj = build_project_json("test-mash-reset", meta, ver, beats, lang="ts", fps=60)
+    raw_lines = [ln["rawCode"] for ln in proj["lines"]]
+    assert raw_lines[0] == "async function sieuCoDon() {"
+    assert "async function saoMinhChuaNamTayNhau() {" in raw_lines
+    # Count brace balance before the second declaration and at EOF
+    opens = sum(ln.count("{") for ln in raw_lines)
+    closes = sum(ln.count("}") for ln in raw_lines)
+    assert opens == closes, f"Unbalanced braces: {raw_lines}"
+    tl_check = verify_timeline_monotonicity(proj, fps_list=(30, 60), subframes=2)
+    assert tl_check["ok"] is True, tl_check["violations"][:5]
+
+

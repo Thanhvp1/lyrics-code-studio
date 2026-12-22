@@ -1,0 +1,3879 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "track_name": "Siêu Cô Đơn",
+      "artist_name": "Yan Nguyễn"
+    },
+    {
+      "track_name": "Sao Mình Chưa Nắm Tay Nhau",
+      "artist_name": "Yan Nguyễn"
+    }
+  ],
+  "queries_used": [
+    "Siêu Cô Đơn Yan Nguyễn",
+    "Sao Mình Chưa Nắm Tay Nhau Yan Nguyễn"
+  ],
+  "sources_queried": [
+    "htdemucs",
+    "faster-whisper",
+    "lrclib",
+    "stable-ts"
+  ],
+  "overall_confidence": 98.0,
+  "verified_line_count": 58,
+  "total_line_count": 58,
+  "dropped_hallucinations": 3,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 1840,
+      "end_ms": 4900,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 1840,
+          "end_ms": 1920,
+          "confidence": 0.0002292422577738762
+        },
+        {
+          "word": "giờ",
+          "start_ms": 1920,
+          "end_ms": 2280,
+          "confidence": 0.0535600520670414
+        },
+        {
+          "word": "trời",
+          "start_ms": 2280,
+          "end_ms": 2540,
+          "confidence": 0.12374211039059446
+        },
+        {
+          "word": "cao",
+          "start_ms": 2600,
+          "end_ms": 2780,
+          "confidence": 0.8132331967353821
+        },
+        {
+          "word": "sinh",
+          "start_ms": 2780,
+          "end_ms": 2980,
+          "confidence": 0.6654166877269745
+        },
+        {
+          "word": "ra",
+          "start_ms": 2980,
+          "end_ms": 3240,
+          "confidence": 0.973391056060791
+        },
+        {
+          "word": "cho",
+          "start_ms": 3240,
+          "end_ms": 3540,
+          "confidence": 0.3158559799194336
+        },
+        {
+          "word": "tôi",
+          "start_ms": 3540,
+          "end_ms": 3940,
+          "confidence": 0.3025807569938858
+        },
+        {
+          "word": "một",
+          "start_ms": 3940,
+          "end_ms": 4160,
+          "confidence": 0.7095881700515747
+        },
+        {
+          "word": "nửa",
+          "start_ms": 4160,
+          "end_ms": 4460,
+          "confidence": 0.6260650909971446
+        },
+        {
+          "word": "đang",
+          "start_ms": 4460,
+          "end_ms": 4600,
+          "confidence": 0.2773052752017975
+        },
+        {
+          "word": "tìm",
+          "start_ms": 4600,
+          "end_ms": 4900,
+          "confidence": 0.2651374902901722
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 4900,
+      "end_ms": 7460,
+      "text": "Để môi kề những yêu thương lúc xuân về",
+      "raw_asr_text": "Để môi kề những yêu thương lúc xuân về",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 4900,
+          "end_ms": 5000,
+          "confidence": 0.002850637181836646
+        },
+        {
+          "word": "môi",
+          "start_ms": 5000,
+          "end_ms": 5035,
+          "confidence": 0.7881960570812225
+        },
+        {
+          "word": "kề",
+          "start_ms": 5035,
+          "end_ms": 5320,
+          "confidence": 0.15857538022100925
+        },
+        {
+          "word": "những",
+          "start_ms": 5320,
+          "end_ms": 5540,
+          "confidence": 0.8459576964378357
+        },
+        {
+          "word": "yêu",
+          "start_ms": 5540,
+          "end_ms": 5880,
+          "confidence": 0.9854260683059692
+        },
+        {
+          "word": "thương",
+          "start_ms": 5880,
+          "end_ms": 6140,
+          "confidence": 0.1667301731615917
+        },
+        {
+          "word": "lúc",
+          "start_ms": 6140,
+          "end_ms": 6440,
+          "confidence": 0.35080060362815857
+        },
+        {
+          "word": "xuân",
+          "start_ms": 6440,
+          "end_ms": 6780,
+          "confidence": 0.3846353068947792
+        },
+        {
+          "word": "về",
+          "start_ms": 6780,
+          "end_ms": 7460,
+          "confidence": 0.9306395649909973
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 7460,
+      "end_ms": 13100,
+      "text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "raw_asr_text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "words": [
+        {
+          "word": "Quanh",
+          "start_ms": 7460,
+          "end_ms": 8140,
+          "confidence": 0.49656373647303553
+        },
+        {
+          "word": "mình",
+          "start_ms": 10440,
+          "end_ms": 10560,
+          "confidence": 0.9277934432029724
+        },
+        {
+          "word": "quạnh",
+          "start_ms": 10560,
+          "end_ms": 10780,
+          "confidence": 0.123012974858284
+        },
+        {
+          "word": "hiu",
+          "start_ms": 10780,
+          "end_ms": 11020,
+          "confidence": 0.009168694203253835
+        },
+        {
+          "word": "như",
+          "start_ms": 11020,
+          "end_ms": 11180,
+          "confidence": 0.9545770287513733
+        },
+        {
+          "word": "khi",
+          "start_ms": 11180,
+          "end_ms": 11500,
+          "confidence": 0.9744691848754883
+        },
+        {
+          "word": "đôi",
+          "start_ms": 11500,
+          "end_ms": 11840,
+          "confidence": 0.847217857837677
+        },
+        {
+          "word": "mi",
+          "start_ms": 11840,
+          "end_ms": 12080,
+          "confidence": 0.5223873853683472
+        },
+        {
+          "word": "chưa",
+          "start_ms": 12080,
+          "end_ms": 12440,
+          "confidence": 0.938317596912384
+        },
+        {
+          "word": "khép",
+          "start_ms": 12440,
+          "end_ms": 12660,
+          "confidence": 0.6922158747911453
+        },
+        {
+          "word": "bao",
+          "start_ms": 12660,
+          "end_ms": 12880,
+          "confidence": 0.9209156036376953
+        },
+        {
+          "word": "giờ",
+          "start_ms": 12880,
+          "end_ms": 13100,
+          "confidence": 0.9969671368598938
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 13100,
+      "end_ms": 15940,
+      "text": "Một mình uống sao hết cô đơn",
+      "raw_asr_text": "Một mình uống sao hết cô đơn",
+      "words": [
+        {
+          "word": "Một",
+          "start_ms": 13100,
+          "end_ms": 13520,
+          "confidence": 0.747349202632904
+        },
+        {
+          "word": "mình",
+          "start_ms": 13520,
+          "end_ms": 13820,
+          "confidence": 0.9977445602416992
+        },
+        {
+          "word": "uống",
+          "start_ms": 13820,
+          "end_ms": 14120,
+          "confidence": 0.8882307708263397
+        },
+        {
+          "word": "sao",
+          "start_ms": 14120,
+          "end_ms": 14400,
+          "confidence": 0.5592974424362183
+        },
+        {
+          "word": "hết",
+          "start_ms": 14400,
+          "end_ms": 14860,
+          "confidence": 0.8300136923789978
+        },
+        {
+          "word": "cô",
+          "start_ms": 14860,
+          "end_ms": 15200,
+          "confidence": 0.09578938782215118
+        },
+        {
+          "word": "đơn",
+          "start_ms": 15200,
+          "end_ms": 15940,
+          "confidence": 0.8849448561668396
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 15940,
+      "end_ms": 19860,
+      "text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "raw_asr_text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "words": [
+        {
+          "word": "Say",
+          "start_ms": 15940,
+          "end_ms": 16740,
+          "confidence": 3.797285899054259e-05
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 16740,
+          "end_ms": 17220,
+          "confidence": 0.5186671987175941
+        },
+        {
+          "word": "người",
+          "start_ms": 17220,
+          "end_ms": 17400,
+          "confidence": 0.9940112233161926
+        },
+        {
+          "word": "ta",
+          "start_ms": 17400,
+          "end_ms": 17660,
+          "confidence": 0.006527177719931387
+        },
+        {
+          "word": "yêu",
+          "start_ms": 17660,
+          "end_ms": 17840,
+          "confidence": 0.9925219416618347
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 17840,
+          "end_ms": 18280,
+          "confidence": 0.6417233645915985
+        },
+        {
+          "word": "riêng",
+          "start_ms": 18400,
+          "end_ms": 18560,
+          "confidence": 0.5840321988604652
+        },
+        {
+          "word": "tôi",
+          "start_ms": 18560,
+          "end_ms": 18800,
+          "confidence": 0.32991847989433154
+        },
+        {
+          "word": "cơn",
+          "start_ms": 18800,
+          "end_ms": 19080,
+          "confidence": 0.626787006855011
+        },
+        {
+          "word": "gió",
+          "start_ms": 19080,
+          "end_ms": 19300,
+          "confidence": 0.5581807047128677
+        },
+        {
+          "word": "không",
+          "start_ms": 19300,
+          "end_ms": 19520,
+          "confidence": 0.7920376062393188
+        },
+        {
+          "word": "màu",
+          "start_ms": 19520,
+          "end_ms": 19860,
+          "confidence": 0.49712555191945285
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 19860,
+      "end_ms": 22140,
+      "text": "Ngược dòng biết trôi về đâu",
+      "raw_asr_text": "Ngược dòng biết trôi về đâu",
+      "words": [
+        {
+          "word": "Ngược",
+          "start_ms": 19860,
+          "end_ms": 20080,
+          "confidence": 0.005632118933135644
+        },
+        {
+          "word": "dòng",
+          "start_ms": 20080,
+          "end_ms": 20420,
+          "confidence": 0.30064891278743744
+        },
+        {
+          "word": "biết",
+          "start_ms": 20420,
+          "end_ms": 20700,
+          "confidence": 0.015913551673293114
+        },
+        {
+          "word": "trôi",
+          "start_ms": 20700,
+          "end_ms": 21080,
+          "confidence": 0.012278767380242547
+        },
+        {
+          "word": "về",
+          "start_ms": 21080,
+          "end_ms": 21500,
+          "confidence": 0.2085755169391632
+        },
+        {
+          "word": "đâu",
+          "start_ms": 21500,
+          "end_ms": 22140,
+          "confidence": 0.9265645742416382
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 23000,
+      "end_ms": 25960,
+      "text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "raw_asr_text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "words": [
+        {
+          "word": "Vậy",
+          "start_ms": 23000,
+          "end_ms": 23160,
+          "confidence": 0.479235477745533
+        },
+        {
+          "word": "sao",
+          "start_ms": 23160,
+          "end_ms": 23320,
+          "confidence": 0.8241636753082275
+        },
+        {
+          "word": "chưa",
+          "start_ms": 23320,
+          "end_ms": 23560,
+          "confidence": 0.9011237621307373
+        },
+        {
+          "word": "cầm",
+          "start_ms": 23560,
+          "end_ms": 23820,
+          "confidence": 0.9250274697939554
+        },
+        {
+          "word": "tay",
+          "start_ms": 23820,
+          "end_ms": 24020,
+          "confidence": 0.016807570510882403
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 24020,
+          "end_ms": 24520,
+          "confidence": 0.7112888395786285
+        },
+        {
+          "word": "để",
+          "start_ms": 24600,
+          "end_ms": 24760,
+          "confidence": 0.0017657270655035973
+        },
+        {
+          "word": "đông",
+          "start_ms": 24760,
+          "end_ms": 25160,
+          "confidence": 0.855255126953125
+        },
+        {
+          "word": "không",
+          "start_ms": 25160,
+          "end_ms": 25520,
+          "confidence": 0.9609941244125366
+        },
+        {
+          "word": "còn",
+          "start_ms": 25520,
+          "end_ms": 25960,
+          "confidence": 0.03704594820737839
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 25960,
+      "end_ms": 29100,
+      "text": "Lạnh con tim tình yêu đang héo hon",
+      "raw_asr_text": "Lạnh con tim tình yêu đang héo hon",
+      "words": [
+        {
+          "word": "Lạnh",
+          "start_ms": 25960,
+          "end_ms": 26500,
+          "confidence": 0.4921302739530802
+        },
+        {
+          "word": "con",
+          "start_ms": 26560,
+          "end_ms": 26680,
+          "confidence": 0.03991200029850006
+        },
+        {
+          "word": "tim",
+          "start_ms": 26680,
+          "end_ms": 26880,
+          "confidence": 0.0001630980545996863
+        },
+        {
+          "word": "tình",
+          "start_ms": 26880,
+          "end_ms": 27100,
+          "confidence": 0.24733800147229582
+        },
+        {
+          "word": "yêu",
+          "start_ms": 27100,
+          "end_ms": 27340,
+          "confidence": 0.9969808459281921
+        },
+        {
+          "word": "đang",
+          "start_ms": 27340,
+          "end_ms": 27520,
+          "confidence": 0.8993785381317139
+        },
+        {
+          "word": "héo",
+          "start_ms": 27520,
+          "end_ms": 28200,
+          "confidence": 0.5228183567523956
+        },
+        {
+          "word": "hon",
+          "start_ms": 28200,
+          "end_ms": 29100,
+          "confidence": 0.004665692802518606
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 29300,
+      "end_ms": 33160,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 29300,
+          "end_ms": 30040,
+          "confidence": 0.0005725825321860611
+        },
+        {
+          "word": "giờ",
+          "start_ms": 30040,
+          "end_ms": 30340,
+          "confidence": 0.0007687761099077761
+        },
+        {
+          "word": "trời",
+          "start_ms": 30340,
+          "end_ms": 30660,
+          "confidence": 0.27447979198768735
+        },
+        {
+          "word": "cao",
+          "start_ms": 30660,
+          "end_ms": 30900,
+          "confidence": 0.9469811320304871
+        },
+        {
+          "word": "sinh",
+          "start_ms": 30900,
+          "end_ms": 31100,
+          "confidence": 0.9053795635700226
+        },
+        {
+          "word": "ra",
+          "start_ms": 31100,
+          "end_ms": 31340,
+          "confidence": 0.933811604976654
+        },
+        {
+          "word": "cho",
+          "start_ms": 31340,
+          "end_ms": 31640,
+          "confidence": 0.14210577309131622
+        },
+        {
+          "word": "tôi",
+          "start_ms": 31640,
+          "end_ms": 32060,
+          "confidence": 0.28511774562260445
+        },
+        {
+          "word": "một",
+          "start_ms": 32060,
+          "end_ms": 32300,
+          "confidence": 0.4662801921367645
+        },
+        {
+          "word": "nửa",
+          "start_ms": 32300,
+          "end_ms": 32580,
+          "confidence": 0.47500193282030523
+        },
+        {
+          "word": "đang",
+          "start_ms": 32580,
+          "end_ms": 32760,
+          "confidence": 0.8837904930114746
+        },
+        {
+          "word": "tìm",
+          "start_ms": 32760,
+          "end_ms": 33160,
+          "confidence": 0.4726312864204374
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 33160,
+      "end_ms": 35200,
+      "text": "Để đời biết tôi đang tồn tại",
+      "raw_asr_text": "Để đời biết tôi đang tồn tại",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 33160,
+          "end_ms": 33380,
+          "confidence": 0.5882491692900658
+        },
+        {
+          "word": "đời",
+          "start_ms": 33380,
+          "end_ms": 33720,
+          "confidence": 0.9451206028461456
+        },
+        {
+          "word": "biết",
+          "start_ms": 33720,
+          "end_ms": 33940,
+          "confidence": 0.002089369809255004
+        },
+        {
+          "word": "tôi",
+          "start_ms": 33940,
+          "end_ms": 34160,
+          "confidence": 0.28782449629943585
+        },
+        {
+          "word": "đang",
+          "start_ms": 34160,
+          "end_ms": 34360,
+          "confidence": 0.9849943518638611
+        },
+        {
+          "word": "tồn",
+          "start_ms": 34360,
+          "end_ms": 34740,
+          "confidence": 0.2785142040811479
+        },
+        {
+          "word": "tại",
+          "start_ms": 34740,
+          "end_ms": 35200,
+          "confidence": 0.000336604217106166
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 35200,
+      "end_ms": 39360,
+      "text": "Giọt sương âm thầm giăng mây, rét đôi vai gầy",
+      "raw_asr_text": "Giọt sương âm thầm giăng mây, rét đôi vai gầy",
+      "words": [
+        {
+          "word": "Giọt",
+          "start_ms": 35200,
+          "end_ms": 35880,
+          "confidence": 0.1363384109766533
+        },
+        {
+          "word": "sương",
+          "start_ms": 36480,
+          "end_ms": 36620,
+          "confidence": 0.1578479919116944
+        },
+        {
+          "word": "âm",
+          "start_ms": 36620,
+          "end_ms": 36840,
+          "confidence": 0.11384475976228714
+        },
+        {
+          "word": "thầm",
+          "start_ms": 36840,
+          "end_ms": 37060,
+          "confidence": 0.2620988675861895
+        },
+        {
+          "word": "giăng",
+          "start_ms": 37060,
+          "end_ms": 37220,
+          "confidence": 0.2935600052587688
+        },
+        {
+          "word": "mây,",
+          "start_ms": 37220,
+          "end_ms": 37720,
+          "confidence": 0.23267771489918232
+        },
+        {
+          "word": "rét",
+          "start_ms": 37720,
+          "end_ms": 38100,
+          "confidence": 0.45629184717836324
+        },
+        {
+          "word": "đôi",
+          "start_ms": 38120,
+          "end_ms": 38380,
+          "confidence": 0.7458318769931793
+        },
+        {
+          "word": "vai",
+          "start_ms": 38380,
+          "end_ms": 38800,
+          "confidence": 0.003513928037136793
+        },
+        {
+          "word": "gầy",
+          "start_ms": 38800,
+          "end_ms": 39360,
+          "confidence": 0.5377528965473175
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 39360,
+      "end_ms": 41960,
+      "text": "Và trên con đường em đi tuyết rơi",
+      "raw_asr_text": "Và trên con đường em đi tuyết rơi",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 39360,
+          "end_ms": 39680,
+          "confidence": 0.5899708867073059
+        },
+        {
+          "word": "trên",
+          "start_ms": 39760,
+          "end_ms": 39920,
+          "confidence": 0.0036731653569101277
+        },
+        {
+          "word": "con",
+          "start_ms": 39920,
+          "end_ms": 40100,
+          "confidence": 0.9628505110740662
+        },
+        {
+          "word": "đường",
+          "start_ms": 40100,
+          "end_ms": 40360,
+          "confidence": 0.9918041527271271
+        },
+        {
+          "word": "em",
+          "start_ms": 40360,
+          "end_ms": 40540,
+          "confidence": 0.9801678657531738
+        },
+        {
+          "word": "đi",
+          "start_ms": 40540,
+          "end_ms": 40800,
+          "confidence": 0.9915953278541565
+        },
+        {
+          "word": "tuyết",
+          "start_ms": 40800,
+          "end_ms": 41200,
+          "confidence": 0.007873617085294882
+        },
+        {
+          "word": "rơi",
+          "start_ms": 41200,
+          "end_ms": 41960,
+          "confidence": 0.36396230256650597
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 12,
+      "start_ms": 41960,
+      "end_ms": 46400,
+      "text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "raw_asr_text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "words": [
+        {
+          "word": "Say",
+          "start_ms": 41960,
+          "end_ms": 42640,
+          "confidence": 0.00033758155768737197
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 43220,
+          "end_ms": 43840,
+          "confidence": 0.008830018137814477
+        },
+        {
+          "word": "người",
+          "start_ms": 43840,
+          "end_ms": 43960,
+          "confidence": 0.8985669016838074
+        },
+        {
+          "word": "ta",
+          "start_ms": 43960,
+          "end_ms": 44140,
+          "confidence": 0.003245139168939204
+        },
+        {
+          "word": "yêu",
+          "start_ms": 44140,
+          "end_ms": 44340,
+          "confidence": 0.9853007197380066
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 44340,
+          "end_ms": 44780,
+          "confidence": 0.64678755402565
+        },
+        {
+          "word": "riêng",
+          "start_ms": 44920,
+          "end_ms": 45080,
+          "confidence": 0.594656582523991
+        },
+        {
+          "word": "tôi",
+          "start_ms": 45080,
+          "end_ms": 45280,
+          "confidence": 0.049413205533710425
+        },
+        {
+          "word": "cơn",
+          "start_ms": 45280,
+          "end_ms": 45580,
+          "confidence": 0.09808635525405407
+        },
+        {
+          "word": "gió",
+          "start_ms": 45580,
+          "end_ms": 45780,
+          "confidence": 0.48349184542894363
+        },
+        {
+          "word": "không",
+          "start_ms": 45780,
+          "end_ms": 46000,
+          "confidence": 0.8785687685012817
+        },
+        {
+          "word": "màu",
+          "start_ms": 46000,
+          "end_ms": 46400,
+          "confidence": 0.49846041132695973
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 13,
+      "start_ms": 46500,
+      "end_ms": 48650,
+      "text": "Ngược dòng biết trôi về đâu",
+      "raw_asr_text": "Ngược dòng biết trôi về đâu",
+      "words": [
+        {
+          "word": "Ngược",
+          "start_ms": 46500,
+          "end_ms": 46690,
+          "confidence": 0.0008889691380318254
+        },
+        {
+          "word": "dòng",
+          "start_ms": 46710,
+          "end_ms": 46830,
+          "confidence": 0.012891892940388061
+        },
+        {
+          "word": "biết",
+          "start_ms": 46830,
+          "end_ms": 47230,
+          "confidence": 0.003983856178820133
+        },
+        {
+          "word": "trôi",
+          "start_ms": 47270,
+          "end_ms": 47570,
+          "confidence": 0.045003940366314055
+        },
+        {
+          "word": "về",
+          "start_ms": 47570,
+          "end_ms": 48010,
+          "confidence": 0.10679096728563309
+        },
+        {
+          "word": "đâu",
+          "start_ms": 48010,
+          "end_ms": 48650,
+          "confidence": 0.28155550360679626
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 14,
+      "start_ms": 48650,
+      "end_ms": 52490,
+      "text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "raw_asr_text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "words": [
+        {
+          "word": "Vậy",
+          "start_ms": 48650,
+          "end_ms": 49330,
+          "confidence": 0.0252343169413507
+        },
+        {
+          "word": "sao",
+          "start_ms": 49610,
+          "end_ms": 49870,
+          "confidence": 0.001315669040195644
+        },
+        {
+          "word": "chưa",
+          "start_ms": 49870,
+          "end_ms": 50050,
+          "confidence": 0.06911461800336838
+        },
+        {
+          "word": "cầm",
+          "start_ms": 50050,
+          "end_ms": 50290,
+          "confidence": 0.6028460115194321
+        },
+        {
+          "word": "tay",
+          "start_ms": 50290,
+          "end_ms": 50510,
+          "confidence": 0.0016462805209963942
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 50510,
+          "end_ms": 51030,
+          "confidence": 0.35296082869172096
+        },
+        {
+          "word": "để",
+          "start_ms": 51090,
+          "end_ms": 51290,
+          "confidence": 0.0003517043951433152
+        },
+        {
+          "word": "đông",
+          "start_ms": 51290,
+          "end_ms": 51670,
+          "confidence": 0.3556411489844322
+        },
+        {
+          "word": "không",
+          "start_ms": 51670,
+          "end_ms": 52030,
+          "confidence": 0.9135858416557312
+        },
+        {
+          "word": "còn",
+          "start_ms": 52030,
+          "end_ms": 52490,
+          "confidence": 0.4445127546787262
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 15,
+      "start_ms": 52490,
+      "end_ms": 55370,
+      "text": "Lạnh con tim tình yêu đang héo hon",
+      "raw_asr_text": "Lạnh con tim tình yêu đang héo hon",
+      "words": [
+        {
+          "word": "Lạnh",
+          "start_ms": 52490,
+          "end_ms": 52950,
+          "confidence": 0.005712229060009122
+        },
+        {
+          "word": "con",
+          "start_ms": 52950,
+          "end_ms": 53210,
+          "confidence": 0.018869781866669655
+        },
+        {
+          "word": "tim",
+          "start_ms": 53210,
+          "end_ms": 53370,
+          "confidence": 0.00016708134171494748
+        },
+        {
+          "word": "tình",
+          "start_ms": 53370,
+          "end_ms": 53570,
+          "confidence": 0.31425348381386203
+        },
+        {
+          "word": "yêu",
+          "start_ms": 53570,
+          "end_ms": 53830,
+          "confidence": 0.9837031364440918
+        },
+        {
+          "word": "đang",
+          "start_ms": 53830,
+          "end_ms": 54030,
+          "confidence": 0.1518925279378891
+        },
+        {
+          "word": "héo",
+          "start_ms": 54030,
+          "end_ms": 54690,
+          "confidence": 0.5077511295676231
+        },
+        {
+          "word": "hon",
+          "start_ms": 54690,
+          "end_ms": 55370,
+          "confidence": 0.005174078047275543
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 16,
+      "start_ms": 55690,
+      "end_ms": 59650,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 55690,
+          "end_ms": 56490,
+          "confidence": 0.00040099688339978456
+        },
+        {
+          "word": "giờ",
+          "start_ms": 56490,
+          "end_ms": 56890,
+          "confidence": 0.006930895149707794
+        },
+        {
+          "word": "trời",
+          "start_ms": 56890,
+          "end_ms": 57090,
+          "confidence": 0.013823419925756752
+        },
+        {
+          "word": "cao",
+          "start_ms": 57090,
+          "end_ms": 57430,
+          "confidence": 0.5136200217530131
+        },
+        {
+          "word": "sinh",
+          "start_ms": 57430,
+          "end_ms": 57610,
+          "confidence": 0.7853950262069702
+        },
+        {
+          "word": "ra",
+          "start_ms": 57610,
+          "end_ms": 57850,
+          "confidence": 0.9499965310096741
+        },
+        {
+          "word": "cho",
+          "start_ms": 57850,
+          "end_ms": 58190,
+          "confidence": 0.0007457064348272979
+        },
+        {
+          "word": "tôi",
+          "start_ms": 58190,
+          "end_ms": 58490,
+          "confidence": 0.2599702255702141
+        },
+        {
+          "word": "một",
+          "start_ms": 58490,
+          "end_ms": 58750,
+          "confidence": 0.8066864609718323
+        },
+        {
+          "word": "nửa",
+          "start_ms": 58750,
+          "end_ms": 59110,
+          "confidence": 0.4723560605198145
+        },
+        {
+          "word": "đang",
+          "start_ms": 59110,
+          "end_ms": 59210,
+          "confidence": 0.12267616391181946
+        },
+        {
+          "word": "tìm",
+          "start_ms": 59210,
+          "end_ms": 59650,
+          "confidence": 0.45789226653153037
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 17,
+      "start_ms": 59750,
+      "end_ms": 61630,
+      "text": "Để đời biết tôi đang tồn tại",
+      "raw_asr_text": "Để đời biết tôi đang tồn tại",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 59750,
+          "end_ms": 59910,
+          "confidence": 0.8147596120834351
+        },
+        {
+          "word": "đời",
+          "start_ms": 59910,
+          "end_ms": 60190,
+          "confidence": 0.012846372090280056
+        },
+        {
+          "word": "biết",
+          "start_ms": 60190,
+          "end_ms": 60310,
+          "confidence": 6.011697405483574e-05
+        },
+        {
+          "word": "tôi",
+          "start_ms": 60310,
+          "end_ms": 60750,
+          "confidence": 0.2514966376669084
+        },
+        {
+          "word": "đang",
+          "start_ms": 60750,
+          "end_ms": 60910,
+          "confidence": 0.9439238905906677
+        },
+        {
+          "word": "tồn",
+          "start_ms": 60910,
+          "end_ms": 61270,
+          "confidence": 0.25367108827413176
+        },
+        {
+          "word": "tại",
+          "start_ms": 61270,
+          "end_ms": 61630,
+          "confidence": 0.01383767585411988
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 18,
+      "start_ms": 92410,
+      "end_ms": 94960,
+      "text": "Rồi mùa yêu thương dần đang đến",
+      "raw_asr_text": "Rồi mùa yêu thương dần đang đến",
+      "words": [
+        {
+          "word": "Rồi",
+          "start_ms": 92410,
+          "end_ms": 92700,
+          "confidence": 0.3409121432341635
+        },
+        {
+          "word": "mùa",
+          "start_ms": 92700,
+          "end_ms": 93040,
+          "confidence": 0.32792543930311996
+        },
+        {
+          "word": "yêu",
+          "start_ms": 93180,
+          "end_ms": 93420,
+          "confidence": 0.9509142637252808
+        },
+        {
+          "word": "thương",
+          "start_ms": 93420,
+          "end_ms": 93860,
+          "confidence": 0.32768336449863494
+        },
+        {
+          "word": "dần",
+          "start_ms": 93860,
+          "end_ms": 94180,
+          "confidence": 0.5103746354579926
+        },
+        {
+          "word": "đang",
+          "start_ms": 94180,
+          "end_ms": 94460,
+          "confidence": 0.2426125854253769
+        },
+        {
+          "word": "đến",
+          "start_ms": 94460,
+          "end_ms": 94960,
+          "confidence": 0.003467746078968048
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 19,
+      "start_ms": 94960,
+      "end_ms": 98240,
+      "text": "Mà thuyền cô đơn hoài không bến",
+      "raw_asr_text": "Mà thuyền cô đơn hoài không bến",
+      "words": [
+        {
+          "word": "Mà",
+          "start_ms": 94960,
+          "end_ms": 95640,
+          "confidence": 0.7792468965053558
+        },
+        {
+          "word": "thuyền",
+          "start_ms": 95980,
+          "end_ms": 96340,
+          "confidence": 0.13174485846684547
+        },
+        {
+          "word": "cô",
+          "start_ms": 96340,
+          "end_ms": 96740,
+          "confidence": 0.9303526878356934
+        },
+        {
+          "word": "đơn",
+          "start_ms": 96740,
+          "end_ms": 97140,
+          "confidence": 0.9494445323944092
+        },
+        {
+          "word": "hoài",
+          "start_ms": 97140,
+          "end_ms": 97440,
+          "confidence": 0.4624380774330348
+        },
+        {
+          "word": "không",
+          "start_ms": 97440,
+          "end_ms": 97640,
+          "confidence": 0.9767594933509827
+        },
+        {
+          "word": "bến",
+          "start_ms": 97640,
+          "end_ms": 98240,
+          "confidence": 0.1388886645436287
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 20,
+      "start_ms": 98240,
+      "end_ms": 102140,
+      "text": "Và vì chẳng ai đợi chờ để cho",
+      "raw_asr_text": "Và vì chẳng ai đợi chờ để cho",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 98240,
+          "end_ms": 98920,
+          "confidence": 0.8939454555511475
+        },
+        {
+          "word": "vì",
+          "start_ms": 99360,
+          "end_ms": 99640,
+          "confidence": 0.9026877880096436
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 99640,
+          "end_ms": 100160,
+          "confidence": 0.7731344699859619
+        },
+        {
+          "word": "ai",
+          "start_ms": 100160,
+          "end_ms": 100560,
+          "confidence": 0.012857603840529919
+        },
+        {
+          "word": "đợi",
+          "start_ms": 100560,
+          "end_ms": 101080,
+          "confidence": 0.7602386772632599
+        },
+        {
+          "word": "chờ",
+          "start_ms": 101160,
+          "end_ms": 101260,
+          "confidence": 0.2785774115473032
+        },
+        {
+          "word": "để",
+          "start_ms": 101260,
+          "end_ms": 101580,
+          "confidence": 0.10802207887172699
+        },
+        {
+          "word": "cho",
+          "start_ms": 101580,
+          "end_ms": 102140,
+          "confidence": 0.9819738864898682
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 21,
+      "start_ms": 102140,
+      "end_ms": 105080,
+      "text": "Cho tôi nét vô tư ngày nào",
+      "raw_asr_text": "Cho tôi nét vô tư ngày nào",
+      "words": [
+        {
+          "word": "Cho",
+          "start_ms": 102140,
+          "end_ms": 102900,
+          "confidence": 0.3301495611667633
+        },
+        {
+          "word": "tôi",
+          "start_ms": 102900,
+          "end_ms": 103200,
+          "confidence": 0.2740091988409669
+        },
+        {
+          "word": "nét",
+          "start_ms": 103200,
+          "end_ms": 103480,
+          "confidence": 0.17332603223621845
+        },
+        {
+          "word": "vô",
+          "start_ms": 103480,
+          "end_ms": 103720,
+          "confidence": 0.7882795631885529
+        },
+        {
+          "word": "tư",
+          "start_ms": 103720,
+          "end_ms": 104040,
+          "confidence": 0.009623447920906377
+        },
+        {
+          "word": "ngày",
+          "start_ms": 104040,
+          "end_ms": 104300,
+          "confidence": 0.9787144064903259
+        },
+        {
+          "word": "nào",
+          "start_ms": 104300,
+          "end_ms": 105080,
+          "confidence": 0.9965278506278992
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 22,
+      "start_ms": 105080,
+      "end_ms": 108280,
+      "text": "Vùng trời đêm đông từng đong đếm",
+      "raw_asr_text": "Vùng trời đêm đông từng đong đếm",
+      "words": [
+        {
+          "word": "Vùng",
+          "start_ms": 105080,
+          "end_ms": 105940,
+          "confidence": 0.02443942241370678
+        },
+        {
+          "word": "trời",
+          "start_ms": 105940,
+          "end_ms": 106300,
+          "confidence": 0.0460370366005615
+        },
+        {
+          "word": "đêm",
+          "start_ms": 106300,
+          "end_ms": 106680,
+          "confidence": 0.5066349878907204
+        },
+        {
+          "word": "đông",
+          "start_ms": 106680,
+          "end_ms": 107120,
+          "confidence": 0.4906826913356781
+        },
+        {
+          "word": "từng",
+          "start_ms": 107120,
+          "end_ms": 107360,
+          "confidence": 0.020363501070581453
+        },
+        {
+          "word": "đong",
+          "start_ms": 107360,
+          "end_ms": 107600,
+          "confidence": 0.4629837260581553
+        },
+        {
+          "word": "đếm",
+          "start_ms": 107600,
+          "end_ms": 108280,
+          "confidence": 0.5267533551086672
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 23,
+      "start_ms": 109100,
+      "end_ms": 111480,
+      "text": "Hàng ngàn ngôi sao dìu em đến",
+      "raw_asr_text": "Hàng ngàn ngôi sao dìu em đến",
+      "words": [
+        {
+          "word": "Hàng",
+          "start_ms": 109100,
+          "end_ms": 109260,
+          "confidence": 0.5683885514736176
+        },
+        {
+          "word": "ngàn",
+          "start_ms": 109260,
+          "end_ms": 109540,
+          "confidence": 0.009127865778282285
+        },
+        {
+          "word": "ngôi",
+          "start_ms": 109540,
+          "end_ms": 109980,
+          "confidence": 0.46165361255407333
+        },
+        {
+          "word": "sao",
+          "start_ms": 109980,
+          "end_ms": 110360,
+          "confidence": 0.5656424164772034
+        },
+        {
+          "word": "dìu",
+          "start_ms": 110360,
+          "end_ms": 110760,
+          "confidence": 0.3636429614077012
+        },
+        {
+          "word": "em",
+          "start_ms": 110760,
+          "end_ms": 110940,
+          "confidence": 0.9907387495040894
+        },
+        {
+          "word": "đến",
+          "start_ms": 110940,
+          "end_ms": 111480,
+          "confidence": 0.591673731803894
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 24,
+      "start_ms": 111480,
+      "end_ms": 115640,
+      "text": "Chừng nào đến khi rượu mừng mấy ly",
+      "raw_asr_text": "Chừng nào đến khi rượu mừng mấy ly",
+      "words": [
+        {
+          "word": "Chừng",
+          "start_ms": 111480,
+          "end_ms": 112160,
+          "confidence": 0.2874261289834976
+        },
+        {
+          "word": "nào",
+          "start_ms": 112600,
+          "end_ms": 112840,
+          "confidence": 0.08925602585077286
+        },
+        {
+          "word": "đến",
+          "start_ms": 112840,
+          "end_ms": 113200,
+          "confidence": 0.9219614267349243
+        },
+        {
+          "word": "khi",
+          "start_ms": 113200,
+          "end_ms": 113720,
+          "confidence": 0.9973785877227783
+        },
+        {
+          "word": "rượu",
+          "start_ms": 113720,
+          "end_ms": 114300,
+          "confidence": 0.4295954975532368
+        },
+        {
+          "word": "mừng",
+          "start_ms": 114340,
+          "end_ms": 114560,
+          "confidence": 0.11307282000780106
+        },
+        {
+          "word": "mấy",
+          "start_ms": 114560,
+          "end_ms": 115120,
+          "confidence": 0.2503544054925442
+        },
+        {
+          "word": "ly",
+          "start_ms": 115120,
+          "end_ms": 115640,
+          "confidence": 2.410122988294461e-06
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 25,
+      "start_ms": 115980,
+      "end_ms": 117800,
+      "text": "Cho tôi ấp ôm mỗi tối",
+      "raw_asr_text": "Cho tôi ấp ôm mỗi tối",
+      "words": [
+        {
+          "word": "Cho",
+          "start_ms": 115980,
+          "end_ms": 116080,
+          "confidence": 0.006675615906715393
+        },
+        {
+          "word": "tôi",
+          "start_ms": 116080,
+          "end_ms": 116440,
+          "confidence": 0.1524998858154832
+        },
+        {
+          "word": "ấp",
+          "start_ms": 116440,
+          "end_ms": 116820,
+          "confidence": 0.2254790491424501
+        },
+        {
+          "word": "ôm",
+          "start_ms": 116820,
+          "end_ms": 117200,
+          "confidence": 0.2088821530342102
+        },
+        {
+          "word": "mỗi",
+          "start_ms": 117200,
+          "end_ms": 117380,
+          "confidence": 0.6892370879650116
+        },
+        {
+          "word": "tối",
+          "start_ms": 117380,
+          "end_ms": 117800,
+          "confidence": 0.00021505446845064094
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 26,
+      "start_ms": 117800,
+      "end_ms": 122200,
+      "text": "Giọt sương âm thầm giăng mây, rét đôi vai gầy",
+      "raw_asr_text": "Giọt sương âm thầm giăng mây, rét đôi vai gầy",
+      "words": [
+        {
+          "word": "Giọt",
+          "start_ms": 117800,
+          "end_ms": 118480,
+          "confidence": 0.25313579937210307
+        },
+        {
+          "word": "sương",
+          "start_ms": 119340,
+          "end_ms": 119380,
+          "confidence": 0.06257068365812302
+        },
+        {
+          "word": "âm",
+          "start_ms": 119380,
+          "end_ms": 119620,
+          "confidence": 0.6285693645477295
+        },
+        {
+          "word": "thầm",
+          "start_ms": 119620,
+          "end_ms": 119820,
+          "confidence": 0.2648026074114114
+        },
+        {
+          "word": "giăng",
+          "start_ms": 119820,
+          "end_ms": 119980,
+          "confidence": 0.1581190787255764
+        },
+        {
+          "word": "mây,",
+          "start_ms": 119980,
+          "end_ms": 120460,
+          "confidence": 0.17302628606557846
+        },
+        {
+          "word": "rét",
+          "start_ms": 120480,
+          "end_ms": 120800,
+          "confidence": 0.3856144876626786
+        },
+        {
+          "word": "đôi",
+          "start_ms": 120860,
+          "end_ms": 121140,
+          "confidence": 0.6477714776992798
+        },
+        {
+          "word": "vai",
+          "start_ms": 121140,
+          "end_ms": 121540,
+          "confidence": 0.00211752625182271
+        },
+        {
+          "word": "gầy",
+          "start_ms": 121540,
+          "end_ms": 122200,
+          "confidence": 0.5860408727700511
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 27,
+      "start_ms": 122200,
+      "end_ms": 124740,
+      "text": "Và trên con đường em đi tuyết rơi",
+      "raw_asr_text": "Và trên con đường em đi tuyết rơi",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 122200,
+          "end_ms": 122440,
+          "confidence": 0.257029265165329
+        },
+        {
+          "word": "trên",
+          "start_ms": 122440,
+          "end_ms": 122680,
+          "confidence": 0.005054279606459507
+        },
+        {
+          "word": "con",
+          "start_ms": 122680,
+          "end_ms": 122860,
+          "confidence": 0.7556148171424866
+        },
+        {
+          "word": "đường",
+          "start_ms": 122860,
+          "end_ms": 123120,
+          "confidence": 0.9695596694946289
+        },
+        {
+          "word": "em",
+          "start_ms": 123120,
+          "end_ms": 123320,
+          "confidence": 0.9803506731987
+        },
+        {
+          "word": "đi",
+          "start_ms": 123320,
+          "end_ms": 123560,
+          "confidence": 0.9893519282341003
+        },
+        {
+          "word": "tuyết",
+          "start_ms": 123560,
+          "end_ms": 123960,
+          "confidence": 0.1508108255948173
+        },
+        {
+          "word": "rơi",
+          "start_ms": 123960,
+          "end_ms": 124740,
+          "confidence": 0.3897661082446575
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 28,
+      "start_ms": 124740,
+      "end_ms": 129140,
+      "text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "raw_asr_text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "words": [
+        {
+          "word": "Say",
+          "start_ms": 124740,
+          "end_ms": 125420,
+          "confidence": 0.0006419948185794055
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 126020,
+          "end_ms": 126500,
+          "confidence": 0.0598776539118262
+        },
+        {
+          "word": "người",
+          "start_ms": 126500,
+          "end_ms": 126660,
+          "confidence": 0.9711317420005798
+        },
+        {
+          "word": "ta",
+          "start_ms": 126660,
+          "end_ms": 126900,
+          "confidence": 0.00208665091452076
+        },
+        {
+          "word": "yêu",
+          "start_ms": 126900,
+          "end_ms": 127080,
+          "confidence": 0.9368201494216919
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 127080,
+          "end_ms": 127520,
+          "confidence": 0.8401783555746078
+        },
+        {
+          "word": "riêng",
+          "start_ms": 127520,
+          "end_ms": 127840,
+          "confidence": 0.5353901634613673
+        },
+        {
+          "word": "tôi",
+          "start_ms": 127840,
+          "end_ms": 128060,
+          "confidence": 0.3272151804922032
+        },
+        {
+          "word": "cơn",
+          "start_ms": 128060,
+          "end_ms": 128340,
+          "confidence": 0.20299308747053146
+        },
+        {
+          "word": "gió",
+          "start_ms": 128340,
+          "end_ms": 128540,
+          "confidence": 0.49550101161003113
+        },
+        {
+          "word": "không",
+          "start_ms": 128540,
+          "end_ms": 128780,
+          "confidence": 0.7418215274810791
+        },
+        {
+          "word": "màu",
+          "start_ms": 128780,
+          "end_ms": 129140,
+          "confidence": 0.496217412292026
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 29,
+      "start_ms": 129140,
+      "end_ms": 131500,
+      "text": "Ngược dòng biết trôi về đâu",
+      "raw_asr_text": "Ngược dòng biết trôi về đâu",
+      "words": [
+        {
+          "word": "Ngược",
+          "start_ms": 129140,
+          "end_ms": 129340,
+          "confidence": 0.03190346178598702
+        },
+        {
+          "word": "dòng",
+          "start_ms": 129340,
+          "end_ms": 129700,
+          "confidence": 0.2737419828772545
+        },
+        {
+          "word": "biết",
+          "start_ms": 129700,
+          "end_ms": 129980,
+          "confidence": 0.12471737712621689
+        },
+        {
+          "word": "trôi",
+          "start_ms": 129980,
+          "end_ms": 130380,
+          "confidence": 0.203282391342024
+        },
+        {
+          "word": "về",
+          "start_ms": 130380,
+          "end_ms": 130760,
+          "confidence": 0.02452409267425537
+        },
+        {
+          "word": "đâu",
+          "start_ms": 130760,
+          "end_ms": 131500,
+          "confidence": 0.23055396974086761
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 30,
+      "start_ms": 131500,
+      "end_ms": 135200,
+      "text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "raw_asr_text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "words": [
+        {
+          "word": "Vậy",
+          "start_ms": 131500,
+          "end_ms": 132380,
+          "confidence": 0.48614293709397316
+        },
+        {
+          "word": "sao",
+          "start_ms": 132380,
+          "end_ms": 132600,
+          "confidence": 0.9544562101364136
+        },
+        {
+          "word": "chưa",
+          "start_ms": 132600,
+          "end_ms": 132800,
+          "confidence": 0.7859466075897217
+        },
+        {
+          "word": "cầm",
+          "start_ms": 132800,
+          "end_ms": 133060,
+          "confidence": 0.3490739023933808
+        },
+        {
+          "word": "tay",
+          "start_ms": 133060,
+          "end_ms": 133260,
+          "confidence": 0.012418015032987265
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 133260,
+          "end_ms": 133780,
+          "confidence": 0.0394185358309187
+        },
+        {
+          "word": "để",
+          "start_ms": 134020,
+          "end_ms": 134060,
+          "confidence": 0.00454476336017251
+        },
+        {
+          "word": "đông",
+          "start_ms": 134060,
+          "end_ms": 134400,
+          "confidence": 0.6252189576625824
+        },
+        {
+          "word": "không",
+          "start_ms": 134400,
+          "end_ms": 134780,
+          "confidence": 0.786345899105072
+        },
+        {
+          "word": "còn",
+          "start_ms": 134780,
+          "end_ms": 135200,
+          "confidence": 0.5165378451347351
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 31,
+      "start_ms": 135200,
+      "end_ms": 138100,
+      "text": "Lạnh con tim tình yêu đang héo hon",
+      "raw_asr_text": "Lạnh con tim tình yêu đang héo hon",
+      "words": [
+        {
+          "word": "Lạnh",
+          "start_ms": 135200,
+          "end_ms": 135720,
+          "confidence": 0.004498283029533923
+        },
+        {
+          "word": "con",
+          "start_ms": 135720,
+          "end_ms": 135920,
+          "confidence": 0.44851139187812805
+        },
+        {
+          "word": "tim",
+          "start_ms": 135920,
+          "end_ms": 136140,
+          "confidence": 7.805007589922752e-05
+        },
+        {
+          "word": "tình",
+          "start_ms": 136140,
+          "end_ms": 136320,
+          "confidence": 0.31453689981748995
+        },
+        {
+          "word": "yêu",
+          "start_ms": 136320,
+          "end_ms": 136580,
+          "confidence": 0.996174156665802
+        },
+        {
+          "word": "đang",
+          "start_ms": 136580,
+          "end_ms": 136760,
+          "confidence": 0.6722260117530823
+        },
+        {
+          "word": "héo",
+          "start_ms": 136760,
+          "end_ms": 137440,
+          "confidence": 0.453647515270859
+        },
+        {
+          "word": "hon",
+          "start_ms": 137440,
+          "end_ms": 138100,
+          "confidence": 0.006012509576976299
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 32,
+      "start_ms": 138630,
+      "end_ms": 142420,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 138630,
+          "end_ms": 139320,
+          "confidence": 0.001103564165532589
+        },
+        {
+          "word": "giờ",
+          "start_ms": 139320,
+          "end_ms": 139680,
+          "confidence": 0.10171335935592651
+        },
+        {
+          "word": "trời",
+          "start_ms": 139680,
+          "end_ms": 139920,
+          "confidence": 0.009654955926331846
+        },
+        {
+          "word": "cao",
+          "start_ms": 139920,
+          "end_ms": 140160,
+          "confidence": 0.6001536026597023
+        },
+        {
+          "word": "sinh",
+          "start_ms": 140160,
+          "end_ms": 140360,
+          "confidence": 0.7136396318674088
+        },
+        {
+          "word": "ra",
+          "start_ms": 140360,
+          "end_ms": 140620,
+          "confidence": 0.9843021631240845
+        },
+        {
+          "word": "cho",
+          "start_ms": 140620,
+          "end_ms": 140920,
+          "confidence": 0.6342422962188721
+        },
+        {
+          "word": "tôi",
+          "start_ms": 140920,
+          "end_ms": 141280,
+          "confidence": 0.2699411191000915
+        },
+        {
+          "word": "một",
+          "start_ms": 141280,
+          "end_ms": 141520,
+          "confidence": 0.8963425159454346
+        },
+        {
+          "word": "nửa",
+          "start_ms": 141520,
+          "end_ms": 141880,
+          "confidence": 0.5627076489229997
+        },
+        {
+          "word": "đang",
+          "start_ms": 141880,
+          "end_ms": 141960,
+          "confidence": 0.24333307147026062
+        },
+        {
+          "word": "tìm",
+          "start_ms": 141960,
+          "end_ms": 142420,
+          "confidence": 0.3877619171022104
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 33,
+      "start_ms": 142420,
+      "end_ms": 144440,
+      "text": "Để đời biết tôi đang tồn tại",
+      "raw_asr_text": "Để đời biết tôi đang tồn tại",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 142420,
+          "end_ms": 142680,
+          "confidence": 0.5026665180921555
+        },
+        {
+          "word": "đời",
+          "start_ms": 142680,
+          "end_ms": 142860,
+          "confidence": 0.257155834347941
+        },
+        {
+          "word": "biết",
+          "start_ms": 142860,
+          "end_ms": 143220,
+          "confidence": 0.0027732951566576958
+        },
+        {
+          "word": "tôi",
+          "start_ms": 143220,
+          "end_ms": 143480,
+          "confidence": 0.308253260002554
+        },
+        {
+          "word": "đang",
+          "start_ms": 143480,
+          "end_ms": 143640,
+          "confidence": 0.9714860320091248
+        },
+        {
+          "word": "tồn",
+          "start_ms": 143640,
+          "end_ms": 144000,
+          "confidence": 0.24347253440191707
+        },
+        {
+          "word": "tại",
+          "start_ms": 144000,
+          "end_ms": 144440,
+          "confidence": 0.0417178056100056
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 34,
+      "start_ms": 175470,
+      "end_ms": 178350,
+      "text": "Bản chất cô đơn vốn như nỗi buồn",
+      "raw_asr_text": "Bản chất cô đơn vốn như nỗi buồn",
+      "words": [
+        {
+          "word": "Bản",
+          "start_ms": 175470,
+          "end_ms": 175730,
+          "confidence": 0.09530245000496507
+        },
+        {
+          "word": "chất",
+          "start_ms": 175730,
+          "end_ms": 176050,
+          "confidence": 0.9312925636768341
+        },
+        {
+          "word": "cô",
+          "start_ms": 176170,
+          "end_ms": 176370,
+          "confidence": 0.9799484014511108
+        },
+        {
+          "word": "đơn",
+          "start_ms": 176370,
+          "end_ms": 176690,
+          "confidence": 0.5542738288640976
+        },
+        {
+          "word": "vốn",
+          "start_ms": 176690,
+          "end_ms": 177130,
+          "confidence": 0.038260430097579956
+        },
+        {
+          "word": "như",
+          "start_ms": 177130,
+          "end_ms": 177450,
+          "confidence": 0.6325098872184753
+        },
+        {
+          "word": "nỗi",
+          "start_ms": 177450,
+          "end_ms": 177670,
+          "confidence": 0.5853741690516472
+        },
+        {
+          "word": "buồn",
+          "start_ms": 177670,
+          "end_ms": 178350,
+          "confidence": 0.7207344422737757
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 35,
+      "start_ms": 178880,
+      "end_ms": 181470,
+      "text": "Cố muốn cho nhưng không người nhận lấy",
+      "raw_asr_text": "Cố muốn cho nhưng không người nhận lấy",
+      "words": [
+        {
+          "word": "Cố",
+          "start_ms": 178880,
+          "end_ms": 179030,
+          "confidence": 0.1450454257428646
+        },
+        {
+          "word": "muốn",
+          "start_ms": 179030,
+          "end_ms": 179330,
+          "confidence": 0.7318894267082214
+        },
+        {
+          "word": "cho",
+          "start_ms": 179330,
+          "end_ms": 179630,
+          "confidence": 0.9924049973487854
+        },
+        {
+          "word": "nhưng",
+          "start_ms": 179630,
+          "end_ms": 179890,
+          "confidence": 0.7733669877052307
+        },
+        {
+          "word": "không",
+          "start_ms": 179890,
+          "end_ms": 180410,
+          "confidence": 0.693597674369812
+        },
+        {
+          "word": "người",
+          "start_ms": 180410,
+          "end_ms": 180730,
+          "confidence": 0.6835564374923706
+        },
+        {
+          "word": "nhận",
+          "start_ms": 180730,
+          "end_ms": 180990,
+          "confidence": 0.9080955386161804
+        },
+        {
+          "word": "lấy",
+          "start_ms": 180990,
+          "end_ms": 181470,
+          "confidence": 0.9612692594528198
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 36,
+      "start_ms": 181470,
+      "end_ms": 184970,
+      "text": "Còn hoài loay hoay, giữa mênh mông xuôi ngược",
+      "raw_asr_text": "Còn hoài loay hoay, giữa mênh mông xuôi ngược",
+      "words": [
+        {
+          "word": "Còn",
+          "start_ms": 181470,
+          "end_ms": 182090,
+          "confidence": 0.49924400821328163
+        },
+        {
+          "word": "hoài",
+          "start_ms": 182090,
+          "end_ms": 182390,
+          "confidence": 0.17386252980213612
+        },
+        {
+          "word": "loay",
+          "start_ms": 182390,
+          "end_ms": 182870,
+          "confidence": 0.5402862280607224
+        },
+        {
+          "word": "hoay,",
+          "start_ms": 182870,
+          "end_ms": 183670,
+          "confidence": 0.29544673999771476
+        },
+        {
+          "word": "giữa",
+          "start_ms": 183870,
+          "end_ms": 183970,
+          "confidence": 0.35010330379009247
+        },
+        {
+          "word": "mênh",
+          "start_ms": 183970,
+          "end_ms": 184270,
+          "confidence": 0.4526422965961198
+        },
+        {
+          "word": "mông",
+          "start_ms": 184270,
+          "end_ms": 184370,
+          "confidence": 0.3944617584347725
+        },
+        {
+          "word": "xuôi",
+          "start_ms": 184370,
+          "end_ms": 184630,
+          "confidence": 0.5636613965034485
+        },
+        {
+          "word": "ngược",
+          "start_ms": 184630,
+          "end_ms": 184970,
+          "confidence": 0.344486428424716
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 37,
+      "start_ms": 184970,
+      "end_ms": 187890,
+      "text": "Chờ được nắm đôi bàn tay ai",
+      "raw_asr_text": "Chờ được nắm đôi bàn tay ai",
+      "words": [
+        {
+          "word": "Chờ",
+          "start_ms": 184970,
+          "end_ms": 185650,
+          "confidence": 0.43691451102495193
+        },
+        {
+          "word": "được",
+          "start_ms": 185650,
+          "end_ms": 185990,
+          "confidence": 0.9427233934402466
+        },
+        {
+          "word": "nắm",
+          "start_ms": 185990,
+          "end_ms": 186230,
+          "confidence": 0.6356871873140335
+        },
+        {
+          "word": "đôi",
+          "start_ms": 186230,
+          "end_ms": 186550,
+          "confidence": 0.8999715447425842
+        },
+        {
+          "word": "bàn",
+          "start_ms": 186550,
+          "end_ms": 186870,
+          "confidence": 0.6015786528587341
+        },
+        {
+          "word": "tay",
+          "start_ms": 186870,
+          "end_ms": 187210,
+          "confidence": 0.03758571640567728
+        },
+        {
+          "word": "ai",
+          "start_ms": 187210,
+          "end_ms": 187890,
+          "confidence": 0.7172644734382629
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 38,
+      "start_ms": 187890,
+      "end_ms": 191350,
+      "text": "Vốn đã quen lẻ loi bóng hình",
+      "raw_asr_text": "Vốn đã quen lẻ loi bóng hình",
+      "words": [
+        {
+          "word": "Vốn",
+          "start_ms": 187890,
+          "end_ms": 188570,
+          "confidence": 0.49541810993105173
+        },
+        {
+          "word": "đã",
+          "start_ms": 189090,
+          "end_ms": 189550,
+          "confidence": 0.1976107358932495
+        },
+        {
+          "word": "quen",
+          "start_ms": 189550,
+          "end_ms": 189830,
+          "confidence": 0.12453740555793047
+        },
+        {
+          "word": "lẻ",
+          "start_ms": 189830,
+          "end_ms": 190430,
+          "confidence": 0.2732967515476048
+        },
+        {
+          "word": "loi",
+          "start_ms": 190430,
+          "end_ms": 190630,
+          "confidence": 0.005374040454626083
+        },
+        {
+          "word": "bóng",
+          "start_ms": 190630,
+          "end_ms": 191010,
+          "confidence": 0.8815896908442179
+        },
+        {
+          "word": "hình",
+          "start_ms": 191010,
+          "end_ms": 191350,
+          "confidence": 0.5013592522591352
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 39,
+      "start_ms": 191350,
+      "end_ms": 195130,
+      "text": "Sớm gối nỗi cô đơn màu khói thuốc",
+      "raw_asr_text": "Sớm gối nỗi cô đơn màu khói thuốc",
+      "words": [
+        {
+          "word": "Sớm",
+          "start_ms": 191350,
+          "end_ms": 192030,
+          "confidence": 0.5694902415076891
+        },
+        {
+          "word": "gối",
+          "start_ms": 192350,
+          "end_ms": 192590,
+          "confidence": 0.19774872064590454
+        },
+        {
+          "word": "nỗi",
+          "start_ms": 192590,
+          "end_ms": 192870,
+          "confidence": 0.9693875014781952
+        },
+        {
+          "word": "cô",
+          "start_ms": 192870,
+          "end_ms": 193090,
+          "confidence": 0.7290610074996948
+        },
+        {
+          "word": "đơn",
+          "start_ms": 193090,
+          "end_ms": 193630,
+          "confidence": 0.9975180327892303
+        },
+        {
+          "word": "màu",
+          "start_ms": 193630,
+          "end_ms": 194090,
+          "confidence": 0.8777421116828918
+        },
+        {
+          "word": "khói",
+          "start_ms": 194090,
+          "end_ms": 194470,
+          "confidence": 0.6419774343570074
+        },
+        {
+          "word": "thuốc",
+          "start_ms": 194470,
+          "end_ms": 195130,
+          "confidence": 0.06559334457239174
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 40,
+      "start_ms": 195130,
+      "end_ms": 198150,
+      "text": "Mình ngồi nơi đây, giữa yêu thương vơi đầy",
+      "raw_asr_text": "Mình ngồi nơi đây, giữa yêu thương vơi đầy",
+      "words": [
+        {
+          "word": "Mình",
+          "start_ms": 195130,
+          "end_ms": 195350,
+          "confidence": 0.8379546105861664
+        },
+        {
+          "word": "ngồi",
+          "start_ms": 195350,
+          "end_ms": 195590,
+          "confidence": 0.788470596075058
+        },
+        {
+          "word": "nơi",
+          "start_ms": 195590,
+          "end_ms": 196130,
+          "confidence": 0.9823233783245087
+        },
+        {
+          "word": "đây,",
+          "start_ms": 196130,
+          "end_ms": 196790,
+          "confidence": 0.024974271189421415
+        },
+        {
+          "word": "giữa",
+          "start_ms": 197130,
+          "end_ms": 197290,
+          "confidence": 0.012313343118876219
+        },
+        {
+          "word": "yêu",
+          "start_ms": 197290,
+          "end_ms": 197490,
+          "confidence": 0.004672382026910782
+        },
+        {
+          "word": "thương",
+          "start_ms": 197490,
+          "end_ms": 197670,
+          "confidence": 0.005617627884622796
+        },
+        {
+          "word": "vơi",
+          "start_ms": 197670,
+          "end_ms": 197910,
+          "confidence": 0.030754351057112217
+        },
+        {
+          "word": "đầy",
+          "start_ms": 197910,
+          "end_ms": 198150,
+          "confidence": 0.35977429524064064
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 41,
+      "start_ms": 198770,
+      "end_ms": 200870,
+      "text": "Sao chưa xiết đôi bàn tay",
+      "raw_asr_text": "Sao chưa xiết đôi bàn tay",
+      "words": [
+        {
+          "word": "Sao",
+          "start_ms": 198770,
+          "end_ms": 198850,
+          "confidence": 0.5003928123624064
+        },
+        {
+          "word": "chưa",
+          "start_ms": 198850,
+          "end_ms": 199050,
+          "confidence": 0.0005936608067713678
+        },
+        {
+          "word": "xiết",
+          "start_ms": 199070,
+          "end_ms": 199510,
+          "confidence": 0.40341113856993616
+        },
+        {
+          "word": "đôi",
+          "start_ms": 199510,
+          "end_ms": 199890,
+          "confidence": 0.7969702780246735
+        },
+        {
+          "word": "bàn",
+          "start_ms": 199890,
+          "end_ms": 200110,
+          "confidence": 0.13385946676135063
+        },
+        {
+          "word": "tay",
+          "start_ms": 200110,
+          "end_ms": 200870,
+          "confidence": 0.004368021341103183
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 42,
+      "start_ms": 200870,
+      "end_ms": 205070,
+      "text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "raw_asr_text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "words": [
+        {
+          "word": "Quanh",
+          "start_ms": 200870,
+          "end_ms": 201550,
+          "confidence": 0.18825401993262858
+        },
+        {
+          "word": "mình",
+          "start_ms": 202330,
+          "end_ms": 202410,
+          "confidence": 0.001437607454136014
+        },
+        {
+          "word": "quạnh",
+          "start_ms": 202410,
+          "end_ms": 202790,
+          "confidence": 0.23148158937692642
+        },
+        {
+          "word": "hiu",
+          "start_ms": 202790,
+          "end_ms": 203050,
+          "confidence": 0.027937776409089565
+        },
+        {
+          "word": "như",
+          "start_ms": 203050,
+          "end_ms": 203190,
+          "confidence": 0.44210755825042725
+        },
+        {
+          "word": "khi",
+          "start_ms": 203190,
+          "end_ms": 203490,
+          "confidence": 0.9590949416160583
+        },
+        {
+          "word": "đôi",
+          "start_ms": 203490,
+          "end_ms": 203850,
+          "confidence": 0.1652414205018431
+        },
+        {
+          "word": "mi",
+          "start_ms": 203850,
+          "end_ms": 204070,
+          "confidence": 0.5728801488876343
+        },
+        {
+          "word": "chưa",
+          "start_ms": 204070,
+          "end_ms": 204450,
+          "confidence": 0.7576702237129211
+        },
+        {
+          "word": "khép",
+          "start_ms": 204450,
+          "end_ms": 204650,
+          "confidence": 0.6433915495872498
+        },
+        {
+          "word": "bao",
+          "start_ms": 204650,
+          "end_ms": 204910,
+          "confidence": 0.8730553388595581
+        },
+        {
+          "word": "giờ",
+          "start_ms": 204910,
+          "end_ms": 205070,
+          "confidence": 0.9737061262130737
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 43,
+      "start_ms": 205070,
+      "end_ms": 207610,
+      "text": "Và trên con đường em đi tuyết rơi",
+      "raw_asr_text": "Và trên con đường em đi tuyết rơi",
+      "words": [
+        {
+          "word": "Và",
+          "start_ms": 205070,
+          "end_ms": 205250,
+          "confidence": 0.7343448996543884
+        },
+        {
+          "word": "trên",
+          "start_ms": 205250,
+          "end_ms": 205470,
+          "confidence": 0.0010179776448543028
+        },
+        {
+          "word": "con",
+          "start_ms": 205470,
+          "end_ms": 205670,
+          "confidence": 0.9375579953193665
+        },
+        {
+          "word": "đường",
+          "start_ms": 205670,
+          "end_ms": 205890,
+          "confidence": 0.8879156708717346
+        },
+        {
+          "word": "em",
+          "start_ms": 205890,
+          "end_ms": 206110,
+          "confidence": 0.992555558681488
+        },
+        {
+          "word": "đi",
+          "start_ms": 206110,
+          "end_ms": 206330,
+          "confidence": 0.6810457706451416
+        },
+        {
+          "word": "tuyết",
+          "start_ms": 206330,
+          "end_ms": 206810,
+          "confidence": 0.30777212406792387
+        },
+        {
+          "word": "rơi",
+          "start_ms": 206810,
+          "end_ms": 207610,
+          "confidence": 0.566521443426609
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 44,
+      "start_ms": 207610,
+      "end_ms": 211750,
+      "text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "raw_asr_text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "words": [
+        {
+          "word": "Say",
+          "start_ms": 207610,
+          "end_ms": 208290,
+          "confidence": 0.00016489234985783696
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 208790,
+          "end_ms": 209210,
+          "confidence": 0.05008196034759749
+        },
+        {
+          "word": "người",
+          "start_ms": 209210,
+          "end_ms": 209410,
+          "confidence": 0.9704229831695557
+        },
+        {
+          "word": "ta",
+          "start_ms": 209410,
+          "end_ms": 209650,
+          "confidence": 0.001581233963406703
+        },
+        {
+          "word": "yêu",
+          "start_ms": 209650,
+          "end_ms": 209850,
+          "confidence": 0.9865474700927734
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 209850,
+          "end_ms": 210370,
+          "confidence": 0.6446189433336258
+        },
+        {
+          "word": "riêng",
+          "start_ms": 210370,
+          "end_ms": 210590,
+          "confidence": 0.5750187188386917
+        },
+        {
+          "word": "tôi",
+          "start_ms": 210590,
+          "end_ms": 210810,
+          "confidence": 0.2909177424201819
+        },
+        {
+          "word": "cơn",
+          "start_ms": 210810,
+          "end_ms": 211090,
+          "confidence": 0.2557329349219799
+        },
+        {
+          "word": "gió",
+          "start_ms": 211090,
+          "end_ms": 211310,
+          "confidence": 0.6704128086566925
+        },
+        {
+          "word": "không",
+          "start_ms": 211310,
+          "end_ms": 211550,
+          "confidence": 0.601508617401123
+        },
+        {
+          "word": "màu",
+          "start_ms": 211550,
+          "end_ms": 211750,
+          "confidence": 0.4098819510109024
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 45,
+      "start_ms": 211750,
+      "end_ms": 214350,
+      "text": "Rét thế nào, cũng không làm buốt tim em",
+      "raw_asr_text": "Rét thế nào, cũng không làm buốt tim em",
+      "words": [
+        {
+          "word": "Rét",
+          "start_ms": 211750,
+          "end_ms": 211785,
+          "confidence": 0.0015252770058395981
+        },
+        {
+          "word": "thế",
+          "start_ms": 211785,
+          "end_ms": 211870,
+          "confidence": 0.0013562434893970021
+        },
+        {
+          "word": "nào,",
+          "start_ms": 211870,
+          "end_ms": 212170,
+          "confidence": 0.49896232737228274
+        },
+        {
+          "word": "cũng",
+          "start_ms": 212290,
+          "end_ms": 212410,
+          "confidence": 0.7876436710357666
+        },
+        {
+          "word": "không",
+          "start_ms": 212410,
+          "end_ms": 212710,
+          "confidence": 0.9906436800956726
+        },
+        {
+          "word": "làm",
+          "start_ms": 212710,
+          "end_ms": 213010,
+          "confidence": 0.9933564066886902
+        },
+        {
+          "word": "buốt",
+          "start_ms": 213010,
+          "end_ms": 213390,
+          "confidence": 0.2927445899695158
+        },
+        {
+          "word": "tim",
+          "start_ms": 213490,
+          "end_ms": 213670,
+          "confidence": 0.0013313293966348283
+        },
+        {
+          "word": "em",
+          "start_ms": 213670,
+          "end_ms": 214350,
+          "confidence": 0.9649451375007629
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 46,
+      "start_ms": 214350,
+      "end_ms": 218370,
+      "text": "Con đường tình yêu bao la, xa hoa hoang phí tuổi đời",
+      "raw_asr_text": "Con đường tình yêu bao la, xa hoa hoang phí tuổi đời",
+      "words": [
+        {
+          "word": "Con",
+          "start_ms": 214350,
+          "end_ms": 215030,
+          "confidence": 0.05409461259841919
+        },
+        {
+          "word": "đường",
+          "start_ms": 215430,
+          "end_ms": 215870,
+          "confidence": 0.5585517510771751
+        },
+        {
+          "word": "tình",
+          "start_ms": 215870,
+          "end_ms": 216030,
+          "confidence": 0.2692281851614027
+        },
+        {
+          "word": "yêu",
+          "start_ms": 216030,
+          "end_ms": 216290,
+          "confidence": 0.9979164004325867
+        },
+        {
+          "word": "bao",
+          "start_ms": 216290,
+          "end_ms": 216490,
+          "confidence": 0.08498454093933105
+        },
+        {
+          "word": "la,",
+          "start_ms": 216490,
+          "end_ms": 216890,
+          "confidence": 0.45736606419086456
+        },
+        {
+          "word": "xa",
+          "start_ms": 216950,
+          "end_ms": 217130,
+          "confidence": 0.6508099585771561
+        },
+        {
+          "word": "hoa",
+          "start_ms": 217130,
+          "end_ms": 217490,
+          "confidence": 0.6562463343143463
+        },
+        {
+          "word": "hoang",
+          "start_ms": 217490,
+          "end_ms": 217670,
+          "confidence": 0.05994809092953801
+        },
+        {
+          "word": "phí",
+          "start_ms": 217670,
+          "end_ms": 217930,
+          "confidence": 0.6327966749668121
+        },
+        {
+          "word": "tuổi",
+          "start_ms": 217930,
+          "end_ms": 218210,
+          "confidence": 0.00011556489092375462
+        },
+        {
+          "word": "đời",
+          "start_ms": 218210,
+          "end_ms": 218370,
+          "confidence": 0.2729357071220875
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 47,
+      "start_ms": 218370,
+      "end_ms": 220730,
+      "text": "Lạnh con tim tình yêu đang héo hon",
+      "raw_asr_text": "Lạnh con tim tình yêu đang héo hon",
+      "words": [
+        {
+          "word": "Lạnh",
+          "start_ms": 218370,
+          "end_ms": 218490,
+          "confidence": 0.03839097288437188
+        },
+        {
+          "word": "con",
+          "start_ms": 218490,
+          "end_ms": 218750,
+          "confidence": 0.4848325252532959
+        },
+        {
+          "word": "tim",
+          "start_ms": 218750,
+          "end_ms": 218950,
+          "confidence": 0.00042443455549801
+        },
+        {
+          "word": "tình",
+          "start_ms": 218950,
+          "end_ms": 219130,
+          "confidence": 0.3153902362544259
+        },
+        {
+          "word": "yêu",
+          "start_ms": 219130,
+          "end_ms": 219370,
+          "confidence": 0.996772825717926
+        },
+        {
+          "word": "đang",
+          "start_ms": 219370,
+          "end_ms": 219570,
+          "confidence": 0.0008558967965655029
+        },
+        {
+          "word": "héo",
+          "start_ms": 219570,
+          "end_ms": 220230,
+          "confidence": 0.5153736714273691
+        },
+        {
+          "word": "hon",
+          "start_ms": 220230,
+          "end_ms": 220730,
+          "confidence": 0.00545235350728035
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 48,
+      "start_ms": 222020,
+      "end_ms": 225020,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 222020,
+          "end_ms": 222100,
+          "confidence": 0.007945814169943333
+        },
+        {
+          "word": "giờ",
+          "start_ms": 222100,
+          "end_ms": 222400,
+          "confidence": 0.03559521958231926
+        },
+        {
+          "word": "trời",
+          "start_ms": 222400,
+          "end_ms": 222680,
+          "confidence": 0.059509362055299185
+        },
+        {
+          "word": "cao",
+          "start_ms": 222680,
+          "end_ms": 222920,
+          "confidence": 0.8407013714313507
+        },
+        {
+          "word": "sinh",
+          "start_ms": 222920,
+          "end_ms": 223100,
+          "confidence": 0.5386741645634174
+        },
+        {
+          "word": "ra",
+          "start_ms": 223100,
+          "end_ms": 223400,
+          "confidence": 0.9430323243141174
+        },
+        {
+          "word": "cho",
+          "start_ms": 223400,
+          "end_ms": 223660,
+          "confidence": 0.0147926677018404
+        },
+        {
+          "word": "tôi",
+          "start_ms": 223660,
+          "end_ms": 224080,
+          "confidence": 0.31328028728261376
+        },
+        {
+          "word": "một",
+          "start_ms": 224080,
+          "end_ms": 224280,
+          "confidence": 0.6587231159210205
+        },
+        {
+          "word": "nửa",
+          "start_ms": 224280,
+          "end_ms": 224600,
+          "confidence": 0.6182024298468605
+        },
+        {
+          "word": "đang",
+          "start_ms": 224600,
+          "end_ms": 224740,
+          "confidence": 0.10396723449230194
+        },
+        {
+          "word": "tìm",
+          "start_ms": 224740,
+          "end_ms": 225020,
+          "confidence": 0.25431014382985495
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 49,
+      "start_ms": 225020,
+      "end_ms": 227460,
+      "text": "Để môi kề những yêu thương lúc xuân về",
+      "raw_asr_text": "Để môi kề những yêu thương lúc xuân về",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 225020,
+          "end_ms": 225080,
+          "confidence": 0.0012429185517248698
+        },
+        {
+          "word": "môi",
+          "start_ms": 225080,
+          "end_ms": 225160,
+          "confidence": 0.8390218317508698
+        },
+        {
+          "word": "kề",
+          "start_ms": 225160,
+          "end_ms": 225440,
+          "confidence": 0.12296073511242867
+        },
+        {
+          "word": "những",
+          "start_ms": 225440,
+          "end_ms": 225720,
+          "confidence": 0.8731899261474609
+        },
+        {
+          "word": "yêu",
+          "start_ms": 225720,
+          "end_ms": 226000,
+          "confidence": 0.9844634532928467
+        },
+        {
+          "word": "thương",
+          "start_ms": 226000,
+          "end_ms": 226320,
+          "confidence": 0.21148564098730085
+        },
+        {
+          "word": "lúc",
+          "start_ms": 226320,
+          "end_ms": 226580,
+          "confidence": 0.6607042849063873
+        },
+        {
+          "word": "xuân",
+          "start_ms": 226580,
+          "end_ms": 226900,
+          "confidence": 0.5486042946577072
+        },
+        {
+          "word": "về",
+          "start_ms": 226900,
+          "end_ms": 227460,
+          "confidence": 0.8749409914016724
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 50,
+      "start_ms": 227600,
+      "end_ms": 233240,
+      "text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "raw_asr_text": "Quanh mình quạnh hiu như khi đôi mi chưa khép bao giờ",
+      "words": [
+        {
+          "word": "Quanh",
+          "start_ms": 227600,
+          "end_ms": 228280,
+          "confidence": 0.24813800866056113
+        },
+        {
+          "word": "mình",
+          "start_ms": 230520,
+          "end_ms": 230680,
+          "confidence": 0.05933573096990585
+        },
+        {
+          "word": "quạnh",
+          "start_ms": 230680,
+          "end_ms": 230940,
+          "confidence": 0.06178826279938221
+        },
+        {
+          "word": "hiu",
+          "start_ms": 230940,
+          "end_ms": 231160,
+          "confidence": 0.009839579928666353
+        },
+        {
+          "word": "như",
+          "start_ms": 231160,
+          "end_ms": 231320,
+          "confidence": 0.9584420919418335
+        },
+        {
+          "word": "khi",
+          "start_ms": 231320,
+          "end_ms": 231620,
+          "confidence": 0.9633908271789551
+        },
+        {
+          "word": "đôi",
+          "start_ms": 231620,
+          "end_ms": 231980,
+          "confidence": 0.7133237719535828
+        },
+        {
+          "word": "mi",
+          "start_ms": 231980,
+          "end_ms": 232180,
+          "confidence": 0.5542609691619873
+        },
+        {
+          "word": "chưa",
+          "start_ms": 232180,
+          "end_ms": 232580,
+          "confidence": 0.9411910176277161
+        },
+        {
+          "word": "khép",
+          "start_ms": 232580,
+          "end_ms": 232800,
+          "confidence": 0.5001507103443146
+        },
+        {
+          "word": "bao",
+          "start_ms": 232800,
+          "end_ms": 233040,
+          "confidence": 0.9653235673904419
+        },
+        {
+          "word": "giờ",
+          "start_ms": 233040,
+          "end_ms": 233240,
+          "confidence": 0.9980990290641785
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 51,
+      "start_ms": 233240,
+      "end_ms": 236000,
+      "text": "Một mình uống sao hết cô đơn",
+      "raw_asr_text": "Một mình uống sao hết cô đơn",
+      "words": [
+        {
+          "word": "Một",
+          "start_ms": 233240,
+          "end_ms": 233640,
+          "confidence": 0.5603227242827415
+        },
+        {
+          "word": "mình",
+          "start_ms": 233640,
+          "end_ms": 233960,
+          "confidence": 0.9971166849136353
+        },
+        {
+          "word": "uống",
+          "start_ms": 233960,
+          "end_ms": 234260,
+          "confidence": 0.9406757354736328
+        },
+        {
+          "word": "sao",
+          "start_ms": 234260,
+          "end_ms": 234540,
+          "confidence": 0.24704492092132568
+        },
+        {
+          "word": "hết",
+          "start_ms": 234540,
+          "end_ms": 235000,
+          "confidence": 0.9761745929718018
+        },
+        {
+          "word": "cô",
+          "start_ms": 235000,
+          "end_ms": 235360,
+          "confidence": 0.04302867874503136
+        },
+        {
+          "word": "đơn",
+          "start_ms": 235360,
+          "end_ms": 236000,
+          "confidence": 0.6828994154930115
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 52,
+      "start_ms": 236000,
+      "end_ms": 240040,
+      "text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "raw_asr_text": "Say nhìn người ta yêu nhau, riêng tôi cơn gió không màu",
+      "words": [
+        {
+          "word": "Say",
+          "start_ms": 236000,
+          "end_ms": 236880,
+          "confidence": 2.0632183804991655e-05
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 236880,
+          "end_ms": 237360,
+          "confidence": 0.45309804752469063
+        },
+        {
+          "word": "người",
+          "start_ms": 237360,
+          "end_ms": 237540,
+          "confidence": 0.986469030380249
+        },
+        {
+          "word": "ta",
+          "start_ms": 237540,
+          "end_ms": 237800,
+          "confidence": 0.00016146206752409853
+        },
+        {
+          "word": "yêu",
+          "start_ms": 237800,
+          "end_ms": 237980,
+          "confidence": 0.20826293528079987
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 237980,
+          "end_ms": 238460,
+          "confidence": 0.6718221753835678
+        },
+        {
+          "word": "riêng",
+          "start_ms": 238540,
+          "end_ms": 238700,
+          "confidence": 0.606412082289656
+        },
+        {
+          "word": "tôi",
+          "start_ms": 238700,
+          "end_ms": 238920,
+          "confidence": 0.28910099755169466
+        },
+        {
+          "word": "cơn",
+          "start_ms": 238920,
+          "end_ms": 239220,
+          "confidence": 0.5453928560018539
+        },
+        {
+          "word": "gió",
+          "start_ms": 239220,
+          "end_ms": 239440,
+          "confidence": 0.6755426228046417
+        },
+        {
+          "word": "không",
+          "start_ms": 239440,
+          "end_ms": 239660,
+          "confidence": 0.5614911913871765
+        },
+        {
+          "word": "màu",
+          "start_ms": 239660,
+          "end_ms": 240040,
+          "confidence": 0.4816744823474437
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 53,
+      "start_ms": 240040,
+      "end_ms": 242240,
+      "text": "Ngược dòng biết trôi về đâu",
+      "raw_asr_text": "Ngược dòng biết trôi về đâu",
+      "words": [
+        {
+          "word": "Ngược",
+          "start_ms": 240040,
+          "end_ms": 240260,
+          "confidence": 0.020373638486489654
+        },
+        {
+          "word": "dòng",
+          "start_ms": 240260,
+          "end_ms": 240560,
+          "confidence": 0.21840333379805088
+        },
+        {
+          "word": "biết",
+          "start_ms": 240560,
+          "end_ms": 240820,
+          "confidence": 0.0063133519142866135
+        },
+        {
+          "word": "trôi",
+          "start_ms": 240820,
+          "end_ms": 241220,
+          "confidence": 0.05633562295406591
+        },
+        {
+          "word": "về",
+          "start_ms": 241220,
+          "end_ms": 241640,
+          "confidence": 0.6753128170967102
+        },
+        {
+          "word": "đâu",
+          "start_ms": 241640,
+          "end_ms": 242240,
+          "confidence": 0.7625842094421387
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 54,
+      "start_ms": 242570,
+      "end_ms": 246110,
+      "text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "raw_asr_text": "Vậy sao chưa cầm tay nhau, để đông không còn",
+      "words": [
+        {
+          "word": "Vậy",
+          "start_ms": 242570,
+          "end_ms": 243310,
+          "confidence": 0.5278186239302158
+        },
+        {
+          "word": "sao",
+          "start_ms": 243310,
+          "end_ms": 243490,
+          "confidence": 0.911519467830658
+        },
+        {
+          "word": "chưa",
+          "start_ms": 243490,
+          "end_ms": 243690,
+          "confidence": 0.9545781016349792
+        },
+        {
+          "word": "cầm",
+          "start_ms": 243690,
+          "end_ms": 243970,
+          "confidence": 0.9620318611462911
+        },
+        {
+          "word": "tay",
+          "start_ms": 243970,
+          "end_ms": 244170,
+          "confidence": 0.013384865588254987
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 244170,
+          "end_ms": 244670,
+          "confidence": 0.6657251715660095
+        },
+        {
+          "word": "để",
+          "start_ms": 244750,
+          "end_ms": 244930,
+          "confidence": 0.0008251454564742744
+        },
+        {
+          "word": "đông",
+          "start_ms": 244930,
+          "end_ms": 245270,
+          "confidence": 0.8462334275245667
+        },
+        {
+          "word": "không",
+          "start_ms": 245270,
+          "end_ms": 245670,
+          "confidence": 0.9678559899330139
+        },
+        {
+          "word": "còn",
+          "start_ms": 245670,
+          "end_ms": 246110,
+          "confidence": 0.3255252540111542
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 55,
+      "start_ms": 246110,
+      "end_ms": 248790,
+      "text": "Lạnh con tim tình yêu đang héo hon",
+      "raw_asr_text": "Lạnh con tim tình yêu đang héo hon",
+      "words": [
+        {
+          "word": "Lạnh",
+          "start_ms": 246110,
+          "end_ms": 246650,
+          "confidence": 0.4635608373209834
+        },
+        {
+          "word": "con",
+          "start_ms": 246730,
+          "end_ms": 246830,
+          "confidence": 0.4836271107196808
+        },
+        {
+          "word": "tim",
+          "start_ms": 246830,
+          "end_ms": 247010,
+          "confidence": 0.0014442801765426339
+        },
+        {
+          "word": "tình",
+          "start_ms": 247010,
+          "end_ms": 247210,
+          "confidence": 0.3011258400471206
+        },
+        {
+          "word": "yêu",
+          "start_ms": 247210,
+          "end_ms": 247470,
+          "confidence": 0.9987850785255432
+        },
+        {
+          "word": "đang",
+          "start_ms": 247470,
+          "end_ms": 247670,
+          "confidence": 0.9371232390403748
+        },
+        {
+          "word": "héo",
+          "start_ms": 247670,
+          "end_ms": 248330,
+          "confidence": 0.5206445343792439
+        },
+        {
+          "word": "hon",
+          "start_ms": 248330,
+          "end_ms": 248790,
+          "confidence": 0.003432100871577859
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Sao Mình Chưa Nắm Tay Nhau - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 56,
+      "start_ms": 248790,
+      "end_ms": 253330,
+      "text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "raw_asr_text": "Bao giờ trời cao sinh ra cho tôi một nửa đang tìm",
+      "words": [
+        {
+          "word": "Bao",
+          "start_ms": 248790,
+          "end_ms": 249470,
+          "confidence": 0.0003017709241248667
+        },
+        {
+          "word": "giờ",
+          "start_ms": 250190,
+          "end_ms": 250530,
+          "confidence": 0.08519461005926132
+        },
+        {
+          "word": "trời",
+          "start_ms": 250530,
+          "end_ms": 250810,
+          "confidence": 0.22867856413601353
+        },
+        {
+          "word": "cao",
+          "start_ms": 250810,
+          "end_ms": 251050,
+          "confidence": 0.8981160819530487
+        },
+        {
+          "word": "sinh",
+          "start_ms": 251050,
+          "end_ms": 251250,
+          "confidence": 0.9022559225559235
+        },
+        {
+          "word": "ra",
+          "start_ms": 251250,
+          "end_ms": 251470,
+          "confidence": 0.7777442336082458
+        },
+        {
+          "word": "cho",
+          "start_ms": 251470,
+          "end_ms": 251790,
+          "confidence": 0.06477111577987671
+        },
+        {
+          "word": "tôi",
+          "start_ms": 251790,
+          "end_ms": 252210,
+          "confidence": 0.31255738785451587
+        },
+        {
+          "word": "một",
+          "start_ms": 252210,
+          "end_ms": 252410,
+          "confidence": 0.2879927456378937
+        },
+        {
+          "word": "nửa",
+          "start_ms": 252410,
+          "end_ms": 252730,
+          "confidence": 0.4389728154055774
+        },
+        {
+          "word": "đang",
+          "start_ms": 252730,
+          "end_ms": 252890,
+          "confidence": 0.9756525754928589
+        },
+        {
+          "word": "tìm",
+          "start_ms": 252890,
+          "end_ms": 253330,
+          "confidence": 0.49091104716262635
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    },
+    {
+      "index": 57,
+      "start_ms": 253360,
+      "end_ms": 255290,
+      "text": "Để đời biết tôi đang tồn tại",
+      "raw_asr_text": "Để đời biết tôi đang tồn tại",
+      "words": [
+        {
+          "word": "Để",
+          "start_ms": 253360,
+          "end_ms": 253530,
+          "confidence": 0.6789477914571762
+        },
+        {
+          "word": "đời",
+          "start_ms": 253530,
+          "end_ms": 253830,
+          "confidence": 0.9393785893917084
+        },
+        {
+          "word": "biết",
+          "start_ms": 253830,
+          "end_ms": 254070,
+          "confidence": 0.024503208696842194
+        },
+        {
+          "word": "tôi",
+          "start_ms": 254070,
+          "end_ms": 254290,
+          "confidence": 0.2283416510981624
+        },
+        {
+          "word": "đang",
+          "start_ms": 254290,
+          "end_ms": 254510,
+          "confidence": 0.9926100373268127
+        },
+        {
+          "word": "tồn",
+          "start_ms": 254510,
+          "end_ms": 254950,
+          "confidence": 0.24691127968981164
+        },
+        {
+          "word": "tại",
+          "start_ms": 254950,
+          "end_ms": 255290,
+          "confidence": 0.0020659233753879866
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 98.0,
+      "matched_track": "Siêu Cô Đơn - Yan Nguyễn",
+      "is_english": false
+    }
+  ]
+}
