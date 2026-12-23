@@ -21,6 +21,11 @@ class MediaInfo:
     embedded_subtitles: list[str] = field(default_factory=list)
     source_url: Optional[str] = None
     uploader: str = ""
+    has_source_video: bool = False
+    source_video_path: Optional[str] = None
+    video_width: int = 0
+    video_height: int = 0
+    video_fps: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

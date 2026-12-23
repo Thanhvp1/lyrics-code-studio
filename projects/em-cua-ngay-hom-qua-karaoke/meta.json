@@ -1,0 +1,23 @@
+{
+  "source": "https://drive.google.com/file/d/1eYKsitGB0YZIgZw2EagJpkRCdxekZRB6/view?usp=drivesdk",
+  "is_url": true,
+  "title": "Em Của Ngày Hôm Qua (Karaoke Live)",
+  "artist": "Sơn Tùng M-TP (Live Karaoke)",
+  "track": "Em Của Ngày Hôm Qua (Karaoke Live)",
+  "description": "",
+  "hashtags": [],
+  "duration_ms": 43648,
+  "master_audio_path": "master_audio.wav",
+  "analysis_16k_path": "analysis_16k.wav",
+  "audio_sha256": "f1c9b5a835ca035e90269810612668de488a1492fb1c086cfc2997715040a254",
+  "embedded_subtitles": [],
+  "source_url": "https://drive.google.com/file/d/1eYKsitGB0YZIgZw2EagJpkRCdxekZRB6/view?usp=drivesdk",
+  "uploader": "",
+  "has_source_video": true,
+  "source_video_path": "source_video.mp4",
+  "video_width": 1080,
+  "video_height": 1920,
+  "video_fps": 36.293,
+  "trim_start_sec": 0.0,
+  "trim_duration_sec": null
+}

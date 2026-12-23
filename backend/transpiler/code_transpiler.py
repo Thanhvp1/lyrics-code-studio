@@ -879,6 +879,9 @@ def build_project_json(
         "droppedHallucinations": verified.dropped_hallucinations,
         "fxConfig": fx_plan["config"],
     }
+    if getattr(meta, "has_source_video", False):
+        meta_dict["hasSourceVideo"] = True
+        meta_dict["sourceVideoFile"] = meta.source_video_path or "source_video.mp4"
     if chapters:
         meta_dict["chapters"] = chapters
 

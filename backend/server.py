@@ -239,11 +239,22 @@ def list_projects() -> list[dict[str, Any]]:
                     "activeVersion": vinfo["activeVersion"],
                     "latestVersion": vinfo["latestVersion"],
                     "activeExportFilename": vinfo["activeExportFilename"],
+                    "hasSourceVideo": _resolve_source_video(p) is not None,
                 }
             )
         except Exception:
             continue
     return items
+
+
+def _resolve_source_video(pdir: Path) -> Path | None:
+    vid = pdir / "source_video.mp4"
+    if vid.is_file() and vid.stat().st_size > 1024:
+        return vid
+    src_vid = pdir / "source" / "raw.mp4"
+    if src_vid.is_file() and src_vid.stat().st_size > 1024:
+        return src_vid
+    return None
 
 
 def _has_source_audio(pdir: Path) -> bool:
@@ -407,6 +418,7 @@ def get_project(project_id: str) -> dict[str, Any]:
     if rp.exists():
         report = json.loads(rp.read_text(encoding="utf-8"))
     has_audio = _has_source_audio(pdir)
+    src_vid = _resolve_source_video(pdir)
     vinfo = _enrich_versions_payload(project_id, pdir)
     return {
         "project": project,
@@ -415,6 +427,8 @@ def get_project(project_id: str) -> dict[str, Any]:
         "audioUrl": f"/api/projects/{project_id}/audio" if has_audio else None,
         "previewAudioUrl": f"/api/projects/{project_id}/preview-audio" if has_audio else None,
         "videoUrl": f"/api/projects/{project_id}/video" if (pdir / "output.mp4").exists() else None,
+        "hasSourceVideo": src_vid is not None,
+        "sourceVideoUrl": f"/api/projects/{project_id}/source-video" if src_vid is not None else None,
         "activeVersion": vinfo["activeVersion"],
         "latestVersion": vinfo["latestVersion"],
         "activeExportFilename": vinfo["activeExportFilename"],
@@ -456,6 +470,15 @@ def get_project_preview_audio(project_id: str) -> FileResponse:
     if not audio_path.exists():
         raise HTTPException(status_code=404, detail="Audio not found")
     return FileResponse(str(audio_path), media_type=mime)
+
+
+@app.api_route("/api/projects/{project_id}/source-video", methods=["GET", "HEAD"])
+def get_project_source_video(project_id: str) -> FileResponse:
+    pdir = _safe_project_dir(project_id)
+    vid = _resolve_source_video(pdir)
+    if vid is None or not vid.exists():
+        raise HTTPException(status_code=404, detail="Source video not found")
+    return FileResponse(str(vid), media_type="video/mp4")
 
 
 @app.api_route("/api/projects/{project_id}/video", methods=["GET", "HEAD"])
@@ -836,6 +859,14 @@ class RenderBody(BaseModel):
     workers: int | None = None
     noCompositeTransforms: bool | None = None
     visualMode: str | None = None
+    bgVideo: bool | None = None
+    videoFxPreset: str | None = None
+    beatZoom: float | None = None
+    beatFlash: float | None = None
+    scrimAmount: float | None = None
+    overlayGlow: float | None = None
+    layoutZone: str | None = None
+    audioPolish: str | None = None
     versionTag: str | None = None
     versionNote: str = ""
 
@@ -856,7 +887,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
             meta = proj_data.setdefault("meta", {})
             fx_cfg = dict(meta.get("fxConfig") or {})
 
-            # Persist explicit V3/SEEK2MP4 choices into project.json before rendering
+            # Persist explicit V3/SEEK2MP4/FootageFX choices into project.json before rendering
             dirty = False
             if body.preset:
                 meta["preset"] = body.preset
@@ -884,6 +915,14 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "renderer",
                 "subframes",
                 "visualMode",
+                "bgVideo",
+                "videoFxPreset",
+                "beatZoom",
+                "beatFlash",
+                "scrimAmount",
+                "overlayGlow",
+                "layoutZone",
+                "audioPolish",
             ):
                 val = getattr(body, field)
                 if val is not None:
@@ -957,6 +996,24 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 cmd += ["--grain"]
             else:
                 cmd += ["--no-grain"]
+            if body.bgVideo is True or (body.bgVideo is None and fx_cfg.get("bgVideo") is True):
+                cmd += ["--bg-video"]
+            elif body.bgVideo is False:
+                cmd += ["--no-bg-video"]
+            if body.videoFxPreset or fx_cfg.get("videoFxPreset"):
+                cmd += ["--video-fx-preset", str(body.videoFxPreset or fx_cfg.get("videoFxPreset"))]
+            if body.beatZoom is not None:
+                cmd += ["--beat-zoom", str(body.beatZoom)]
+            if body.beatFlash is not None:
+                cmd += ["--beat-flash", str(body.beatFlash)]
+            if body.scrimAmount is not None:
+                cmd += ["--scrim", str(body.scrimAmount)]
+            if body.overlayGlow is not None:
+                cmd += ["--overlay-glow", str(body.overlayGlow)]
+            if body.layoutZone or fx_cfg.get("layoutZone"):
+                cmd += ["--layout-zone", str(body.layoutZone or fx_cfg.get("layoutZone"))]
+            if body.audioPolish or fx_cfg.get("audioPolish"):
+                cmd += ["--audio-polish", str(body.audioPolish or fx_cfg.get("audioPolish"))]
             if want_sfx:
                 foley_wav = pdir / "foley_mix.wav"
                 render_project_foley(proj_data, foley_wav)

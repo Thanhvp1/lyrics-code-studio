@@ -1,0 +1,815 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "lrclib+vietk-screen",
+      "track_name": "Em Của Ngày Hôm Qua",
+      "artist_name": "Sơn Tùng M-TP",
+      "line_count": 60,
+      "has_synced": true,
+      "duration_sec": 226.0,
+      "lrclib_id": 9107997
+    }
+  ],
+  "queries_used": [
+    "Em Của Ngày Hôm Qua Sơn Tùng M-TP"
+  ],
+  "sources_queried": [
+    "lrclib",
+    "vietk-screen-ocr",
+    "htdemucs",
+    "stable-ts"
+  ],
+  "overall_confidence": 94.0,
+  "verified_line_count": 12,
+  "total_line_count": 12,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 300,
+      "end_ms": 2350,
+      "text": "Nước mắt đó vẫn rơi vì em, oh baby",
+      "raw_asr_text": "Nước mắt đó vẫn rơi vì em, oh baby",
+      "words": [
+        {
+          "word": "Nước",
+          "start_ms": 300,
+          "end_ms": 1140,
+          "confidence": 0.0
+        },
+        {
+          "word": "mắt",
+          "start_ms": 1140,
+          "end_ms": 1185,
+          "confidence": 0.043
+        },
+        {
+          "word": "đó",
+          "start_ms": 1185,
+          "end_ms": 1220,
+          "confidence": 0.002
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 1220,
+          "end_ms": 1440,
+          "confidence": 0.0
+        },
+        {
+          "word": "rơi",
+          "start_ms": 1440,
+          "end_ms": 1840,
+          "confidence": 0.095
+        },
+        {
+          "word": "vì",
+          "start_ms": 2200,
+          "end_ms": 2245,
+          "confidence": 0.8
+        },
+        {
+          "word": "em,",
+          "start_ms": 2245,
+          "end_ms": 2280,
+          "confidence": 0.8
+        },
+        {
+          "word": "oh",
+          "start_ms": 2280,
+          "end_ms": 2315,
+          "confidence": 0.8
+        },
+        {
+          "word": "baby",
+          "start_ms": 2315,
+          "end_ms": 2350,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 2350,
+      "end_ms": 4150,
+      "text": "Đừng nhìn anh nữa, đôi mắt ngày xưa",
+      "raw_asr_text": "Đừng nhìn anh nữa, đôi mắt ngày xưa",
+      "words": [
+        {
+          "word": "Đừng",
+          "start_ms": 2350,
+          "end_ms": 2543,
+          "confidence": 0.8
+        },
+        {
+          "word": "nhìn",
+          "start_ms": 2543,
+          "end_ms": 2811,
+          "confidence": 0.8
+        },
+        {
+          "word": "anh",
+          "start_ms": 2811,
+          "end_ms": 3012,
+          "confidence": 0.8
+        },
+        {
+          "word": "nữa,",
+          "start_ms": 3012,
+          "end_ms": 3280,
+          "confidence": 0.8
+        },
+        {
+          "word": "đôi",
+          "start_ms": 3280,
+          "end_ms": 3481,
+          "confidence": 0.8
+        },
+        {
+          "word": "mắt",
+          "start_ms": 3481,
+          "end_ms": 3682,
+          "confidence": 0.8
+        },
+        {
+          "word": "ngày",
+          "start_ms": 3682,
+          "end_ms": 3950,
+          "confidence": 0.8
+        },
+        {
+          "word": "xưa",
+          "start_ms": 3950,
+          "end_ms": 4150,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 4240,
+      "end_ms": 6615,
+      "text": "Giờ ở đâu, em còn là em?",
+      "raw_asr_text": "Giờ ở đâu, em còn là em?",
+      "words": [
+        {
+          "word": "Giờ",
+          "start_ms": 4240,
+          "end_ms": 4325,
+          "confidence": 0.124
+        },
+        {
+          "word": "ở",
+          "start_ms": 4325,
+          "end_ms": 4640,
+          "confidence": 0.003
+        },
+        {
+          "word": "đâu,",
+          "start_ms": 4640,
+          "end_ms": 5020,
+          "confidence": 0.019
+        },
+        {
+          "word": "em",
+          "start_ms": 5160,
+          "end_ms": 5900,
+          "confidence": 0.005
+        },
+        {
+          "word": "còn",
+          "start_ms": 6500,
+          "end_ms": 6545,
+          "confidence": 0.8
+        },
+        {
+          "word": "là",
+          "start_ms": 6545,
+          "end_ms": 6580,
+          "confidence": 0.8
+        },
+        {
+          "word": "em?",
+          "start_ms": 6580,
+          "end_ms": 6615,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 6615,
+      "end_ms": 10250,
+      "text": "Em đã khác rồi, em muốn quay lưng quên hết đi",
+      "raw_asr_text": "Em đã khác rồi, em muốn quay lưng quên hết đi",
+      "words": [
+        {
+          "word": "Em",
+          "start_ms": 6615,
+          "end_ms": 6785,
+          "confidence": 0.8
+        },
+        {
+          "word": "đã",
+          "start_ms": 6785,
+          "end_ms": 6995,
+          "confidence": 0.8
+        },
+        {
+          "word": "khác",
+          "start_ms": 6995,
+          "end_ms": 7415,
+          "confidence": 0.8
+        },
+        {
+          "word": "rồi,",
+          "start_ms": 7415,
+          "end_ms": 7835,
+          "confidence": 0.8
+        },
+        {
+          "word": "em",
+          "start_ms": 7835,
+          "end_ms": 8045,
+          "confidence": 0.8
+        },
+        {
+          "word": "muốn",
+          "start_ms": 8045,
+          "end_ms": 8465,
+          "confidence": 0.8
+        },
+        {
+          "word": "quay",
+          "start_ms": 8465,
+          "end_ms": 8885,
+          "confidence": 0.8
+        },
+        {
+          "word": "lưng",
+          "start_ms": 8885,
+          "end_ms": 9305,
+          "confidence": 0.8
+        },
+        {
+          "word": "quên",
+          "start_ms": 9305,
+          "end_ms": 9725,
+          "confidence": 0.8
+        },
+        {
+          "word": "hết",
+          "start_ms": 9725,
+          "end_ms": 10040,
+          "confidence": 0.8
+        },
+        {
+          "word": "đi",
+          "start_ms": 10040,
+          "end_ms": 10250,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 10760,
+      "end_ms": 15200,
+      "text": "Tình yêu trong em giờ toàn giả dối",
+      "raw_asr_text": "Tình yêu trong em giờ toàn giả dối",
+      "words": [
+        {
+          "word": "Tình",
+          "start_ms": 10760,
+          "end_ms": 11452,
+          "confidence": 0.8
+        },
+        {
+          "word": "yêu",
+          "start_ms": 11452,
+          "end_ms": 11941,
+          "confidence": 0.8
+        },
+        {
+          "word": "trong",
+          "start_ms": 11941,
+          "end_ms": 12756,
+          "confidence": 0.8
+        },
+        {
+          "word": "em",
+          "start_ms": 12756,
+          "end_ms": 13082,
+          "confidence": 0.8
+        },
+        {
+          "word": "giờ",
+          "start_ms": 13082,
+          "end_ms": 13571,
+          "confidence": 0.8
+        },
+        {
+          "word": "toàn",
+          "start_ms": 13571,
+          "end_ms": 14223,
+          "confidence": 0.8
+        },
+        {
+          "word": "giả",
+          "start_ms": 14223,
+          "end_ms": 14712,
+          "confidence": 0.8
+        },
+        {
+          "word": "dối",
+          "start_ms": 14712,
+          "end_ms": 15200,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 15200,
+      "end_ms": 18610,
+      "text": "Anh không muốn đi tìm giấc mơ ngày hôm nao",
+      "raw_asr_text": "Anh không muốn đi tìm giấc mơ ngày hôm nao",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 15200,
+          "end_ms": 15990,
+          "confidence": 0.001
+        },
+        {
+          "word": "không",
+          "start_ms": 15990,
+          "end_ms": 16035,
+          "confidence": 0.023
+        },
+        {
+          "word": "muốn",
+          "start_ms": 16035,
+          "end_ms": 16070,
+          "confidence": 0.017
+        },
+        {
+          "word": "đi",
+          "start_ms": 16070,
+          "end_ms": 16470,
+          "confidence": 0.015
+        },
+        {
+          "word": "tìm",
+          "start_ms": 16470,
+          "end_ms": 16750,
+          "confidence": 0.237
+        },
+        {
+          "word": "giấc",
+          "start_ms": 16750,
+          "end_ms": 17170,
+          "confidence": 0.323
+        },
+        {
+          "word": "mơ",
+          "start_ms": 17170,
+          "end_ms": 17490,
+          "confidence": 0.113
+        },
+        {
+          "word": "ngày",
+          "start_ms": 17490,
+          "end_ms": 17770,
+          "confidence": 0.002
+        },
+        {
+          "word": "hôm",
+          "start_ms": 17770,
+          "end_ms": 18030,
+          "confidence": 0.289
+        },
+        {
+          "word": "nao",
+          "start_ms": 18030,
+          "end_ms": 18610,
+          "confidence": 0.466
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 18820,
+      "end_ms": 23400,
+      "text": "Đừng vội vàng em hãy là em của ngày hôm qua",
+      "raw_asr_text": "Đừng vội vàng em hãy là em của ngày hôm qua",
+      "words": [
+        {
+          "word": "Đừng",
+          "start_ms": 18820,
+          "end_ms": 19410,
+          "confidence": 0.8
+        },
+        {
+          "word": "vội",
+          "start_ms": 19410,
+          "end_ms": 19823,
+          "confidence": 0.8
+        },
+        {
+          "word": "vàng",
+          "start_ms": 19823,
+          "end_ms": 20373,
+          "confidence": 0.8
+        },
+        {
+          "word": "em",
+          "start_ms": 20373,
+          "end_ms": 20648,
+          "confidence": 0.8
+        },
+        {
+          "word": "hãy",
+          "start_ms": 20648,
+          "end_ms": 21061,
+          "confidence": 0.8
+        },
+        {
+          "word": "là",
+          "start_ms": 21061,
+          "end_ms": 21336,
+          "confidence": 0.8
+        },
+        {
+          "word": "em",
+          "start_ms": 21336,
+          "end_ms": 21611,
+          "confidence": 0.8
+        },
+        {
+          "word": "của",
+          "start_ms": 21611,
+          "end_ms": 22024,
+          "confidence": 0.8
+        },
+        {
+          "word": "ngày",
+          "start_ms": 22024,
+          "end_ms": 22574,
+          "confidence": 0.8
+        },
+        {
+          "word": "hôm",
+          "start_ms": 22574,
+          "end_ms": 22987,
+          "confidence": 0.8
+        },
+        {
+          "word": "qua",
+          "start_ms": 22987,
+          "end_ms": 23400,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 23710,
+      "end_ms": 28100,
+      "text": "Xin hãy là em của ngày hôm qua",
+      "raw_asr_text": "Xin hãy là em của ngày hôm qua",
+      "words": [
+        {
+          "word": "Xin",
+          "start_ms": 23710,
+          "end_ms": 24317,
+          "confidence": 0.8
+        },
+        {
+          "word": "hãy",
+          "start_ms": 24317,
+          "end_ms": 24884,
+          "confidence": 0.8
+        },
+        {
+          "word": "là",
+          "start_ms": 24884,
+          "end_ms": 25262,
+          "confidence": 0.8
+        },
+        {
+          "word": "em",
+          "start_ms": 25262,
+          "end_ms": 25640,
+          "confidence": 0.8
+        },
+        {
+          "word": "của",
+          "start_ms": 25640,
+          "end_ms": 26207,
+          "confidence": 0.8
+        },
+        {
+          "word": "ngày",
+          "start_ms": 26207,
+          "end_ms": 26964,
+          "confidence": 0.8
+        },
+        {
+          "word": "hôm",
+          "start_ms": 26964,
+          "end_ms": 27531,
+          "confidence": 0.8
+        },
+        {
+          "word": "qua",
+          "start_ms": 27531,
+          "end_ms": 28100,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 28410,
+      "end_ms": 32850,
+      "text": "Đừng bỏ mặc anh một mình nơi đây",
+      "raw_asr_text": "Đừng bỏ mặc anh một mình nơi đây",
+      "words": [
+        {
+          "word": "Đừng",
+          "start_ms": 28410,
+          "end_ms": 29154,
+          "confidence": 0.8
+        },
+        {
+          "word": "bỏ",
+          "start_ms": 29154,
+          "end_ms": 29506,
+          "confidence": 0.8
+        },
+        {
+          "word": "mặc",
+          "start_ms": 29506,
+          "end_ms": 30034,
+          "confidence": 0.8
+        },
+        {
+          "word": "anh",
+          "start_ms": 30034,
+          "end_ms": 30562,
+          "confidence": 0.8
+        },
+        {
+          "word": "một",
+          "start_ms": 30562,
+          "end_ms": 31090,
+          "confidence": 0.8
+        },
+        {
+          "word": "mình",
+          "start_ms": 31090,
+          "end_ms": 31794,
+          "confidence": 0.8
+        },
+        {
+          "word": "nơi",
+          "start_ms": 31794,
+          "end_ms": 32322,
+          "confidence": 0.8
+        },
+        {
+          "word": "đây",
+          "start_ms": 32322,
+          "end_ms": 32850,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 33060,
+      "end_ms": 37600,
+      "text": "Dừng lại và xóa nhẹ đi kí ức",
+      "raw_asr_text": "Dừng lại và xóa nhẹ đi kí ức",
+      "words": [
+        {
+          "word": "Dừng",
+          "start_ms": 33060,
+          "end_ms": 33957,
+          "confidence": 0.8
+        },
+        {
+          "word": "lại",
+          "start_ms": 33957,
+          "end_ms": 34600,
+          "confidence": 0.8
+        },
+        {
+          "word": "và",
+          "start_ms": 34600,
+          "end_ms": 35029,
+          "confidence": 0.8
+        },
+        {
+          "word": "xóa",
+          "start_ms": 35029,
+          "end_ms": 35672,
+          "confidence": 0.8
+        },
+        {
+          "word": "nhẹ",
+          "start_ms": 35672,
+          "end_ms": 36315,
+          "confidence": 0.8
+        },
+        {
+          "word": "đi",
+          "start_ms": 36315,
+          "end_ms": 36744,
+          "confidence": 0.8
+        },
+        {
+          "word": "kí",
+          "start_ms": 36744,
+          "end_ms": 37173,
+          "confidence": 0.8
+        },
+        {
+          "word": "ức",
+          "start_ms": 37173,
+          "end_ms": 37600,
+          "confidence": 0.8
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 38810,
+      "end_ms": 40750,
+      "text": "Mưa đang rơi, đôi tay buông lơi",
+      "raw_asr_text": "Mưa đang rơi, đôi tay buông lơi",
+      "words": [
+        {
+          "word": "Mưa",
+          "start_ms": 38810,
+          "end_ms": 39270,
+          "confidence": 0.002
+        },
+        {
+          "word": "đang",
+          "start_ms": 39270,
+          "end_ms": 39450,
+          "confidence": 0.0
+        },
+        {
+          "word": "rơi,",
+          "start_ms": 39450,
+          "end_ms": 40030,
+          "confidence": 0.021
+        },
+        {
+          "word": "đôi",
+          "start_ms": 40050,
+          "end_ms": 40370,
+          "confidence": 0.009
+        },
+        {
+          "word": "tay",
+          "start_ms": 40370,
+          "end_ms": 40450,
+          "confidence": 0.001
+        },
+        {
+          "word": "buông",
+          "start_ms": 40450,
+          "end_ms": 40590,
+          "confidence": 0.046
+        },
+        {
+          "word": "lơi",
+          "start_ms": 40590,
+          "end_ms": 40750,
+          "confidence": 0.024
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 41060,
+      "end_ms": 43200,
+      "text": "Mình anh ngồi đây tìm lại khoảng không chơi vơi",
+      "raw_asr_text": "Mình anh ngồi đây tìm lại khoảng không chơi vơi",
+      "words": [
+        {
+          "word": "Mình",
+          "start_ms": 41060,
+          "end_ms": 41220,
+          "confidence": 0.199
+        },
+        {
+          "word": "anh",
+          "start_ms": 41220,
+          "end_ms": 41320,
+          "confidence": 0.001
+        },
+        {
+          "word": "ngồi",
+          "start_ms": 41320,
+          "end_ms": 41365,
+          "confidence": 0.163
+        },
+        {
+          "word": "đây",
+          "start_ms": 41365,
+          "end_ms": 41580,
+          "confidence": 0.001
+        },
+        {
+          "word": "tìm",
+          "start_ms": 41580,
+          "end_ms": 42000,
+          "confidence": 0.234
+        },
+        {
+          "word": "lại",
+          "start_ms": 42000,
+          "end_ms": 42160,
+          "confidence": 0.006
+        },
+        {
+          "word": "khoảng",
+          "start_ms": 42160,
+          "end_ms": 42205,
+          "confidence": 0.187
+        },
+        {
+          "word": "không",
+          "start_ms": 42205,
+          "end_ms": 42240,
+          "confidence": 0.0
+        },
+        {
+          "word": "chơi",
+          "start_ms": 42240,
+          "end_ms": 42520,
+          "confidence": 0.014
+        },
+        {
+          "word": "vơi",
+          "start_ms": 42520,
+          "end_ms": 43200,
+          "confidence": 0.015
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 94.0,
+      "matched_track": "Em Của Ngày Hôm Qua — Sơn Tùng M-TP (LRCLIB #9107997 + VietK Screen 4.37s)",
+      "is_english": false
+    }
+  ]
+}

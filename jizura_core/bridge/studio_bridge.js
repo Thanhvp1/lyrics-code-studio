@@ -43,9 +43,46 @@
     activeExportFilename: null,
     versionTag: '',
     versionNote: '',
+    hasSourceVideo: false,
+    sourceVideoUrl: null,
+    bgVideo: false,
+    videoFxPreset: 'neon-ktv',
+    layoutZone: 'center-free-tb',
+    beatZoom: 0.45,
+    beatFlash: 0.35,
+    scrimAmount: 0.40,
+    overlayGlow: 0.75,
+    audioPolish: 'live-karaoke',
+    bgVideoEl: null,
+    bgFgCanvas: null,
+    bgFgCtx: null,
   };
 
   const VERSION_TAG_PRESETS = ['draft', 'final', 'tiktok', 'karaoke'];
+  const VIDEO_FX_PRESETS = [
+    ['neon-ktv', 'Neon KTV Cứu Sáng'],
+    ['cinematic-mv', 'Điện Ảnh Teal & Orange'],
+    ['dreamy-glow', 'Mộng Mơ Halation'],
+    ['cyber-club', 'Cyberpunk RGB Club'],
+    ['natural-clean', 'Màu Gốc Tự Nhiên'],
+  ];
+  const LAYOUT_ZONES = [
+    ['center-free-tb', 'Né mặt giữa (Trên/Dưới)'],
+    ['center-free-lr', 'Né giữa (Trái/Phải)'],
+    ['full-stage', 'Toàn khung hình'],
+  ];
+  const AUDIO_POLISH_OPTS = [
+    ['live-karaoke', 'Live Karaoke (-14 LUFS)'],
+    ['studio-loudness', 'Chuẩn hóa Âm lượng'],
+    ['off', 'Giữ nguyên Audio gốc'],
+  ];
+  const PREVIEW_CSS_FILTERS = {
+    'neon-ktv': 'brightness(1.14) contrast(1.08) saturate(1.22)',
+    'cinematic-mv': 'brightness(1.04) contrast(1.14) saturate(1.08)',
+    'dreamy-glow': 'brightness(1.10) contrast(1.02) saturate(1.10)',
+    'cyber-club': 'brightness(1.05) contrast(1.18) saturate(1.30)',
+    'natural-clean': 'brightness(1.02) contrast(1.03) saturate(1.03)',
+  };
 
   const PRESETS = [
     ['macro-3d-vscode', 'Macro 3D VS Code'],
@@ -699,6 +736,96 @@
     return true;
   }
 
+  function ensureBgVideoEl() {
+    if (ST.bgVideoEl) return ST.bgVideoEl;
+    const v = document.createElement('video');
+    v.id = 'lcsBgVideoEl';
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.crossOrigin = 'anonymous';
+    v.style.display = 'none';
+    v.addEventListener('loadeddata', () => {
+      const J = getJ();
+      if (J && J.ui) J.ui.need = true;
+    });
+    v.addEventListener('seeked', () => {
+      const J = getJ();
+      if (J && J.ui) J.ui.need = true;
+    });
+    document.body.appendChild(v);
+    ST.bgVideoEl = v;
+    return v;
+  }
+
+  function loadBgVideoSource(url) {
+    ST.sourceVideoUrl = url || null;
+    if (!url) {
+      if (ST.bgVideoEl) {
+        try {
+          ST.bgVideoEl.pause();
+          ST.bgVideoEl.removeAttribute('src');
+          ST.bgVideoEl.load();
+        } catch {
+          // ignore
+        }
+      }
+      return;
+    }
+    const v = ensureBgVideoEl();
+    if (v.getAttribute('data-src') !== url) {
+      v.setAttribute('data-src', url);
+      v.src = url;
+      v.load();
+    }
+  }
+
+  function applyLayoutZoneToJizura(zone, shouldReplan = false) {
+    const J = getJ();
+    if (!J || !J.ui || !J.ui.project) return;
+    if (ST.bgVideo && ST.hasSourceVideo) {
+      J.ui.project.keyBg = 'off';
+      if (zone === 'center-free-tb') {
+        J.ui.project.centerFree = true;
+        J.ui.project.centerDir = 'tb';
+      } else if (zone === 'center-free-lr') {
+        J.ui.project.centerFree = true;
+        J.ui.project.centerDir = 'lr';
+      } else {
+        J.ui.project.centerFree = false;
+      }
+      if (shouldReplan && J.uiApi && J.uiApi.replan) {
+        J.uiApi.replan();
+      }
+    }
+  }
+
+  function syncVideoFxUI() {
+    const panel = $('lcsVideoFxPanel');
+    if (panel) panel.hidden = !ST.hasSourceVideo;
+    const chk = $('lcsBgVideoChk');
+    if (chk) chk.checked = Boolean(ST.bgVideo);
+    const pSel = $('lcsVideoFxPresetSel');
+    if (pSel) pSel.value = ST.videoFxPreset;
+    const zSel = $('lcsLayoutZoneSel');
+    if (zSel) zSel.value = ST.layoutZone;
+    const aSel = $('lcsAudioPolishSel');
+    if (aSel) aSel.value = ST.audioPolish;
+    const pairs = [
+      ['lcsBeatZoomRange', 'lcsBeatZoomVal', ST.beatZoom],
+      ['lcsBeatFlashRange', 'lcsBeatFlashVal', ST.beatFlash],
+      ['lcsOverlayGlowRange', 'lcsOverlayGlowVal', ST.overlayGlow],
+      ['lcsScrimRange', 'lcsScrimVal', ST.scrimAmount],
+    ];
+    pairs.forEach(([rId, vId, val]) => {
+      const pct = Math.round(Math.max(0, Math.min(1, Number(val || 0))) * 100);
+      const rEl = $(rId);
+      const vEl = $(vId);
+      if (rEl) rEl.value = String(pct);
+      if (vEl) vEl.textContent = `${pct}%`;
+    });
+  }
+
   async function loadServerProject(projectId, autoSeek = true) {
     const J = getJ();
     if (!J || !J.ui || !J.uiApi) return;
@@ -707,6 +834,10 @@
       ST.versions = [];
       ST.activeVersion = null;
       ST.activeExportFilename = null;
+      ST.hasSourceVideo = false;
+      ST.bgVideo = false;
+      loadBgVideoSource(null);
+      syncVideoFxUI();
       renderVersionsPanel();
       return;
     }
@@ -732,17 +863,29 @@
       ST.activeExportFilename = data.activeExportFilename || null;
       renderVersionsPanel();
       bumpCodeProject(data.project || null);
+      ST.hasSourceVideo = Boolean(data.hasSourceVideo && data.sourceVideoUrl);
       if (data.project && data.project.meta) {
         const m = data.project.meta;
         ST.lang = m.language || 'ts';
         ST.preset = m.preset || 'macro-3d-vscode';
-        if (m.fxConfig) {
-          ST.cameraMode = m.fxConfig.cameraMode || 'congabuon-gimbal';
-          ST.entranceMode = m.fxConfig.entranceMode || 'congabuon-flow';
-          ST.mood = m.fxConfig.mood || 'auto-dynamic';
-        }
+        const fc = m.fxConfig || {};
+        ST.cameraMode = fc.cameraMode || 'congabuon-gimbal';
+        ST.entranceMode = fc.entranceMode || 'congabuon-flow';
+        ST.mood = fc.mood || 'auto-dynamic';
+        ST.bgVideo = ST.hasSourceVideo ? Boolean(fc.bgVideo !== false) : false;
+        ST.videoFxPreset = fc.videoFxPreset || 'neon-ktv';
+        ST.layoutZone = fc.layoutZone || 'center-free-tb';
+        ST.beatZoom = fc.beatZoom != null ? Number(fc.beatZoom) : 0.45;
+        ST.beatFlash = fc.beatFlash != null ? Number(fc.beatFlash) : 0.35;
+        ST.scrimAmount = fc.scrimAmount != null ? Number(fc.scrimAmount) : 0.40;
+        ST.overlayGlow = fc.overlayGlow != null ? Number(fc.overlayGlow) : 0.75;
+        ST.audioPolish = fc.audioPolish || (ST.hasSourceVideo ? 'live-karaoke' : 'off');
         syncCodeControlsUI();
+      } else {
+        ST.bgVideo = false;
       }
+      loadBgVideoSource(ST.hasSourceVideo ? data.sourceVideoUrl : null);
+      syncVideoFxUI();
 
       hudUpdate(25, 'Đang dựng lời bài hát & hiệu ứng lên sân khấu…');
       if (data.jizuraProject) {
@@ -751,6 +894,7 @@
         if (vm && ['jizura', 'code3d', 'hybrid'].includes(vm)) {
           setVisualMode(vm);
         }
+        applyLayoutZoneToJizura(ST.layoutZone, true);
       }
 
       if (autoSeek && J.ui.plan && J.ui.plan.cuts && J.ui.plan.cuts.length) {
@@ -810,6 +954,18 @@
           projectId: ST.projectId || '',
           visualMode: ST.visualMode,
           durationSec: (J.ui.plan && J.ui.plan.duration) || undefined,
+          videoOverlay: ST.hasSourceVideo
+            ? {
+                bgVideo: Boolean(ST.bgVideo),
+                videoFxPreset: ST.videoFxPreset,
+                beatZoom: Number(ST.beatZoom),
+                beatFlash: Number(ST.beatFlash),
+                scrimAmount: Number(ST.scrimAmount),
+                overlayGlow: Number(ST.overlayGlow),
+                layoutZone: ST.layoutZone,
+                audioPolish: ST.audioPolish,
+              }
+            : undefined,
         }),
       });
 
@@ -1083,6 +1239,14 @@
         entranceMode: ST.entranceMode,
         renderer: 'seek2mp4',
         workers: 4,
+        bgVideo: Boolean(ST.hasSourceVideo && ST.bgVideo),
+        videoFxPreset: ST.videoFxPreset,
+        layoutZone: ST.layoutZone,
+        beatZoom: Number(ST.beatZoom),
+        beatFlash: Number(ST.beatFlash),
+        scrimAmount: Number(ST.scrimAmount),
+        overlayGlow: Number(ST.overlayGlow),
+        audioPolish: ST.audioPolish,
         versionTag: ST.versionTag.trim() || null,
         versionNote: ST.versionNote.trim() || '',
       };
@@ -1162,6 +1326,88 @@
 
       if (ST.visualMode === 'jizura') {
         if (ST.overlayEl && !ST.overlayEl.hidden) ST.overlayEl.hidden = true;
+        if (ST.bgVideo && ST.hasSourceVideo && ST.bgVideoEl && ST.bgVideoEl.readyState >= 2) {
+          const cw = ctx.canvas.width;
+          const ch = ctx.canvas.height;
+          const v = ST.bgVideoEl;
+          try {
+            if (J.ui.playing) {
+              if (v.paused) v.play().catch(() => {});
+              if (Math.abs(v.currentTime - t) > 0.25) v.currentTime = t;
+            } else {
+              if (!v.paused) v.pause();
+              if (Math.abs(v.currentTime - t) > 0.08) v.currentTime = Math.max(0, Math.min(v.duration || t, t));
+            }
+          } catch {
+            // ignore seek/play races
+          }
+
+          if (!ST.bgFgCanvas) {
+            ST.bgFgCanvas = document.createElement('canvas');
+            ST.bgFgCtx = ST.bgFgCanvas.getContext('2d', { alpha: true });
+          }
+          if (ST.bgFgCanvas.width !== cw || ST.bgFgCanvas.height !== ch) {
+            ST.bgFgCanvas.width = cw;
+            ST.bgFgCanvas.height = ch;
+          }
+
+          // High-contrast guard for preview schemes without mutating original plan permanently
+          const origSchemes = plan && plan.style && Array.isArray(plan.style.schemes) ? plan.style.schemes : null;
+          if (origSchemes && J.lum) {
+            plan.style.schemes = origSchemes.map((sc) => {
+              const o = Object.assign({}, sc);
+              if (J.lum(o.fg || '#FFFFFF') < 0.62) { o.fg = '#FFFFFF'; o.sub = '#E5EDFF'; }
+              return o;
+            });
+          }
+          try {
+            origFrame(ST.bgFgCtx, plan, t, Object.assign({}, opt || {}, { transparent: true }));
+          } finally {
+            if (origSchemes) plan.style.schemes = origSchemes;
+          }
+
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#06070c';
+          ctx.fillRect(0, 0, cw, ch);
+
+          const vw = v.videoWidth || cw;
+          const vh = v.videoHeight || ch;
+          const scCover = Math.max(cw / vw, ch / vh);
+          const dw = vw * scCover;
+          const dh = vh * scCover;
+          ctx.filter = PREVIEW_CSS_FILTERS[ST.videoFxPreset] || 'none';
+          try {
+            ctx.drawImage(v, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          } catch {
+            // frame not decoded yet
+          }
+          ctx.filter = 'none';
+
+          if (ST.scrimAmount > 0.01) {
+            const topA = (0.50 * ST.scrimAmount).toFixed(3);
+            const botA = (0.56 * ST.scrimAmount).toFixed(3);
+            const gTop = ctx.createLinearGradient(0, 0, 0, ch * 0.28);
+            gTop.addColorStop(0, `rgba(4,6,14,${topA})`);
+            gTop.addColorStop(1, 'rgba(4,6,14,0)');
+            ctx.fillStyle = gTop;
+            ctx.fillRect(0, 0, cw, ch * 0.28);
+            const gBot = ctx.createLinearGradient(0, ch * 0.72, 0, ch);
+            gBot.addColorStop(0, 'rgba(4,6,14,0)');
+            gBot.addColorStop(1, `rgba(4,6,14,${botA})`);
+            ctx.fillStyle = gBot;
+            ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
+          }
+
+          ctx.shadowColor = 'rgba(0,0,0,0.86)';
+          ctx.shadowBlur = Math.max(4, Math.round(ch * 0.008));
+          ctx.drawImage(ST.bgFgCanvas, 0, 0);
+          ctx.shadowBlur = 0;
+          ctx.restore();
+          return;
+        }
         return origFrame(ctx, plan, t, opt);
       }
 
@@ -1419,6 +1665,65 @@
           `<label style="grid-column:span 2">Mood FX Code 3D<select id="lcsMoodSel">${optHtml(MOODS)}</select></label>` +
         '</div>';
       colRight.insertBefore(panel, colRight.firstChild);
+
+      // 3b. Footage FX Direct Video Overlay Inspector Panel
+      const vfxPanel = document.createElement('div');
+      vfxPanel.id = 'lcsVideoFxPanel';
+      vfxPanel.className = 'lcs-vfx-panel';
+      vfxPanel.hidden = !ST.hasSourceVideo;
+      vfxPanel.innerHTML =
+        '<div class="lcs-vfx-panel-h">' +
+          '<span>🎬 HIỆU ỨNG EDIT VIDEO GỐC (FOOTAGE FX)</span>' +
+          '<span class="lcs-vfx-badge">RGBA</span>' +
+        '</div>' +
+        '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsBgVideoChk" /> Ghép thẳng JIZURA lên Video gốc</label>' +
+        '<div class="lcs-vfx-grid">' +
+          `<label>Preset Màu & Ánh Sáng<select id="lcsVideoFxPresetSel">${optHtml(VIDEO_FX_PRESETS)}</select></label>` +
+          `<label>Vùng Bố Cục Chữ<select id="lcsLayoutZoneSel">${optHtml(LAYOUT_ZONES)}</select></label>` +
+          `<label style="grid-column:span 2">Xử lý Âm Thanh<select id="lcsAudioPolishSel">${optHtml(AUDIO_POLISH_OPTS)}</select></label>` +
+        '</div>' +
+        '<div class="lcs-vfx-sliders">' +
+          '<label><span><b>Beat Zoom</b><i id="lcsBeatZoomVal">45%</i></span><input type="range" id="lcsBeatZoomRange" min="0" max="100" value="45" /></label>' +
+          '<label><span><b>Drop Flash</b><i id="lcsBeatFlashVal">35%</i></span><input type="range" id="lcsBeatFlashRange" min="0" max="100" value="35" /></label>' +
+          '<label><span><b>Neon Glow</b><i id="lcsOverlayGlowVal">75%</i></span><input type="range" id="lcsOverlayGlowRange" min="0" max="100" value="75" /></label>' +
+          '<label><span><b>Scrim Nổi Chữ</b><i id="lcsScrimVal">40%</i></span><input type="range" id="lcsScrimRange" min="0" max="100" value="40" /></label>' +
+        '</div>';
+      colRight.insertBefore(vfxPanel, panel);
+
+      const triggerVfxRedraw = (replan = false) => {
+        syncVideoFxUI();
+        if (replan) applyLayoutZoneToJizura(ST.layoutZone, true);
+        const J = getJ();
+        if (J && J.ui) J.ui.need = true;
+      };
+      $('lcsBgVideoChk').addEventListener('change', (e) => {
+        ST.bgVideo = Boolean(e.target.checked);
+        triggerVfxRedraw(true);
+      });
+      $('lcsVideoFxPresetSel').addEventListener('change', (e) => {
+        ST.videoFxPreset = e.target.value;
+        triggerVfxRedraw(false);
+      });
+      $('lcsLayoutZoneSel').addEventListener('change', (e) => {
+        ST.layoutZone = e.target.value;
+        triggerVfxRedraw(true);
+      });
+      $('lcsAudioPolishSel').addEventListener('change', (e) => {
+        ST.audioPolish = e.target.value;
+        triggerVfxRedraw(false);
+      });
+      [
+        ['lcsBeatZoomRange', 'beatZoom'],
+        ['lcsBeatFlashRange', 'beatFlash'],
+        ['lcsOverlayGlowRange', 'overlayGlow'],
+        ['lcsScrimRange', 'scrimAmount'],
+      ].forEach(([id, key]) => {
+        $(id).addEventListener('input', (e) => {
+          ST[key] = Math.max(0, Math.min(1, Number(e.target.value || 0) / 100));
+          triggerVfxRedraw(false);
+        });
+      });
+      syncVideoFxUI();
 
       const onChangeCode = () => {
         const prevLang = ST.lang;

@@ -27,6 +27,15 @@ DEFAULT_FX_CONFIG: dict[str, Any] = {
     "showInterludeBar": True,
     "showReflection": True,
     "targetFps": 60,
+    # Real-footage video overlay / Footage FX defaults
+    "bgVideo": False,
+    "videoFxPreset": "neon-ktv",
+    "beatZoom": 0.45,
+    "beatFlash": 0.35,
+    "scrimAmount": 0.40,
+    "overlayGlow": 0.75,
+    "layoutZone": "center-free-tb",
+    "audioPolish": "off",
 }
 
 # Ported & adapted from 852wa/JIZURA/src/08b_omakase.js MOODS table

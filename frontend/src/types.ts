@@ -62,6 +62,12 @@ export type RendererEngineId = 'auto' | 'seek2mp4' | 'remotion';
 
 export type VisualModeId = 'jizura' | 'code3d' | 'hybrid';
 
+export type VideoFxPresetId = 'neon-ktv' | 'cinematic-mv' | 'dreamy-glow' | 'cyber-club' | 'natural-clean';
+
+export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage';
+
+export type AudioPolishId = 'off' | 'live-karaoke' | 'studio-loudness';
+
 export type LineRole = 'intro' | 'narrative' | 'branch' | 'accent' | 'kime' | 'outro';
 
 export interface FxConfig {
@@ -92,6 +98,15 @@ export interface FxConfig {
   subframes?: number;
   // V4 JIZURA-First Unified Studio mode
   visualMode?: VisualModeId;
+  // V4.2 Direct Video Overlay & Footage FX controls
+  bgVideo?: boolean;
+  videoFxPreset?: VideoFxPresetId;
+  beatZoom?: number;
+  beatFlash?: number;
+  scrimAmount?: number;
+  overlayGlow?: number;
+  layoutZone?: LayoutZoneId;
+  audioPolish?: AudioPolishId;
 }
 
 export interface LineChoreography {
@@ -171,6 +186,8 @@ export interface ProjectMeta {
   totalLineCount: number;
   droppedHallucinations: number;
   fxConfig?: FxConfig;
+  hasSourceVideo?: boolean;
+  sourceVideoFile?: string | null;
 }
 
 export interface BeatData {

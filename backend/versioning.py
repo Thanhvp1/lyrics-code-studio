@@ -32,6 +32,11 @@ _DIFF_FX_KEYS = (
     "showInterludeBar",
     "showLineNumbers",
     "showReflection",
+    "bgVideo",
+    "videoFxPreset",
+    "layoutZone",
+    "beatZoom",
+    "audioPolish",
 )
 
 
@@ -164,6 +169,11 @@ def _extract_spec_dict(project_data: dict[str, Any]) -> dict[str, Any]:
         "showInterludeBar": bool(fx.get("showInterludeBar", True)),
         "showLineNumbers": bool(fx.get("showLineNumbers", True)),
         "showReflection": bool(fx.get("showReflection", True)),
+        "bgVideo": bool(fx.get("bgVideo", False)),
+        "videoFxPreset": str(fx.get("videoFxPreset") or "neon-ktv"),
+        "layoutZone": str(fx.get("layoutZone") or "center-free-tb"),
+        "beatZoom": round(float(fx.get("beatZoom", 0.45) if fx.get("beatZoom") is not None else 0.45), 2),
+        "audioPolish": str(fx.get("audioPolish") or "off"),
     }
 
 
@@ -232,6 +242,14 @@ def compute_project_diff_summary(
                 tags.append(str(c_spec[key]))
             elif key == "subframes":
                 tags.append(f"blur{c_spec[key]}x")
+            elif key == "bgVideo":
+                tags.append("bgvid" if c_spec[key] else "nobg")
+            elif key == "videoFxPreset":
+                tags.append(str(c_spec[key]))
+            elif key == "layoutZone":
+                tags.append(str(c_spec[key]))
+            elif key == "audioPolish":
+                tags.append(str(c_spec[key]))
 
     line_diffs = _count_line_diffs(prev_proj.get("lines") or [], cur_proj.get("lines") or [])
     if line_diffs > 0:
@@ -256,11 +274,13 @@ def build_export_filename(
     ts_str: str | None = None,
 ) -> str:
     spec = _extract_spec_dict(project_data)
-    mode_part = (
-        f"{spec['visualMode']}-{spec['fps']}fps"
-        if spec["visualMode"] == "jizura"
-        else f"{spec['visualMode']}-{spec['language']}-{spec['fps']}fps"
-    )
+    if spec.get("bgVideo"):
+        fx_slug = sanitize_tag(spec.get("videoFxPreset") or "fx", max_len=14)
+        mode_part = f"{spec['visualMode']}-bgvid-{fx_slug}-{spec['fps']}fps"
+    elif spec["visualMode"] == "jizura":
+        mode_part = f"{spec['visualMode']}-{spec['fps']}fps"
+    else:
+        mode_part = f"{spec['visualMode']}-{spec['language']}-{spec['fps']}fps"
     clean_tag = sanitize_tag(tag)
     stamp = ts_str or datetime.now().strftime("%Y%m%d-%H%M")
     parts = [project_id, _format_version_id(version_num), mode_part]

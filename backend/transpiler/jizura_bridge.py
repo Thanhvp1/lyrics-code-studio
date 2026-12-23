@@ -215,7 +215,30 @@ def project_json_to_jizura(
     beats_ms_raw = beats.get("beatsMs") or beats.get("beats_ms") or []
     bass_env_raw = beats.get("bassEnvelope") or beats.get("bass_envelope") or []
 
-    jz["_studioMeta"] = {
+    video_overlay: dict[str, Any] | None = None
+    if fx_cfg.get("bgVideo"):
+        zone = str(fx_cfg.get("layoutZone") or "center-free-tb")
+        if zone == "center-free-tb":
+            jz["centerFree"] = True
+            jz["centerDir"] = "tb"
+        elif zone == "center-free-lr":
+            jz["centerFree"] = True
+            jz["centerDir"] = "lr"
+        else:
+            jz["centerFree"] = False
+        jz["keyBg"] = "off"
+        video_overlay = {
+            "bgVideo": True,
+            "videoFxPreset": str(fx_cfg.get("videoFxPreset") or "neon-ktv"),
+            "beatZoom": float(fx_cfg.get("beatZoom", 0.45)),
+            "beatFlash": float(fx_cfg.get("beatFlash", 0.35)),
+            "scrimAmount": float(fx_cfg.get("scrimAmount", 0.40)),
+            "overlayGlow": float(fx_cfg.get("overlayGlow", 0.75)),
+            "layoutZone": zone,
+            "audioPolish": str(fx_cfg.get("audioPolish") or "live-karaoke"),
+        }
+
+    studio_meta_out: dict[str, Any] = {
         "projectId": str(project.get("projectId", "")),
         "visualMode": default_vm,
         "durationSec": duration_sec,
@@ -224,6 +247,11 @@ def project_json_to_jizura(
         "energy": [round(min(1.0, max(0.0, float(v) / 100.0)), 3) for v in bass_env_raw],
         "energyRate": int(beats.get("fps") or 30),
     }
+    if video_overlay is not None:
+        studio_meta_out["videoOverlay"] = video_overlay
+    elif isinstance(prev_studio.get("videoOverlay"), dict):
+        studio_meta_out["videoOverlay"] = prev_studio["videoOverlay"]
+    jz["_studioMeta"] = studio_meta_out
     return jz
 
 
@@ -543,6 +571,15 @@ def jizura_to_project_json(
     fx_cfg["targetFps"] = chosen_fps
     if studio_meta.get("visualMode") in ("jizura", "code3d", "hybrid"):
         fx_cfg["visualMode"] = studio_meta["visualMode"]
+    if isinstance(studio_meta.get("videoOverlay"), dict):
+        vo = studio_meta["videoOverlay"]
+        for k in ("bgVideo", "videoFxPreset", "beatZoom", "beatFlash", "scrimAmount", "overlayGlow", "layoutZone", "audioPolish"):
+            if k in vo and vo[k] is not None:
+                fx_cfg[k] = vo[k]
+
+    if existing_meta.get("hasSourceVideo"):
+        media_info.has_source_video = True
+        media_info.source_video_path = str(existing_meta.get("sourceVideoFile") or "source_video.mp4")
 
     out = build_project_json(
         project_id=str(existing_project.get("projectId") if existing_project else project_id),

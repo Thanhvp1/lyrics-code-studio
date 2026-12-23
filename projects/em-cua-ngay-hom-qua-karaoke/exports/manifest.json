@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "em-cua-ngay-hom-qua-karaoke",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "em-cua-ngay-hom-qua-karaoke__v01__jizura-bgvid-neon-ktv-60fps__jizura-neon-ktv__20261223-1959.mp4",
+      "relPath": "exports/em-cua-ngay-hom-qua-karaoke__v01__jizura-bgvid-neon-ktv-60fps__jizura-neon-ktv__20261223-1959.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-23T20:03:23+00:00",
+      "tag": "jizura-neon-ktv",
+      "note": "Bản v01: Ghép trực tiếp hiệu ứng JIZURA RGBA (Center-Free) + Footage FX Neon KTV 60fps",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 37507893,
+      "sizeMB": 35.77,
+      "durationMs": 43648,
+      "visualMode": "jizura",
+      "language": "ts",
+      "fps": 60,
+      "preset": "jizura-kinetic-hybrid",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "jizura-elastic-pop",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "pop-kinetic",
+      "renderEngine": "seek2mp4",
+      "renderWallMs": 214613,
+      "projectId": "em-cua-ngay-hom-qua-karaoke"
+    }
+  ]
+}

@@ -179,9 +179,107 @@ function applyProjectOverrides(project, args) {
   }
 }
 
-function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec) {
+const VIDEO_FX_PRESETS = {
+  'neon-ktv': { brightness: 0.045, contrast: 1.08, saturation: 1.22, gamma: 1.16, bloomOpacity: 0.22, bloomSigma: 14, vignetteAngle: 'PI/5', rgbShift: 0, grain: 0 },
+  'cinematic-mv': { brightness: 0.015, contrast: 1.14, saturation: 1.08, gamma: 1.05, bloomOpacity: 0.14, bloomSigma: 16, vignetteAngle: 'PI/4.5', rgbShift: 0, grain: 2 },
+  'dreamy-glow': { brightness: 0.04, contrast: 1.02, saturation: 1.10, gamma: 1.12, bloomOpacity: 0.30, bloomSigma: 20, vignetteAngle: 'PI/5.5', rgbShift: 0, grain: 3 },
+  'cyber-club': { brightness: 0.02, contrast: 1.18, saturation: 1.30, gamma: 1.08, bloomOpacity: 0.20, bloomSigma: 12, vignetteAngle: 'PI/4.5', rgbShift: 3, grain: 0 },
+  'natural-clean': { brightness: 0.015, contrast: 1.03, saturation: 1.03, gamma: 1.05, bloomOpacity: 0, bloomSigma: 0, vignetteAngle: 'PI/6', rgbShift: 0, grain: 0 },
+};
+
+function clamp01(val, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(1, n));
+}
+
+function buildAudioPolishFilter(mode) {
+  const m = String(mode || 'off').toLowerCase();
+  if (m === 'live-karaoke') {
+    return 'highpass=f=55,equalizer=f=220:t=q:w=1.2:g=-1.8,equalizer=f=3200:t=q:w=1.1:g=2.2,acompressor=threshold=-18dB:ratio=2.8:attack=12:release=160:makeup=2.5dB,alimiter=limit=0.93:level=false';
+  }
+  if (m === 'studio-loudness') {
+    return 'highpass=f=40,acompressor=threshold=-16dB:ratio=2.2:attack=15:release=180:makeup=1.8dB,alimiter=limit=0.95:level=false';
+  }
+  return '';
+}
+
+function buildVideoFxFiltergraph({ width, height, fps, presetId, beatZoom, beatFlash, beats, startSec, durSec, extraGrain }) {
+  const p = VIDEO_FX_PRESETS[presetId] || VIDEO_FX_PRESETS['neon-ktv'];
+  const bpm = Math.max(55, Math.min(200, Number(beats?.bpm || 120)));
+  const period = 60 / bpm;
+  const firstBeatSec = Array.isArray(beats?.beatsMs) && beats.beatsMs.length ? Math.max(0, Number(beats.beatsMs[0]) / 1000 - startSec) : 0;
+  const phase = ((firstBeatSec % period) + period) % period;
+
+  const selectedDrops = [];
+  if (Array.isArray(beats?.dropMs)) {
+    const sorted = beats.dropMs
+      .map((ms) => Number(ms) / 1000 - startSec)
+      .filter((t) => Number.isFinite(t) && t >= 0.05 && t <= durSec - 0.05)
+      .sort((a, b) => a - b);
+    for (const t of sorted) {
+      if (!selectedDrops.length || t - selectedDrops[selectedDrops.length - 1] >= 2.2) {
+        selectedDrops.push(t);
+      }
+      if (selectedDrops.length >= 10) break;
+    }
+  }
+  const dropSum = selectedDrops.length ? selectedDrops.map((t) => `exp(-9.5*abs(t-${t.toFixed(2)}))`).join('+') : '0';
+  const pulse = `pow(0.5+0.5*cos(2*PI*(t-${phase.toFixed(3)})/${period.toFixed(4)}),4)`;
+
+  const zoomAmp = clamp01(beatZoom, 0.45);
+  const flashAmp = clamp01(beatFlash, 0.35);
+  const zoomExpr = zoomAmp > 0.005
+    ? `1+${(0.032 * zoomAmp).toFixed(4)}*${pulse}+${(0.048 * zoomAmp).toFixed(4)}*min(1,${dropSum})`
+    : '1';
+  const flashExpr = flashAmp > 0.005
+    ? (selectedDrops.length
+      ? `${(0.085 * flashAmp).toFixed(4)}*min(1,${dropSum})`
+      : `${(0.024 * flashAmp).toFixed(4)}*${pulse}`)
+    : '0';
+
+  const basePrefix = `[0:v]scale=${width}:${height}:force_original_aspect_ratio=increase:flags=bicubic,crop=${width}:${height}`;
+  const preFpsTail = [];
+  if (p.rgbShift > 0) preFpsTail.push(`rgbashift=rh=${p.rgbShift}:bh=-${p.rgbShift}`);
+  preFpsTail.push(`vignette=angle=${p.vignetteAngle}`);
+  preFpsTail.push(`fps=${fps}`);
+
+  const postFps = [];
+  if (zoomAmp > 0.01) {
+    postFps.push(`scale=w='trunc(${width}*(${zoomExpr})/4)*4':h='trunc(${height}*(${zoomExpr})/4)*4':eval=frame:flags=fast_bilinear`);
+    postFps.push(`crop=${width}:${height}:'(iw-${width})/2':'(ih-${height})/2'`);
+  }
+  const brightExpr = flashExpr !== '0' ? `${p.brightness.toFixed(4)}+${flashExpr}` : p.brightness.toFixed(4);
+  const evalPart = flashExpr !== '0' ? ':eval=frame' : '';
+  postFps.push(`eq=brightness='${brightExpr}':contrast=${p.contrast.toFixed(3)}:saturation=${p.saturation.toFixed(3)}:gamma=${p.gamma.toFixed(3)}${evalPart}`);
+
+  const grainAmt = Math.max(p.grain || 0, extraGrain ? 4 : 0);
+  if (grainAmt > 0) postFps.push(`noise=c0s=${grainAmt}:c0f=t`);
+  postFps.push('format=rgba');
+
+  const tailStr = [...preFpsTail, ...postFps].join(',');
+  if (p.bloomOpacity > 0.005) {
+    const qSigma = Math.max(0.5, p.bloomSigma / 4).toFixed(2);
+    return `${basePrefix},split=2[bg_base][bg_hi];[bg_hi]scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=fast_bilinear,eq=brightness=-0.24:contrast=1.48,gblur=sigma=${qSigma},scale=${width}:${height}:flags=bilinear[bg_bloom];[bg_base][bg_bloom]blend=all_mode=screen:all_opacity=${p.bloomOpacity.toFixed(3)},${tailStr}[bg_fx]`;
+  }
+  return `${basePrefix},${tailStr}[bg_fx]`;
+}
+
+function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec, overlayOpts = null) {
   const engineUrl = pathToFileURL(path.join(FRONTEND_DIR, 'public', 'jizura_engine.js')).href;
   const safeJson = (obj) => JSON.stringify(obj).replace(/<\//g, '<\\/');
+  const overlayEnabled = Boolean(overlayOpts && overlayOpts.enabled);
+  const ovCfg = overlayEnabled
+    ? {
+        enabled: true,
+        width: Number(overlayOpts.width || 1080),
+        height: Number(overlayOpts.height || 1920),
+        overlayGlow: clamp01(overlayOpts.overlayGlow, 0.75),
+        scrimAmount: clamp01(overlayOpts.scrimAmount, 0.40),
+        layoutZone: String(overlayOpts.layoutZone || 'center-free-tb'),
+      }
+    : { enabled: false };
+
   const html = `<!doctype html>
 <html lang="vi">
 <head>
@@ -203,6 +301,7 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec) {
   const JIZURA_PROJECT = ${safeJson(jizuraProject)};
   const BEATS = ${safeJson(beats || {})};
   const START_SEC = ${Number(startSec || 0)};
+  const OVERLAY = ${safeJson(ovCfg)};
   const HUD_CHARS = '0123456789:./-_()【】・No.LYRICRECUNTITLEDXYlinebpminterlude—─／ ';
 
   function mulberry32(seed) {
@@ -213,6 +312,19 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec) {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  if (OVERLAY.enabled) {
+    JIZURA_PROJECT.keyBg = 'off';
+    if (OVERLAY.layoutZone === 'center-free-tb') {
+      JIZURA_PROJECT.centerFree = true;
+      JIZURA_PROJECT.centerDir = 'tb';
+    } else if (OVERLAY.layoutZone === 'center-free-lr') {
+      JIZURA_PROJECT.centerFree = true;
+      JIZURA_PROJECT.centerDir = 'lr';
+    } else {
+      JIZURA_PROJECT.centerFree = false;
+    }
   }
 
   const seed = Number(JIZURA_PROJECT.seed || 123456789);
@@ -244,19 +356,157 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec) {
     : null;
 
   const plan = window.J.plan(JIZURA_PROJECT, audioLike);
+  if (OVERLAY.enabled && plan && plan.style && Array.isArray(plan.style.schemes)) {
+    const lumFn = window.J.lum || (() => 1);
+    plan.style.schemes = plan.style.schemes.map((sc) => {
+      const o = Object.assign({}, sc);
+      if (lumFn(o.fg || '#FFFFFF') < 0.62) {
+        o.fg = '#FFFFFF';
+        o.sub = '#E5EDFF';
+      }
+      if (lumFn(o.sub || '#E5EDFF') < 0.45) {
+        o.sub = '#E5EDFF';
+      }
+      if (lumFn(o.ink || '#FFFFFF') < 0.30) {
+        o.ink = (lumFn(o.accent || '#FF3D9A') > 0.25 ? o.accent : '#FFFFFF');
+      }
+      if (lumFn(o.accent || '#39F2C8') < 0.22) {
+        o.accent = lumFn(o.accent2 || '#39F2C8') > 0.28 ? o.accent2 : '#39F2C8';
+      }
+      if (lumFn(o.ghostA || '#FF3D9A') < 0.22) o.ghostA = '#FF3D9A';
+      if (lumFn(o.ghostB || '#39F2C8') < 0.22) o.ghostB = '#39F2C8';
+      return o;
+    });
+  }
+
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d', { alpha: false });
 
+  let fgCv = null, fgCtx = null, s1Cv = null, s1Ctx = null, s2Cv = null, s2Ctx = null, compCv = null, compCtx = null;
+  let scrimTopCv = null, scrimBotCv = null;
+  let s1w = 180, s1h = 320, s2w = 72, s2h = 128, scrimH = 538;
+  if (OVERLAY.enabled) {
+    const W = OVERLAY.width, H = OVERLAY.height;
+    s1w = Math.max(64, Math.round(W / 6));
+    s1h = Math.max(64, Math.round(H / 6));
+    s2w = Math.max(32, Math.round(W / 15));
+    s2h = Math.max(32, Math.round(H / 15));
+    scrimH = Math.max(16, Math.round(H * 0.28));
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    fgCv = mk(W, H); fgCtx = fgCv.getContext('2d', { alpha: true });
+    s1Cv = mk(s1w, s1h); s1Ctx = s1Cv.getContext('2d', { alpha: true });
+    s2Cv = mk(s2w, s2h); s2Ctx = s2Cv.getContext('2d', { alpha: true });
+    compCv = mk(W, H); compCtx = compCv.getContext('2d', { alpha: true });
+
+    // Pre-bake feathered top/bottom glass scrim strips once (zero per-frame gradient allocations)
+    if (OVERLAY.scrimAmount > 0.01) {
+      const topA = (0.50 * OVERLAY.scrimAmount).toFixed(3);
+      const botA = (0.56 * OVERLAY.scrimAmount).toFixed(3);
+      scrimTopCv = mk(16, scrimH);
+      const stCtx = scrimTopCv.getContext('2d', { alpha: true });
+      const gTop = stCtx.createLinearGradient(0, 0, 0, scrimH);
+      gTop.addColorStop(0, 'rgba(4,6,14,' + topA + ')');
+      gTop.addColorStop(1, 'rgba(4,6,14,0)');
+      stCtx.fillStyle = gTop;
+      stCtx.fillRect(0, 0, 16, scrimH);
+
+      scrimBotCv = mk(16, scrimH);
+      const sbCtx = scrimBotCv.getContext('2d', { alpha: true });
+      const gBot = sbCtx.createLinearGradient(0, 0, 0, scrimH);
+      gBot.addColorStop(0, 'rgba(4,6,14,0)');
+      gBot.addColorStop(1, 'rgba(4,6,14,' + botA + ')');
+      sbCtx.fillStyle = gBot;
+      sbCtx.fillRect(0, 0, 16, scrimH);
+    }
+  }
+
   window.ready = false;
   window.seek = (t) => {
-    const w = document.documentElement.clientWidth || plan.W;
-    const h = document.documentElement.clientHeight || plan.H;
-    if (cv.width !== w || cv.height !== h) {
-      cv.width = w;
-      cv.height = h;
+    const absT = Math.max(0, START_SEC + Number(t || 0));
+    if (!OVERLAY.enabled) {
+      const w = document.documentElement.clientWidth || plan.W;
+      const h = document.documentElement.clientHeight || plan.H;
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      const scale = cv.width / Math.max(1, plan.W);
+      renderer.frame(ctx, plan, absT, { scale });
+      return;
     }
-    const scale = cv.width / Math.max(1, plan.W);
-    renderer.frame(ctx, plan, Math.max(0, START_SEC + Number(t || 0)), { scale });
+
+    const W = OVERLAY.width, H = OVERLAY.height;
+    if (cv.width !== W * 2 || cv.height !== H) {
+      cv.width = W * 2;
+      cv.height = H;
+    }
+    const scale = W / Math.max(1, plan.W);
+    fgCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fgCtx.globalCompositeOperation = 'source-over';
+    fgCtx.globalAlpha = 1;
+    fgCtx.filter = 'none';
+    fgCtx.clearRect(0, 0, W, H);
+    renderer.frame(fgCtx, plan, absT, { scale, transparent: true });
+
+    compCtx.setTransform(1, 0, 0, 1, 0, 0);
+    compCtx.globalCompositeOperation = 'source-over';
+    compCtx.globalAlpha = 1;
+    compCtx.clearRect(0, 0, W, H);
+
+    // 1. Pre-baked feathered top/bottom glass scrim keeping center singer face zone clear
+    if (scrimTopCv && scrimBotCv) {
+      compCtx.drawImage(scrimTopCv, 0, 0, W, scrimH);
+      compCtx.drawImage(scrimBotCv, 0, H - scrimH, W, scrimH);
+    }
+
+    // 2. Fast pyramid downscale copies (zero slow software Skia blur convolutions)
+    s1Ctx.setTransform(1, 0, 0, 1, 0, 0);
+    s1Ctx.globalAlpha = 1;
+    s1Ctx.globalCompositeOperation = 'copy';
+    s1Ctx.drawImage(fgCv, 0, 0, s1w, s1h);
+
+    if (OVERLAY.overlayGlow > 0.02) {
+      s2Ctx.setTransform(1, 0, 0, 1, 0, 0);
+      s2Ctx.globalAlpha = 1;
+      s2Ctx.globalCompositeOperation = 'copy';
+      s2Ctx.drawImage(s1Cv, 0, 0, s2w, s2h);
+
+      const cut = window.J.cutAt ? window.J.cutAt(plan, absT) : null;
+      const schemes = (plan && plan.style && plan.style.schemes) || [];
+      const sc = schemes.length ? schemes[(cut ? (cut.scheme || 0) : 0) % schemes.length] : {};
+      const accent = (sc && (sc.accent || sc.ghostA)) || '#FF3D9A';
+      s2Ctx.globalCompositeOperation = 'source-in';
+      s2Ctx.fillStyle = accent;
+      s2Ctx.fillRect(0, 0, s2w, s2h);
+
+      compCtx.globalAlpha = Math.min(0.88, OVERLAY.overlayGlow * 0.78);
+      compCtx.drawImage(s2Cv, 0, 0, W, H);
+    }
+
+    // 3. Soft readability drop-shadow from 1/6 pyramid level
+    s1Ctx.globalCompositeOperation = 'source-in';
+    s1Ctx.fillStyle = '#000000';
+    s1Ctx.fillRect(0, 0, s1w, s1h);
+    compCtx.globalAlpha = 0.88;
+    compCtx.drawImage(s1Cv, 0, Math.round(H * 0.003), W, H);
+
+    // 4. Crisp full-resolution foreground typography & effects
+    compCtx.globalAlpha = 1;
+    compCtx.globalCompositeOperation = 'source-over';
+    compCtx.drawImage(fgCv, 0, 0);
+
+    // 5. Pack side-by-side without extra alphaCv: [0..W] Premultiplied RGB | [W..2W] 8-bit Alpha Matte
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, W * 2, H);
+    ctx.drawImage(compCv, 0, 0);
+
+    compCtx.globalCompositeOperation = 'source-in';
+    compCtx.fillStyle = '#FFFFFF';
+    compCtx.fillRect(0, 0, W, H);
+    ctx.drawImage(compCv, W, 0);
   };
 
   (async () => {
@@ -300,6 +550,15 @@ function buildFxOverride(args) {
   if (args['lyric-pill']) fxConfigOverride.lyricPill = true;
   if (args.grain) fxConfigOverride.filmGrain = true;
   if (args['no-grain']) fxConfigOverride.filmGrain = false;
+  if (args['bg-video']) fxConfigOverride.bgVideo = true;
+  if (args['no-bg-video']) fxConfigOverride.bgVideo = false;
+  if (args['video-fx-preset']) fxConfigOverride.videoFxPreset = String(args['video-fx-preset']);
+  if (args['beat-zoom'] !== undefined) fxConfigOverride.beatZoom = clamp01(args['beat-zoom'], 0.45);
+  if (args['beat-flash'] !== undefined) fxConfigOverride.beatFlash = clamp01(args['beat-flash'], 0.35);
+  if (args.scrim !== undefined) fxConfigOverride.scrimAmount = clamp01(args.scrim, 0.40);
+  if (args['overlay-glow'] !== undefined) fxConfigOverride.overlayGlow = clamp01(args['overlay-glow'], 0.75);
+  if (args['layout-zone']) fxConfigOverride.layoutZone = String(args['layout-zone']);
+  if (args['audio-polish']) fxConfigOverride.audioPolish = String(args['audio-polish']);
   return fxConfigOverride;
 }
 
@@ -351,6 +610,22 @@ async function main() {
   }
   fxConfigOverride.visualMode = visualMode;
 
+  const baseFxCfg = project.meta?.fxConfig || {};
+  const wantBgVideo = Boolean(fxConfigOverride.bgVideo ?? baseFxCfg.bgVideo ?? false);
+  const sourceVideoPath = args['source-video']
+    ? path.resolve(String(args['source-video']))
+    : path.join(projectDir, project.meta?.sourceVideoFile || 'source_video.mp4');
+  const useBgVideo = wantBgVideo && fs.existsSync(sourceVideoPath);
+  const videoFxCfg = {
+    presetId: String(fxConfigOverride.videoFxPreset || baseFxCfg.videoFxPreset || 'neon-ktv'),
+    beatZoom: clamp01(fxConfigOverride.beatZoom ?? baseFxCfg.beatZoom, 0.45),
+    beatFlash: clamp01(fxConfigOverride.beatFlash ?? baseFxCfg.beatFlash, 0.35),
+    scrimAmount: clamp01(fxConfigOverride.scrimAmount ?? baseFxCfg.scrimAmount, 0.40),
+    overlayGlow: clamp01(fxConfigOverride.overlayGlow ?? baseFxCfg.overlayGlow, 0.75),
+    layoutZone: String(fxConfigOverride.layoutZone || baseFxCfg.layoutZone || 'center-free-tb'),
+    audioPolish: String(fxConfigOverride.audioPolish || baseFxCfg.audioPolish || (useBgVideo ? 'live-karaoke' : 'off')),
+  };
+
   let jizuraProject = null;
   const jzPath = path.join(projectDir, 'jizura_project.json');
   if (fs.existsSync(jzPath)) {
@@ -374,6 +649,7 @@ async function main() {
     renderDurationFrames: totalFrames,
     visualMode,
     jizuraProject,
+    transparentBg: useBgVideo && visualMode !== 'jizura',
   };
 
   const tBundle0 = performance.now();
@@ -455,23 +731,45 @@ async function main() {
   const outMp4 = path.resolve(String(args.out || path.join(projectDir, 'output.mp4')));
   const silentBaseDir = shmScratchDir || path.dirname(outMp4);
   const silentMp4 = path.join(silentBaseDir, `.silent_${path.basename(outMp4)}_${process.pid}.mp4`);
+  const reuseSilentPath = args['reuse-silent'] ? path.resolve(String(args['reuse-silent'])) : null;
+  const reusingSilent = Boolean(reuseSilentPath && fs.existsSync(reuseSilentPath));
+  if (reuseSilentPath && !reusingSilent) {
+    throw new Error(`--reuse-silent file not found: ${reuseSilentPath}`);
+  }
+  const activeSilentMp4 = reusingSilent ? reuseSilentPath : silentMp4;
   fs.mkdirSync(path.dirname(outMp4), { recursive: true });
 
   const tRender0 = performance.now();
   let seekRes = null;
 
-  if (chosenRenderer === 'seek2mp4') {
+  const jizuraOverlayMode = useBgVideo && visualMode === 'jizura' && Boolean(jizuraProject);
+
+  if (reusingSilent) {
+    console.log(`[Renderer] Reusing pre-rendered silent overlay: ${activeSilentMp4}`);
+  } else if (chosenRenderer === 'seek2mp4') {
     const exactDurationSec = totalFrames / targetFps;
     if (visualMode === 'jizura' && jizuraProject) {
-      const runnerPath = writeJizuraSeekRunner(projectDir, jizuraProject, project.beats, startSec);
+      const overlayOpts = jizuraOverlayMode
+        ? {
+            enabled: true,
+            width: targetWidth,
+            height: targetHeight,
+            overlayGlow: videoFxCfg.overlayGlow,
+            scrimAmount: videoFxCfg.scrimAmount,
+            layoutZone: videoFxCfg.layoutZone,
+          }
+        : null;
+      const runnerPath = writeJizuraSeekRunner(projectDir, jizuraProject, project.beats, startSec, overlayOpts);
+      const renderW = jizuraOverlayMode ? targetWidth * 2 : targetWidth;
+      const renderCrf = jizuraOverlayMode ? Math.min(crf, 18) : crf;
       console.log(
-        `[SEEK2MP4] Rendering JIZURA Canvas2D ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, workers=${workers}, subframes=${subframes}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
+        `[SEEK2MP4] Rendering JIZURA Canvas2D${jizuraOverlayMode ? ' RGBA-OVERLAY' : ''} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${renderW}x${targetHeight}, workers=${workers}, subframes=${subframes}, crf=${renderCrf}, shm=${Boolean(shmScratchDir)})...`,
       );
       let lastLoggedPct = -10;
       seekRes = await seekRender({
         entry: runnerPath,
         output: silentMp4,
-        width: targetWidth,
+        width: renderW,
         height: targetHeight,
         fps: targetFps,
         duration: exactDurationSec,
@@ -480,7 +778,8 @@ async function main() {
         segmentSeconds: 'auto',
         subframes,
         shutter,
-        crf,
+        preset: jizuraOverlayMode ? 'fast' : 'balanced',
+        crf: renderCrf,
         ...(ffmpegBin !== 'ffmpeg' ? { ffmpegPath: ffmpegBin } : {}),
         onProgress: (done, total) => {
           const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
@@ -494,7 +793,7 @@ async function main() {
       // SECURITY: Only pass our locally built Remotion bundle entry to seek2mp4.
       const bundleEntry = path.join(BUNDLE_CACHE, 'index.html');
       console.log(
-        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
+        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()}${useBgVideo ? ' VIDEO-OVERLAY' : ''} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
       );
       let lastLoggedPct = -10;
       seekRes = await seekRender({
@@ -575,7 +874,7 @@ async function main() {
 
   const renderWallMs = performance.now() - tRender0;
 
-  // Mux master_audio.wav (+ optional foley_mix.wav & FFmpeg film grain)
+  // Mux master_audio.wav (+ optional source_video Footage FX composite, foley_mix.wav & film grain)
   const masterWav = path.join(projectDir, project.meta.audioFile || 'master_audio.wav');
   const foleyPath = args.foley ? path.resolve(String(args.foley)) : null;
   const hasFoley = Boolean(foleyPath && fs.existsSync(foleyPath));
@@ -584,13 +883,87 @@ async function main() {
     : args['no-grain']
       ? false
       : Boolean(fxConfigOverride.filmGrain ?? project.meta?.fxConfig?.filmGrain ?? false);
+  const audioPolishFilter = buildAudioPolishFilter(videoFxCfg.audioPolish);
 
   const tMux0 = performance.now();
-  if (fs.existsSync(masterWav)) {
+  if (useBgVideo) {
+    console.log(
+      `[FFmpeg] Compositing ${visualMode.toUpperCase()} overlay onto source video (${videoFxCfg.presetId}, zone=${videoFxCfg.layoutZone}, zoom=${videoFxCfg.beatZoom}, flash=${videoFxCfg.beatFlash}, audioPolish=${videoFxCfg.audioPolish}) -> ${outMp4}`,
+    );
+    const hasAudioFile = fs.existsSync(masterWav);
+    const ffArgs = [
+      '-y',
+      '-ss', String(startSec),
+      '-t', String(durSec.toFixed(3)),
+      '-i', sourceVideoPath,
+      '-i', activeSilentMp4,
+    ];
+    let audioIdx = -1;
+    let foleyIdx = -1;
+    if (hasAudioFile) {
+      audioIdx = 2;
+      ffArgs.push('-ss', String(startSec), '-t', String(durSec.toFixed(3)), '-i', masterWav);
+    }
+    if (hasFoley) {
+      foleyIdx = audioIdx >= 0 ? audioIdx + 1 : 2;
+      ffArgs.push('-ss', String(startSec), '-t', String(durSec.toFixed(3)), '-i', foleyPath);
+    }
+
+    const bgGraph = buildVideoFxFiltergraph({
+      width: targetWidth,
+      height: targetHeight,
+      fps: targetFps,
+      presetId: videoFxCfg.presetId,
+      beatZoom: videoFxCfg.beatZoom,
+      beatFlash: videoFxCfg.beatFlash,
+      beats: project.beats,
+      startSec,
+      durSec,
+      extraGrain: wantGrain,
+    });
+    const fadeOutSt = Math.max(0, durSec - 1.10).toFixed(3);
+    const videoComp = jizuraOverlayMode
+      ? `${bgGraph};[1:v]fps=${targetFps},split=2[ov_l][ov_r];[ov_l]crop=${targetWidth}:${targetHeight}:0:0,format=rgba[fg_rgb];[ov_r]crop=${targetWidth}:${targetHeight}:${targetWidth}:0,format=gray[fg_a];[fg_rgb][fg_a]alphamerge[fg_rgba];[bg_fx][fg_rgba]overlay=0:0:format=rgb:alpha=premultiplied,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`
+      : `${bgGraph};[1:v]fps=${targetFps},scale=${targetWidth}:${targetHeight},format=rgba[fg_sc];[bg_fx][fg_sc]blend=all_mode=screen:all_opacity=0.95,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`;
+
+    const filters = [videoComp];
+    const afOutSt = Math.max(0, durSec - 1.20).toFixed(3);
+    const afTail = `afade=t=in:st=0:d=0.22,afade=t=out:st=${afOutSt}:d=1.20`;
+    const polishPart = audioPolishFilter ? `${audioPolishFilter},` : '';
+    if (audioIdx >= 0 && foleyIdx >= 0) {
+      filters.push(`[${audioIdx}:a][${foleyIdx}:a]amix=inputs=2:duration=first:weights=1 0.28:normalize=0,${polishPart}${afTail}[aout]`);
+    } else if (audioIdx >= 0) {
+      filters.push(`[${audioIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,${polishPart}${afTail}[aout]`);
+    }
+
+    ffArgs.push(
+      '-filter_complex', filters.join(';'),
+      '-map', '[vout]',
+    );
+    if (audioIdx >= 0) {
+      ffArgs.push('-map', '[aout]', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2');
+    } else {
+      ffArgs.push('-an');
+    }
+    ffArgs.push(
+      '-map_metadata', '-1',
+      '-c:v', 'libx264',
+      '-preset', 'veryfast',
+      '-crf', String(args.crf ? Number(args.crf) : 21),
+      '-maxrate', '6500k',
+      '-bufsize', '13000k',
+      '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+      '-shortest',
+      outMp4,
+    );
+    execFileSync(ffmpegBin, ffArgs, { stdio: 'inherit' });
+    if (!reusingSilent) fs.unlinkSync(silentMp4);
+  } else if (fs.existsSync(masterWav)) {
     console.log(`[FFmpeg] Muxing master audio (${startSec}s + ${durSec.toFixed(2)}s, foley=${hasFoley}, grain=${wantGrain}) -> ${outMp4}`);
     const ffArgs = [
       '-y',
-      '-i', silentMp4,
+      '-i', activeSilentMp4,
       '-ss', String(startSec),
       '-t', String(durSec.toFixed(3)),
       '-i', masterWav,
@@ -604,11 +977,12 @@ async function main() {
       ffArgs.push('-c:v', 'copy');
     }
     if (hasFoley) {
-      ffArgs.push(
-        '-filter_complex', '[1:a][2:a]amix=inputs=2:duration=first:weights=1 0.28:normalize=0[aout]',
-        '-map', '0:v:0',
-        '-map', '[aout]',
-      );
+      const fStr = audioPolishFilter
+        ? `[1:a][2:a]amix=inputs=2:duration=first:weights=1 0.28:normalize=0,${audioPolishFilter}[aout]`
+        : '[1:a][2:a]amix=inputs=2:duration=first:weights=1 0.28:normalize=0[aout]';
+      ffArgs.push('-filter_complex', fStr, '-map', '0:v:0', '-map', '[aout]');
+    } else if (audioPolishFilter) {
+      ffArgs.push('-af', audioPolishFilter, '-map', '0:v:0', '-map', '1:a:0');
     } else {
       ffArgs.push('-map', '0:v:0', '-map', '1:a:0');
     }
@@ -622,7 +996,9 @@ async function main() {
       outMp4,
     );
     execFileSync(ffmpegBin, ffArgs, { stdio: 'inherit' });
-    fs.unlinkSync(silentMp4);
+    if (!reusingSilent) fs.unlinkSync(silentMp4);
+  } else if (reusingSilent) {
+    fs.copyFileSync(activeSilentMp4, outMp4);
   } else {
     try {
       fs.renameSync(silentMp4, outMp4);

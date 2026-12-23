@@ -11,6 +11,7 @@ from .packager import build_release_packages
 from .pipeline.foley_sfx import render_project_foley
 from .pipeline.orchestrator import run_analyze_pipeline
 from .runtime_env import collect_doctor_report, ensure_runtime_env, find_node
+from .video_fx import AUDIO_POLISH_MODES, LAYOUT_ZONES, VIDEO_FX_PRESETS
 from .versioning import (
     activate_project_version,
     allocate_next_export_path,
@@ -48,6 +49,16 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--workers", type=int, default=None, help="Parallel worker count for seek2mp4/remotion")
     parser.add_argument("--subframes", type=int, default=None, help="Camera shutter motion blur subframes for seek2mp4 (1, 2, 4, 8)")
     parser.add_argument("--no-composite-transforms", action="store_true", help="Disable seek2mp4 transform layer promotion for strict 3D DOM re-rasterization")
+    parser.add_argument("--bg-video", action="store_true", help="Composite transparent JIZURA/Code3D effects directly onto project source_video.mp4")
+    parser.add_argument("--no-bg-video", action="store_true", help="Disable source video background compositing")
+    parser.add_argument("--video-fx-preset", choices=list(VIDEO_FX_PRESETS), default=None, help="Footage FX color/lighting preset")
+    parser.add_argument("--beat-zoom", type=float, default=None, help="Beat-reactive background zoom strength (0.0-1.0)")
+    parser.add_argument("--beat-flash", type=float, default=None, help="Drop/beat bloom brightness pulse strength (0.0-1.0)")
+    parser.add_argument("--scrim", type=float, default=None, help="Top/bottom lyric glass scrim opacity (0.0-1.0)")
+    parser.add_argument("--overlay-glow", type=float, default=None, help="Neon accent glow/drop-shadow halo around overlay text (0.0-1.0)")
+    parser.add_argument("--layout-zone", choices=list(LAYOUT_ZONES), default=None, help="Subject-safe text zone when compositing on video")
+    parser.add_argument("--audio-polish", choices=list(AUDIO_POLISH_MODES), default=None, help="Audio polish chain (off|live-karaoke|studio-loudness)")
+    parser.add_argument("--reuse-silent", type=str, default=None, help="Reuse a pre-rendered silent overlay MP4")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
     parser.add_argument("--tag", default=None, help="Optional version tag label for exported MP4 (e.g. draft, final, tiktok, karaoke)")
     parser.add_argument("--note", default="", help="Optional human-readable note stored in exports/manifest.json")
@@ -88,6 +99,26 @@ def _append_fx_flags(cmd: list[str], args: argparse.Namespace, project_dir: Path
         cmd += ["--subframes", str(args.subframes)]
     if getattr(args, "no_composite_transforms", False):
         cmd += ["--no-composite-transforms"]
+    if getattr(args, "bg_video", False):
+        cmd += ["--bg-video"]
+    if getattr(args, "no_bg_video", False):
+        cmd += ["--no-bg-video"]
+    if getattr(args, "video_fx_preset", None):
+        cmd += ["--video-fx-preset", str(args.video_fx_preset)]
+    if getattr(args, "beat_zoom", None) is not None:
+        cmd += ["--beat-zoom", str(args.beat_zoom)]
+    if getattr(args, "beat_flash", None) is not None:
+        cmd += ["--beat-flash", str(args.beat_flash)]
+    if getattr(args, "scrim", None) is not None:
+        cmd += ["--scrim", str(args.scrim)]
+    if getattr(args, "overlay_glow", None) is not None:
+        cmd += ["--overlay-glow", str(args.overlay_glow)]
+    if getattr(args, "layout_zone", None):
+        cmd += ["--layout-zone", str(args.layout_zone)]
+    if getattr(args, "audio_polish", None):
+        cmd += ["--audio-polish", str(args.audio_polish)]
+    if getattr(args, "reuse_silent", None):
+        cmd += ["--reuse-silent", str(args.reuse_silent)]
     if getattr(args, "stats_json", None):
         cmd += ["--stats-json", str(Path(args.stats_json).resolve())]
     proj_path = project_dir / "project.json"
@@ -146,6 +177,24 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
         fx_cfg["filmGrain"] = True
     if getattr(args, "no_grain", False):
         fx_cfg["filmGrain"] = False
+    if getattr(args, "bg_video", False):
+        fx_cfg["bgVideo"] = True
+    if getattr(args, "no_bg_video", False):
+        fx_cfg["bgVideo"] = False
+    if getattr(args, "video_fx_preset", None):
+        fx_cfg["videoFxPreset"] = str(args.video_fx_preset)
+    if getattr(args, "beat_zoom", None) is not None:
+        fx_cfg["beatZoom"] = float(args.beat_zoom)
+    if getattr(args, "beat_flash", None) is not None:
+        fx_cfg["beatFlash"] = float(args.beat_flash)
+    if getattr(args, "scrim", None) is not None:
+        fx_cfg["scrimAmount"] = float(args.scrim)
+    if getattr(args, "overlay_glow", None) is not None:
+        fx_cfg["overlayGlow"] = float(args.overlay_glow)
+    if getattr(args, "layout_zone", None):
+        fx_cfg["layoutZone"] = str(args.layout_zone)
+    if getattr(args, "audio_polish", None):
+        fx_cfg["audioPolish"] = str(args.audio_polish)
     meta["fxConfig"] = fx_cfg
     return proj_data
 

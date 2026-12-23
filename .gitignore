@@ -22,4 +22,5 @@ projects/anh-chi-la-nguoi-thay-the/master_audio.wav
 projects/*/exports/*.mp4
 projects/*/exports/.*.tmp
 projects/*/.*.tmp
-
+projects/*/source_video.mp4
+projects/*/source/
