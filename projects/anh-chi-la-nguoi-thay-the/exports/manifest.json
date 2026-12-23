@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "anh-chi-la-nguoi-thay-the",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "anh-chi-la-nguoi-thay-the__v01__code3d-ts-60fps__20261221-2051.mp4",
+      "relPath": "exports/anh-chi-la-nguoi-thay-the__v01__code3d-ts-60fps__20261221-2051.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-21T20:51:48+00:00",
+      "tag": "",
+      "note": "Phiên bản gốc đã xuất trước khi bật quản lý phiên bản",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 8451063,
+      "sizeMB": 8.06,
+      "durationMs": 331938,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "macro-3d-vscode",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "auto-dynamic",
+      "renderEngine": "",
+      "renderWallMs": null,
+      "projectId": "anh-chi-la-nguoi-thay-the"
+    }
+  ]
+}

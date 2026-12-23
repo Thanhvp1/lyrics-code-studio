@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "khong-cam-xuc-diep-khuc",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "khong-cam-xuc-diep-khuc__v01__code3d-ts-60fps__20261222-0759.mp4",
+      "relPath": "exports/khong-cam-xuc-diep-khuc__v01__code3d-ts-60fps__20261222-0759.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-22T07:59:31+00:00",
+      "tag": "",
+      "note": "Phiên bản gốc đã xuất trước khi bật quản lý phiên bản",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 9752810,
+      "sizeMB": 9.3,
+      "durationMs": 32500,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "macro-3d-vscode",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "auto-dynamic",
+      "renderEngine": "",
+      "renderWallMs": null,
+      "projectId": "khong-cam-xuc-diep-khuc"
+    }
+  ]
+}

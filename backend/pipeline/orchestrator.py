@@ -13,6 +13,7 @@ from unidecode import unidecode
 from ..runtime_env import ensure_runtime_env
 from ..transpiler.code_transpiler import build_project_json, export_lrc, export_srt
 from ..transpiler.jizura_bridge import project_json_to_jizura
+from ..versioning import resolve_clean_project_id
 from .align_and_beat import align_verified_lyrics, analyze_beats
 from .ingest import ingest_media
 from .lyrics_verifier import extract_and_verify_lyrics
@@ -28,14 +29,12 @@ class JobCancelledError(RuntimeError):
     """Raised when an active studio pipeline job is cancelled by the user."""
 
 
-def slugify_project_id(text: str) -> str:
-    asc = unidecode(text or "song").lower()
-    asc = re.sub(r"[^a-z0-9]+", "-", asc).strip("-")
-    if asc in {"", "upload", "raw", "audio", "master-audio"}:
-        asc = "track"
-    slug = asc[:36].strip("-") or "song"
-    stamp = time.strftime("%H%M%S")
-    return f"{slug}-{stamp}"
+def slugify_project_id(
+    text: str,
+    projects_root: Path | None = None,
+    create_new: bool = False,
+) -> str:
+    return resolve_clean_project_id(text, projects_root=projects_root, create_new=create_new)
 
 
 def run_analyze_pipeline(
@@ -70,7 +69,12 @@ def run_analyze_pipeline(
             on_progress(stage, pct, msg)
 
     base_name = title_hint.strip() or (Path(source).stem if not source.startswith("http") else "track")
-    pid = project_id or slugify_project_id(base_name)
+    pid = resolve_clean_project_id(
+        base_name,
+        projects_root=projects_root,
+        explicit_id=project_id,
+        create_new=(project_id is None),
+    )
     project_dir = projects_root / pid
     project_dir.mkdir(parents=True, exist_ok=True)
 

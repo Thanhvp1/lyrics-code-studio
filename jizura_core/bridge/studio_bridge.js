@@ -38,7 +38,14 @@
     hudTimer: 0,
     hudAutoHide: 0,
     hudStartedAt: 0,
+    versions: [],
+    activeVersion: null,
+    activeExportFilename: null,
+    versionTag: '',
+    versionNote: '',
   };
+
+  const VERSION_TAG_PRESETS = ['draft', 'final', 'tiktok', 'karaoke'];
 
   const PRESETS = [
     ['macro-3d-vscode', 'Macro 3D VS Code'],
@@ -543,7 +550,15 @@
       const curVal = ST.projectId || '';
       sel.innerHTML = '<option value="">— Dự án mới (Local) —</option>' +
         ST.projects.map((p) => {
-          const tag = p.hasVideo ? ' [MP4]' : '';
+          let tag = '';
+          if (p.hasVideo) {
+            if (p.activeVersion) {
+              const cnt = Number(p.versionCount || 1);
+              tag = cnt > 1 ? ` [MP4 · ${p.activeVersion} · ${cnt}b]` : ` [MP4 · ${p.activeVersion}]`;
+            } else {
+              tag = ' [MP4]';
+            }
+          }
           const linesTag = p.lineCount ? ` · ${p.lineCount}d` : '';
           const title = String(p.title || p.projectId).replace(/[<>&"]/g, '');
           return `<option value="${p.projectId}">${title}${linesTag}${tag}</option>`;
@@ -689,6 +704,10 @@
     if (!J || !J.ui || !J.uiApi) return;
     if (!projectId) {
       ST.projectId = null;
+      ST.versions = [];
+      ST.activeVersion = null;
+      ST.activeExportFilename = null;
+      renderVersionsPanel();
       return;
     }
     const mySeq = ++ST.loadSeq;
@@ -708,6 +727,10 @@
       if (mySeq !== ST.loadSeq) return;
 
       ST.projectId = projectId;
+      ST.versions = Array.isArray(data.versions) ? data.versions : [];
+      ST.activeVersion = data.activeVersion || null;
+      ST.activeExportFilename = data.activeExportFilename || null;
+      renderVersionsPanel();
       bumpCodeProject(data.project || null);
       if (data.project && data.project.meta) {
         const m = data.project.meta;
@@ -875,6 +898,156 @@
     });
   }
 
+  function escHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[ch]));
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return '';
+    return String(iso).replace('T', ' ').slice(0, 16);
+  }
+
+  async function fetchAndRenderVersions(pid) {
+    if (!pid) {
+      ST.versions = [];
+      ST.activeVersion = null;
+      ST.activeExportFilename = null;
+      renderVersionsPanel();
+      return;
+    }
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/versions`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (pid !== ST.projectId) return;
+      ST.versions = Array.isArray(data.versions) ? data.versions : [];
+      ST.activeVersion = data.activeVersion || null;
+      ST.activeExportFilename = data.activeExportFilename || null;
+      renderVersionsPanel();
+    } catch {
+      // keep existing panel
+    }
+  }
+
+  async function activateServerVersion(pid, versionId) {
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/versions/${encodeURIComponent(versionId)}/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ restoreConfig: false }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      ST.versions = Array.isArray(data.versions) ? data.versions : [];
+      ST.activeVersion = data.activeVersion || null;
+      ST.activeExportFilename = data.activeExportFilename || null;
+      renderVersionsPanel();
+      await refreshProjectList(false);
+      toast(`Đã đặt ${versionId} làm bản chính (output.mp4)!`);
+    } catch (err) {
+      toast(`Lỗi kích hoạt ${versionId}: ${err.message || err}`);
+    }
+  }
+
+  async function deleteServerVersion(pid, versionId) {
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/versions/${encodeURIComponent(versionId)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      ST.versions = Array.isArray(data.versions) ? data.versions : [];
+      ST.activeVersion = data.activeVersion || null;
+      ST.activeExportFilename = data.activeExportFilename || null;
+      renderVersionsPanel();
+      await refreshProjectList(false);
+      toast(`Đã xóa phiên bản ${versionId}!`);
+    } catch (err) {
+      toast(`Không thể xóa ${versionId}: ${err.message || err}`);
+    }
+  }
+
+  function syncVersionInputsUI() {
+    document.querySelectorAll('.lcs-ver-tag').forEach((inp) => {
+      if (inp.value !== ST.versionTag) inp.value = ST.versionTag;
+    });
+    document.querySelectorAll('.lcs-ver-note').forEach((inp) => {
+      if (inp.value !== ST.versionNote) inp.value = ST.versionNote;
+    });
+    const curNorm = ST.versionTag.trim().toLowerCase();
+    document.querySelectorAll('.lcs-ver-chip').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.getAttribute('data-tag') === curNorm);
+    });
+  }
+
+  function renderVersionsPanel() {
+    const panels = document.querySelectorAll('.lcs-ver-history');
+    if (!panels.length) return;
+    panels.forEach((panel) => {
+      if (!ST.projectId) {
+        panel.hidden = true;
+        panel.innerHTML = '';
+        return;
+      }
+      panel.hidden = false;
+      const list = Array.isArray(ST.versions) ? ST.versions : [];
+      const head =
+        `<div class="lcs-ver-hist-head">` +
+          `<span>📂 Các phiên bản đã xuất (${list.length})</span>` +
+          `<span style="color:var(--muted);font-weight:500">${escHtml(ST.activeVersion || '—')}</span>` +
+        `</div>`;
+      if (!list.length) {
+        panel.innerHTML = head + '<div class="lcs-ver-empty">Chưa có bản MP4 nào. Khi bấm Xuất MP4, hệ thống sẽ tự tạo v01.</div>';
+        return;
+      }
+      const canDelete = list.length > 1;
+      const rowsHtml = list.map((v) => {
+        const vid = escHtml(v.versionId);
+        const fname = escHtml(v.filename);
+        const url = escHtml(v.videoUrl || `/api/projects/${encodeURIComponent(ST.projectId)}/versions/${encodeURIComponent(v.versionId)}/video`);
+        const sizeStr = `${Number(v.sizeMB || 0).toFixed(1)} MB`;
+        const dateStr = escHtml(formatShortDate(v.createdAt));
+        const desc = escHtml(v.note || v.diffSummary || '');
+        const tagBadge = v.tag ? ` · #${escHtml(v.tag)}` : '';
+        const activeBadge = v.isActive ? '<span class="lcs-ver-badge-active">ĐANG DÙNG</span>' : '';
+        const actBtn = v.isActive ? '' : `<button type="button" class="lcs-ver-act-btn" data-ver="${vid}">★ Đặt làm bản chính</button>`;
+        const delBtn = canDelete ? `<button type="button" class="lcs-ver-del-btn" data-ver="${vid}" title="Xóa phiên bản này">🗑</button>` : '';
+        return (
+          `<div class="lcs-ver-row${v.isActive ? ' is-active' : ''}">` +
+            `<div class="lcs-ver-row-top">` +
+              `<span class="lcs-ver-id-wrap"><span>${vid}${tagBadge}</span>${activeBadge}</span>` +
+              `<span style="color:var(--muted);font-weight:400">${sizeStr} · ${dateStr}</span>` +
+            `</div>` +
+            (desc ? `<div class="lcs-ver-note">${desc}</div>` : '') +
+            `<div class="lcs-ver-file">${fname}</div>` +
+            `<div class="lcs-ver-acts">` +
+              `<a class="lcs-ver-dl" href="${url}" download="${fname}" target="_blank">⬇ Tải</a>` +
+              actBtn +
+              delBtn +
+            `</div>` +
+          `</div>`
+        );
+      }).join('');
+      panel.innerHTML = head + `<div class="lcs-ver-list">${rowsHtml}</div>`;
+      panel.querySelectorAll('.lcs-ver-act-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          void activateServerVersion(ST.projectId, btn.getAttribute('data-ver'));
+        });
+      });
+      panel.querySelectorAll('.lcs-ver-del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          void deleteServerVersion(ST.projectId, btn.getAttribute('data-ver'));
+        });
+      });
+    });
+  }
+
   async function runServerNvencRender() {
     if (ST.activeJob) {
       toast('Đang xuất video trên server, vui lòng chờ hoặc bấm Hủy trên thanh trạng thái…');
@@ -910,6 +1083,8 @@
         entranceMode: ST.entranceMode,
         renderer: 'seek2mp4',
         workers: 4,
+        versionTag: ST.versionTag.trim() || null,
+        versionNote: ST.versionNote.trim() || '',
       };
       if (startSec > 0) body.start = startSec;
       if (durSec > 0) body.duration = durSec;
@@ -939,10 +1114,13 @@
         } else if (job.status === 'done') {
           const url = `${job.video_url || `/api/projects/${pid}/video`}?t=${Date.now()}`;
           ST.lastRenderUrl = url;
+          ST.versionNote = '';
+          syncVersionInputsUI();
           const doneMsg = `Hoàn tất! ${job.message || ''}`;
           updateNvencStatus(doneMsg, 100, url, false);
-          hudFinish('done', 'XUẤT MP4 XONG', doneMsg, 0, url);
-          toast(`Xuất MP4 NVENC hoàn tất (${ST.visualMode.toUpperCase()})!`);
+          hudFinish('done', job.version_id ? `XUẤT ${job.version_id} XONG` : 'XUẤT MP4 XONG', doneMsg, 0, url);
+          toast(`Xuất MP4 hoàn tất (${job.version_id || ST.visualMode.toUpperCase()})!`);
+          await fetchAndRenderVersions(pid);
           await refreshProjectList(false);
           break;
         } else if (job.status === 'cancelled') {
@@ -1307,6 +1485,35 @@
     ];
     exportTargets.forEach((container) => {
       if (!container) return;
+      const verForm = document.createElement('div');
+      verForm.className = 'lcs-ver-form';
+      verForm.innerHTML =
+        '<div class="lcs-ver-form-title">🏷 ĐẶT TÊN PHIÊN BẢN XUẤT (v01, v02, v03…)</div>' +
+        '<div class="lcs-ver-inputs">' +
+          '<input type="text" class="lcs-ver-tag" maxlength="28" placeholder="Nhãn phiên bản (vd: final, karaoke, sua-loi…)" />' +
+          '<input type="text" class="lcs-ver-note" maxlength="140" placeholder="Ghi chú thay đổi (để trống sẽ tự nhận diện)" />' +
+        '</div>' +
+        '<div class="lcs-ver-chips">' +
+          VERSION_TAG_PRESETS.map((t) => `<button type="button" class="lcs-ver-chip" data-tag="${t}">#${t}</button>`).join('') +
+        '</div>';
+      container.parentNode.insertBefore(verForm, container);
+
+      verForm.querySelector('.lcs-ver-tag').addEventListener('input', (e) => {
+        ST.versionTag = e.target.value || '';
+        syncVersionInputsUI();
+      });
+      verForm.querySelector('.lcs-ver-note').addEventListener('input', (e) => {
+        ST.versionNote = e.target.value || '';
+        syncVersionInputsUI();
+      });
+      verForm.querySelectorAll('.lcs-ver-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const val = chip.getAttribute('data-tag') || '';
+          ST.versionTag = ST.versionTag.trim().toLowerCase() === val ? '' : val;
+          syncVersionInputsUI();
+        });
+      });
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lcs-nvenc-btn';
@@ -1323,7 +1530,13 @@
         '<div class="lcs-status-text"></div>' +
         '<a class="lcs-nvenc-dl" href="#" target="_blank" download hidden>⬇ Tải MP4 NVENC</a>';
       container.parentNode.insertBefore(box, container.nextSibling);
+
+      const hist = document.createElement('div');
+      hist.className = 'lcs-ver-history';
+      hist.hidden = true;
+      box.insertAdjacentElement('afterend', hist);
     });
+    renderVersionsPanel();
   }
 
   async function initBridge() {

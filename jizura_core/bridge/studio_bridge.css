@@ -374,3 +374,169 @@
   text-decoration: none;
   text-align: center;
 }
+
+/* Multi-Version Export Naming & History Panel */
+.lcs-ver-form {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: var(--raised);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lcs-ver-form-title {
+  font: 700 11px/1.2 var(--mono);
+  color: var(--cyan);
+  letter-spacing: 0.04em;
+}
+.lcs-ver-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lcs-ver-inputs input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  font: 400 12px/1.3 var(--ui);
+  background: var(--ink);
+  color: var(--text);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+}
+.lcs-ver-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lcs-ver-chip {
+  padding: 2px 8px;
+  font: 600 11px/1.3 var(--mono);
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+.lcs-ver-chip:hover {
+  color: var(--text);
+  border-color: var(--cyan);
+}
+.lcs-ver-chip.is-active {
+  background: rgba(22, 244, 212, 0.16);
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.lcs-ver-history {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lcs-ver-history[hidden] {
+  display: none !important;
+}
+.lcs-ver-hist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 700 11px/1.2 var(--mono);
+  color: var(--text);
+}
+.lcs-ver-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.lcs-ver-row {
+  padding: 6px 7px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: var(--raised);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lcs-ver-row.is-active {
+  border-color: rgba(22, 244, 212, 0.55);
+  background: linear-gradient(90deg, rgba(22, 244, 212, 0.08), var(--raised));
+}
+.lcs-ver-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 700 11px/1.2 var(--mono);
+}
+.lcs-ver-id-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.lcs-ver-badge-active {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(46, 229, 157, 0.16);
+  border: 1px solid rgba(46, 229, 157, 0.45);
+  color: #2ee59d;
+  font: 700 10px/1.2 var(--mono);
+}
+.lcs-ver-file {
+  font: 400 10px/1.3 var(--mono);
+  color: var(--muted);
+  word-break: break-all;
+}
+.lcs-ver-note {
+  font: 400 11px/1.3 var(--ui);
+  color: var(--text);
+}
+.lcs-ver-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.lcs-ver-dl,
+.lcs-ver-act-btn,
+.lcs-ver-del-btn {
+  padding: 2px 7px;
+  border-radius: var(--r);
+  font: 600 11px/1.3 var(--mono);
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--line2);
+}
+.lcs-ver-dl {
+  background: rgba(22, 244, 212, 0.14);
+  color: var(--cyan) !important;
+  border-color: rgba(22, 244, 212, 0.45);
+}
+.lcs-ver-act-btn {
+  background: var(--panel);
+  color: var(--text);
+}
+.lcs-ver-act-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.lcs-ver-del-btn {
+  background: transparent;
+  color: var(--danger);
+  border-color: rgba(255, 90, 106, 0.35);
+  margin-left: auto;
+}
+.lcs-ver-empty {
+  font: 400 11px/1.3 var(--ui);
+  color: var(--muted);
+}
+

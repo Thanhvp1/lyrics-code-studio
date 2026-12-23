@@ -25,6 +25,7 @@ import type {
   CameraModeId,
   CodeLine,
   EntranceModeId,
+  ExportVersionEntry,
   FxConfig,
   FxMood,
   LineChoreography,
@@ -80,6 +81,10 @@ interface ProjectSummary {
   confidence: number;
   lineCount: number;
   hasVideo: boolean;
+  versionCount?: number;
+  activeVersion?: string | null;
+  latestVersion?: string | null;
+  activeExportFilename?: string | null;
 }
 
 interface RenderStats {
@@ -104,6 +109,8 @@ interface JobState {
   message: string;
   project_id?: string;
   video_url?: string;
+  version_id?: string;
+  export_filename?: string;
   render_stats?: RenderStats;
   error?: string;
 }
@@ -123,6 +130,10 @@ export const App: React.FC = () => {
   const [report, setReport] = useState<VerificationReport | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [versions, setVersions] = useState<ExportVersionEntry[]>([]);
+  const [activeVersion, setActiveVersion] = useState<string | null>(null);
+  const [versionTag, setVersionTag] = useState<string>('');
+  const [versionNote, setVersionNote] = useState<string>('');
   const [preset, setPreset] = useState<string>('macro-3d-vscode');
   const [lang, setLang] = useState<string>('ts');
   const [aspect, setAspect] = useState<string>('9:16');
@@ -170,6 +181,8 @@ export const App: React.FC = () => {
     setReport(data.report || null);
     setAudioUrl(data.audioUrl || null);
     setVideoUrl(data.videoUrl || null);
+    setVersions(Array.isArray(data.versions) ? data.versions : []);
+    setActiveVersion(data.activeVersion || null);
     setPreset(data.project.meta.preset || 'macro-3d-vscode');
     setLang(data.project.meta.language || 'ts');
     setAspect(data.project.meta.aspect || '9:16');
@@ -183,6 +196,22 @@ export const App: React.FC = () => {
     setFxConfig(mergedCfg);
     setCurrentLineIdx(0);
     setStatusMsg('');
+  };
+
+  const handleActivateVersion = async (vid: string) => {
+    if (!project) return;
+    const res = await fetch(`/api/projects/${project.projectId}/versions/${encodeURIComponent(vid)}/activate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restoreConfig: false }),
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    setVersions(Array.isArray(data.versions) ? data.versions : []);
+    setActiveVersion(data.activeVersion || null);
+    setVideoUrl(`/api/projects/${project.projectId}/video?t=${Date.now()}`);
+    await loadProjects(false);
+    setStatusMsg(`Active version set to ${vid}`);
   };
 
   useEffect(() => {
@@ -205,7 +234,8 @@ export const App: React.FC = () => {
         }
         if (job.video_url) {
           setVideoUrl(`${job.video_url}?t=${Date.now()}`);
-          setStatusMsg('MP4 rendered and ready for download!');
+          setVersionNote('');
+          setStatusMsg(job.version_id ? `Saved ${job.version_id}: ${job.export_filename || 'output.mp4'}` : 'MP4 rendered and ready for download!');
         }
       }
     }, 1500);
@@ -412,6 +442,8 @@ export const App: React.FC = () => {
         filmGrain: fxConfig.filmGrain,
         renderer: activeRenderer,
         subframes: activeSubframes,
+        versionTag: versionTag.trim() || null,
+        versionNote: versionNote.trim() || '',
       }),
     });
     if (!res.ok) {
@@ -651,7 +683,11 @@ export const App: React.FC = () => {
                   <div className="sub">
                     <span>{p.language.toUpperCase()} · {Math.round(p.bpm)} BPM · {p.lineCount} lines</span>
                     <span style={{ color: p.hasVideo ? '#4ade80' : '#a5b4cf' }}>
-                      {p.hasVideo ? 'MP4 ✓' : `${p.confidence.toFixed(0)}%`}
+                      {p.hasVideo
+                        ? p.activeVersion
+                          ? `MP4 · ${p.activeVersion}${(p.versionCount || 0) > 1 ? ` (${p.versionCount})` : ''}`
+                          : 'MP4 ✓'
+                        : `${p.confidence.toFixed(0)}%`}
                     </span>
                   </div>
                 </div>
@@ -1047,6 +1083,22 @@ export const App: React.FC = () => {
                   </div>
                 )}
 
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    value={versionTag}
+                    onChange={(e) => setVersionTag(e.target.value)}
+                    placeholder="Nhãn phiên bản (vd: final, karaoke)"
+                    style={{ flex: '1 1 160px', fontSize: 11, padding: '5px 8px', borderRadius: 6, background: '#05070e', color: '#eef2ff', border: '1px solid rgba(148,163,210,0.22)' }}
+                  />
+                  <input
+                    type="text"
+                    value={versionNote}
+                    onChange={(e) => setVersionNote(e.target.value)}
+                    placeholder="Ghi chú thay đổi (tùy chọn)"
+                    style={{ flex: '2 1 200px', fontSize: 11, padding: '5px 8px', borderRadius: 6, background: '#05070e', color: '#eef2ff', border: '1px solid rgba(148,163,210,0.22)' }}
+                  />
+                </div>
                 <div className="wb-actions">
                   <span className="wb-summary">
                     {fxConfig.cameraMode || 'congabuon-gimbal'} · {fxConfig.entranceMode || 'congabuon-flow'} · {fxConfig.lyricStageMode || 'pure-macro-code'}
@@ -1066,6 +1118,38 @@ export const App: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {versions.length > 0 && (
+                <div style={{ marginTop: 8, padding: 10, borderRadius: 8, background: 'rgba(10,14,24,0.85)', border: '1px solid rgba(148,163,210,0.2)' }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#7dcfff', marginBottom: 6, fontFamily: 'var(--mono)' }}>
+                    📂 Lịch sử phiên bản đã xuất ({versions.length}) · Active: {activeVersion || '—'}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
+                    {versions.map((v) => (
+                      <div key={v.versionId} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: '6px 8px', borderRadius: 6, border: v.isActive ? '1px solid rgba(74,222,128,0.5)' : '1px solid rgba(148,163,210,0.16)', background: '#05070e' }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: 11, fontWeight: 600, fontFamily: 'var(--mono)', color: v.isActive ? '#4ade80' : '#eef2ff' }}>
+                            {v.versionId}{v.tag ? ` · #${v.tag}` : ''}{v.isActive ? ' [ĐANG DÙNG]' : ''} · {v.sizeMB.toFixed(1)} MB
+                          </div>
+                          <div style={{ fontSize: 10, color: '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {v.note || v.diffSummary} — {v.filename}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <a href={v.videoUrl || `/api/projects/${project.projectId}/versions/${v.versionId}/video`} download={v.filename} className="btn sm cyan">
+                            <Download size={11} /> Tải
+                          </a>
+                          {!v.isActive && (
+                            <button type="button" className="btn sm" onClick={() => void handleActivateVersion(v.versionId)}>
+                              ★ Bản chính
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {statusMsg && (
                 <div style={{ fontSize: 11, color: '#4ade80', fontFamily: 'var(--mono)' }}>{statusMsg}</div>

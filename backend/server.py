@@ -33,6 +33,15 @@ from .runtime_env import (
 from .transpiler.code_transpiler import build_project_json, tokenize_code_line
 from .transpiler.fx_director import MOOD_PRESETS, build_fx_plan
 from .transpiler.jizura_bridge import jizura_to_project_json, project_json_to_jizura
+from .versioning import (
+    activate_project_version,
+    allocate_next_export_path,
+    delete_project_version,
+    finalize_export_version,
+    list_project_versions,
+    resolve_clean_project_id,
+    resolve_version_entry,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("lcs.server")
@@ -208,6 +217,12 @@ def list_projects() -> list[dict[str, Any]]:
         try:
             data = json.loads(pj.read_text(encoding="utf-8"))
             meta = data.get("meta", {})
+            vinfo = list_project_versions(p) if (p / "output.mp4").exists() or (p / "exports" / "manifest.json").exists() else {
+                "versionCount": 0,
+                "activeVersion": None,
+                "latestVersion": None,
+                "activeExportFilename": None,
+            }
             items.append(
                 {
                     "projectId": data.get("projectId", p.name),
@@ -220,6 +235,10 @@ def list_projects() -> list[dict[str, Any]]:
                     "confidence": meta.get("verificationConfidence", 0),
                     "lineCount": len(data.get("lines", [])),
                     "hasVideo": (p / "output.mp4").exists(),
+                    "versionCount": vinfo["versionCount"],
+                    "activeVersion": vinfo["activeVersion"],
+                    "latestVersion": vinfo["latestVersion"],
+                    "activeExportFilename": vinfo["activeExportFilename"],
                 }
             )
         except Exception:
@@ -364,6 +383,17 @@ def _resolve_preview_audio(pdir: Path) -> tuple[Path, str]:
     return wav, "audio/wav"
 
 
+def _enrich_versions_payload(project_id: str, pdir: Path) -> dict[str, Any]:
+    vinfo = list_project_versions(pdir)
+    enriched = []
+    for item in vinfo["versions"]:
+        row = dict(item)
+        row["videoUrl"] = f"/api/projects/{project_id}/versions/{item['versionId']}/video"
+        enriched.append(row)
+    vinfo["versions"] = enriched
+    return vinfo
+
+
 @app.get("/api/projects/{project_id}")
 def get_project(project_id: str) -> dict[str, Any]:
     pdir = _safe_project_dir(project_id)
@@ -377,6 +407,7 @@ def get_project(project_id: str) -> dict[str, Any]:
     if rp.exists():
         report = json.loads(rp.read_text(encoding="utf-8"))
     has_audio = _has_source_audio(pdir)
+    vinfo = _enrich_versions_payload(project_id, pdir)
     return {
         "project": project,
         "jizuraProject": jizura_project,
@@ -384,6 +415,10 @@ def get_project(project_id: str) -> dict[str, Any]:
         "audioUrl": f"/api/projects/{project_id}/audio" if has_audio else None,
         "previewAudioUrl": f"/api/projects/{project_id}/preview-audio" if has_audio else None,
         "videoUrl": f"/api/projects/{project_id}/video" if (pdir / "output.mp4").exists() else None,
+        "activeVersion": vinfo["activeVersion"],
+        "latestVersion": vinfo["latestVersion"],
+        "activeExportFilename": vinfo["activeExportFilename"],
+        "versions": vinfo["versions"],
     }
 
 
@@ -429,7 +464,64 @@ def get_project_video(project_id: str) -> FileResponse:
     mp4 = pdir / "output.mp4"
     if not mp4.exists():
         raise HTTPException(status_code=404, detail="Rendered video not found")
-    return FileResponse(str(mp4), media_type="video/mp4", filename=f"{project_id}.mp4")
+    vinfo = list_project_versions(pdir)
+    dl_name = vinfo.get("activeExportFilename") or f"{project_id}.mp4"
+    return FileResponse(str(mp4), media_type="video/mp4", filename=dl_name)
+
+
+@app.get("/api/projects/{project_id}/versions")
+def get_project_versions_endpoint(project_id: str) -> dict[str, Any]:
+    pdir = _safe_project_dir(project_id)
+    return _enrich_versions_payload(project_id, pdir)
+
+
+@app.api_route("/api/projects/{project_id}/versions/{version_id}/video", methods=["GET", "HEAD"])
+def get_project_version_video(project_id: str, version_id: str) -> FileResponse:
+    pdir = _safe_project_dir(project_id)
+    try:
+        entry, mp4_path = resolve_version_entry(pdir, version_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Version not found: {version_id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not mp4_path.is_file():
+        raise HTTPException(status_code=404, detail=f"Video file missing for version {version_id}")
+    return FileResponse(str(mp4_path), media_type="video/mp4", filename=str(entry["filename"]))
+
+
+class ActivateVersionBody(BaseModel):
+    restoreConfig: bool = False
+
+
+@app.post("/api/projects/{project_id}/versions/{version_id}/activate")
+def activate_project_version_endpoint(project_id: str, version_id: str, body: ActivateVersionBody | None = None) -> dict[str, Any]:
+    pdir = _safe_project_dir(project_id)
+    restore = bool(body.restoreConfig) if body else False
+    try:
+        res = activate_project_version(pdir, version_id, restore_project_json=restore)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Version not found: {version_id}")
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    enriched = _enrich_versions_payload(project_id, pdir)
+    res["versions"] = enriched["versions"]
+    res["activeExportFilename"] = enriched["activeExportFilename"]
+    return res
+
+
+@app.delete("/api/projects/{project_id}/versions/{version_id}")
+def delete_project_version_endpoint(project_id: str, version_id: str) -> dict[str, Any]:
+    pdir = _safe_project_dir(project_id)
+    try:
+        res = delete_project_version(pdir, version_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Version not found: {version_id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    enriched = _enrich_versions_payload(project_id, pdir)
+    res["versions"] = enriched["versions"]
+    res["activeExportFilename"] = enriched["activeExportFilename"]
+    return res
 
 
 def _package_entry(kind: str) -> tuple[str, Path]:
@@ -627,12 +719,8 @@ async def create_project_from_jizura(
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid jizura_json: {exc}")
 
-    base_slug = slugify_project_id(str(jz_data.get("title") or (Path(file.filename).stem if file and file.filename else "jizura")))
-    pid = base_slug
-    counter = 2
-    while (PROJECTS_DIR / pid).exists():
-        pid = f"{base_slug}-{counter}"
-        counter += 1
+    title_seed = str(jz_data.get("title") or (Path(file.filename).stem if file and file.filename else "jizura"))
+    pid = resolve_clean_project_id(title_seed, projects_root=PROJECTS_DIR, create_new=True)
 
     pdir = PROJECTS_DIR / pid
     pdir.mkdir(parents=True, exist_ok=True)
@@ -748,13 +836,14 @@ class RenderBody(BaseModel):
     workers: int | None = None
     noCompositeTransforms: bool | None = None
     visualMode: str | None = None
+    versionTag: str | None = None
+    versionNote: str = ""
 
 
 @app.post("/api/projects/{project_id}/render")
 def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
     pdir = _safe_project_dir(project_id)
     job_id = uuid.uuid4().hex[:10]
-    out_mp4 = pdir / "output.mp4"
     engine_label = (body.renderer or _get_renderer_status()["defaultRenderer"]).upper()
     with JOBS_LOCK:
         JOB_CANCEL_EVENTS[job_id] = threading.Event()
@@ -818,11 +907,15 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
             if chosen_visual_mode in ("jizura", "hybrid"):
                 _ensure_jizura_project(pdir, proj_data)
 
+            ver_id, ver_num, ver_mp4, resolved_tag, auto_note = allocate_next_export_path(
+                pdir, proj_data, tag=body.versionTag
+            )
+
             node_bin = find_node(ROOT_DIR) or "node"
             cmd = [
                 node_bin, str(RENDER_SCRIPT), "video",
                 "--project", str(pdir),
-                "--out", str(out_mp4),
+                "--out", str(ver_mp4),
                 "--renderer", chosen_renderer,
                 "--visual-mode", chosen_visual_mode,
                 "--workers", str(chosen_workers),
@@ -907,26 +1000,40 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                         pct_str = line.split("Progress:")[1].strip().rstrip("%")
                         pct = int(pct_str)
                         active_tag = "SEEK2MP4" if "[SEEK2MP4]" in line else "Remotion"
-                        _set_job(job_id, stage="rendering", progress=min(92, max(10, int(10 + pct * 0.8))), message=f"[{active_tag}] Đang kết xuất khung hình ({pct}%)...")
+                        _set_job(job_id, stage="rendering", progress=min(92, max(10, int(10 + pct * 0.8))), message=f"[{active_tag} · {ver_id}] Đang kết xuất khung hình ({pct}%)...")
                     except ValueError:
                         pass
                 elif "[FFmpeg]" in line:
-                    _set_job(job_id, stage="muxing", progress=95, message="Đang ghép âm thanh chuẩn Studio (AAC 48kHz)...")
+                    _set_job(job_id, stage="muxing", progress=95, message=f"[{ver_id}] Đang ghép âm thanh chuẩn Studio (AAC 48kHz)...")
 
             ret = proc.wait()
             if _is_job_cancelled(job_id):
+                if ver_mp4.exists():
+                    ver_mp4.unlink(missing_ok=True)
                 _set_job(job_id, status="cancelled", stage="cancelled", error=None, message="Đã hủy xuất MP4 theo yêu cầu người dùng.")
                 return
-            if ret != 0 or not out_mp4.exists():
+            if ret != 0 or not ver_mp4.exists():
                 raise RuntimeError("Render failed: " + " | ".join(tail_lines[-4:]))
+
+            entry = finalize_export_version(
+                project_dir=pdir,
+                version_mp4=ver_mp4,
+                project_data=proj_data,
+                version_num=ver_num,
+                tag=resolved_tag,
+                note=str(body.versionNote or ""),
+                diff_summary=auto_note,
+                render_stats=render_stats,
+                make_active=True,
+            )
 
             if render_stats:
                 total_s = float(render_stats.get("totalWallMs", 0)) / 1000.0
                 fps_eff = render_stats.get("effectiveRenderFps", 0)
                 eng = str(render_stats.get("engine", chosen_renderer)).upper()
-                done_msg = f"Xuất MP4 hoàn tất qua {eng} trong {total_s:.1f}s ({fps_eff} fps)!"
+                done_msg = f"Đã lưu {entry['versionId']} ({entry['filename']}) qua {eng} trong {total_s:.1f}s ({fps_eff} fps)!"
             else:
-                done_msg = "Xuất MP4 hoàn tất!"
+                done_msg = f"Đã lưu {entry['versionId']} ({entry['filename']})!"
 
             _set_job(
                 job_id,
@@ -934,7 +1041,9 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 stage="done",
                 progress=100,
                 message=done_msg,
-                video_url=f"/api/projects/{project_id}/video",
+                version_id=entry["versionId"],
+                export_filename=entry["filename"],
+                video_url=f"/api/projects/{project_id}/versions/{entry['versionId']}/video",
                 render_stats=render_stats,
             )
         except Exception as exc:
@@ -982,7 +1091,12 @@ class MashupBuildBody(BaseModel):
 def create_mashup_endpoint(body: MashupBuildBody) -> dict[str, Any]:
     if len(body.tracks) < 2:
         raise HTTPException(status_code=400, detail="Cần ít nhất 2 bài hát để tạo mashup.")
-    pid = body.project_id or slugify_project_id(body.title or "mashup")
+    pid = resolve_clean_project_id(
+        body.title or "mashup",
+        projects_root=PROJECTS_DIR,
+        explicit_id=body.project_id,
+        create_new=(body.project_id is None),
+    )
     job_id = uuid.uuid4().hex[:10]
     with JOBS_LOCK:
         JOB_CANCEL_EVENTS[job_id] = threading.Event()

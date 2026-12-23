@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "khuc-hat-mung-sinh-nhat",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "khuc-hat-mung-sinh-nhat__v01__code3d-ts-60fps__20261222-0846.mp4",
+      "relPath": "exports/khuc-hat-mung-sinh-nhat__v01__code3d-ts-60fps__20261222-0846.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-22T08:46:54+00:00",
+      "tag": "",
+      "note": "Phiên bản gốc đã xuất trước khi bật quản lý phiên bản",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 12612356,
+      "sizeMB": 12.03,
+      "durationMs": 41200,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "macro-3d-vscode",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "jizura-karaoke-sweep",
+      "mood": "pop-kinetic",
+      "renderEngine": "",
+      "renderWallMs": null,
+      "projectId": "khuc-hat-mung-sinh-nhat"
+    }
+  ]
+}

@@ -243,3 +243,33 @@ export interface VerificationReport {
     is_english: boolean;
   }>;
 }
+
+export interface ExportVersionEntry {
+  versionId: string;
+  versionNumber: number;
+  filename: string;
+  relPath: string;
+  snapshotPath?: string;
+  createdAt: string;
+  tag: string;
+  note: string;
+  diffSummary: string;
+  sizeBytes: number;
+  sizeMB: number;
+  durationMs: number;
+  visualMode: string;
+  language: string;
+  fps: number;
+  preset: string;
+  aspect: string;
+  cameraMode: string;
+  entranceMode: string;
+  lyricStageMode: string;
+  mood: string;
+  renderEngine?: string;
+  renderWallMs?: number | null;
+  existsOnDisk?: boolean;
+  isActive?: boolean;
+  videoUrl?: string;
+}
+

@@ -11,6 +11,15 @@ from .packager import build_release_packages
 from .pipeline.foley_sfx import render_project_foley
 from .pipeline.orchestrator import run_analyze_pipeline
 from .runtime_env import collect_doctor_report, ensure_runtime_env, find_node
+from .versioning import (
+    activate_project_version,
+    allocate_next_export_path,
+    backfill_all_projects,
+    finalize_export_version,
+    list_project_versions,
+    register_external_render,
+    resolve_clean_project_id,
+)
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 ensure_runtime_env(ROOT_DIR)
@@ -40,6 +49,8 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--subframes", type=int, default=None, help="Camera shutter motion blur subframes for seek2mp4 (1, 2, 4, 8)")
     parser.add_argument("--no-composite-transforms", action="store_true", help="Disable seek2mp4 transform layer promotion for strict 3D DOM re-rasterization")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
+    parser.add_argument("--tag", default=None, help="Optional version tag label for exported MP4 (e.g. draft, final, tiktok, karaoke)")
+    parser.add_argument("--note", default="", help="Optional human-readable note stored in exports/manifest.json")
 
 
 def _append_fx_flags(cmd: list[str], args: argparse.Namespace, project_dir: Path) -> None:
@@ -91,9 +102,77 @@ def _append_fx_flags(cmd: list[str], args: argparse.Namespace, project_dir: Path
             cmd += ["--foley", str(foley_wav)]
 
 
-def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> None:
+def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespace) -> dict:
+    proj_path = project_dir / "project.json"
+    if not proj_path.exists():
+        return {"projectId": project_dir.name, "meta": {"title": project_dir.name, "language": "ts", "fps": 60}, "lines": []}
+    proj_data = json.loads(proj_path.read_text(encoding="utf-8"))
+    meta = proj_data.setdefault("meta", {})
+    fx_cfg = dict(meta.get("fxConfig") or {})
+    if getattr(args, "preset", None):
+        meta["preset"] = str(args.preset)
+    if getattr(args, "fps", None):
+        meta["fps"] = int(args.fps)
+        fx_cfg["targetFps"] = int(args.fps)
+    if getattr(args, "aspect", None):
+        meta["aspect"] = str(args.aspect)
+    if getattr(args, "visual_mode", None):
+        fx_cfg["visualMode"] = str(args.visual_mode)
+    if getattr(args, "mood", None):
+        fx_cfg["mood"] = str(args.mood)
+    if getattr(args, "seed", None) is not None:
+        fx_cfg["seed"] = int(args.seed)
+    if getattr(args, "camera_mode", None):
+        fx_cfg["cameraMode"] = str(args.camera_mode)
+    if getattr(args, "entrance", None):
+        fx_cfg["entranceMode"] = str(args.entrance)
+    if getattr(args, "lyric_stage", None):
+        fx_cfg["lyricStageMode"] = str(args.lyric_stage)
+    if getattr(args, "subframes", None) is not None:
+        fx_cfg["subframes"] = int(args.subframes)
+    if getattr(args, "no_line_numbers", False):
+        fx_cfg["showLineNumbers"] = False
+    if getattr(args, "no_interlude_bar", False):
+        fx_cfg["showInterludeBar"] = False
+    if getattr(args, "no_reflection", False):
+        fx_cfg["showReflection"] = False
+    if getattr(args, "mascot", False):
+        fx_cfg["mascot"] = True
+    if getattr(args, "lyric_pill", False):
+        fx_cfg["lyricPill"] = True
+    if getattr(args, "sfx", False):
+        fx_cfg["typingSfx"] = True
+    if getattr(args, "grain", False):
+        fx_cfg["filmGrain"] = True
+    if getattr(args, "no_grain", False):
+        fx_cfg["filmGrain"] = False
+    meta["fxConfig"] = fx_cfg
+    return proj_data
+
+
+def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> Path:
+    import tempfile
+
+    is_project_default = out_mp4.resolve() == (project_dir / "output.mp4").resolve()
     node_bin = find_node(ROOT_DIR) or "node"
-    cmd = [node_bin, str(RENDER_SCRIPT), "video", "--project", str(project_dir), "--out", str(out_mp4)]
+    render_target = out_mp4
+    version_ctx: tuple[int, str, str, dict] | None = None
+    tmp_stats_path: Path | None = None
+
+    if is_project_default:
+        eff_proj = _build_effective_project_snapshot(project_dir, args)
+        _vid, vnum, ver_mp4, resolved_tag, auto_note = allocate_next_export_path(
+            project_dir, eff_proj, tag=getattr(args, "tag", None)
+        )
+        render_target = ver_mp4
+        version_ctx = (vnum, resolved_tag, auto_note, eff_proj)
+        if not getattr(args, "stats_json", None):
+            fd, sp = tempfile.mkstemp(prefix="lcs_stats_", suffix=".json")
+            import os as _os
+            _os.close(fd)
+            tmp_stats_path = Path(sp)
+
+    cmd = [node_bin, str(RENDER_SCRIPT), "video", "--project", str(project_dir), "--out", str(render_target)]
     if getattr(args, "preset", None):
         cmd += ["--preset", args.preset]
     if getattr(args, "fps", None):
@@ -109,7 +188,38 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> N
     if getattr(args, "rebuild", False):
         cmd += ["--rebuild"]
     _append_fx_flags(cmd, args, project_dir)
-    subprocess.run(cmd, cwd=str(FRONTEND_DIR), check=True)
+    if tmp_stats_path is not None:
+        cmd += ["--stats-json", str(tmp_stats_path)]
+
+    try:
+        subprocess.run(cmd, cwd=str(FRONTEND_DIR), check=True)
+        render_stats = None
+        stats_file = Path(args.stats_json).resolve() if getattr(args, "stats_json", None) else tmp_stats_path
+        if stats_file and stats_file.is_file():
+            try:
+                render_stats = json.loads(stats_file.read_text(encoding="utf-8"))
+            except Exception:
+                render_stats = None
+        if version_ctx is not None:
+            vnum, resolved_tag, auto_note, eff_proj = version_ctx
+            entry = finalize_export_version(
+                project_dir=project_dir,
+                version_mp4=render_target,
+                project_data=eff_proj,
+                version_num=vnum,
+                tag=resolved_tag,
+                note=str(getattr(args, "note", "") or ""),
+                diff_summary=auto_note,
+                render_stats=render_stats,
+                make_active=True,
+            )
+            print(f"[Version] Saved {entry['versionId']}: {entry['filename']} -> active output.mp4")
+            return render_target
+        return out_mp4
+    finally:
+        if tmp_stats_path is not None and tmp_stats_path.exists():
+            tmp_stats_path.unlink(missing_ok=True)
+
 
 
 def main() -> None:
@@ -226,6 +336,27 @@ def main() -> None:
     p_msh.add_argument("--rebuild", action="store_true")
     p_msh.add_argument("--concurrency", type=int, default=4)
     _add_fx_cli_args(p_msh)
+
+    # versions
+    p_ver_cmd = sub.add_parser("versions", help="Manage versioned MP4 exports (v01, v02, v03...) for projects")
+    ver_sub = p_ver_cmd.add_subparsers(dest="versions_action", required=True)
+
+    p_vl = ver_sub.add_parser("list", help="List exported video versions for one or all projects")
+    p_vl.add_argument("project_id", nargs="?", default=None, help="Optional project ID or path")
+    p_vl.add_argument("--json", action="store_true", help="Print JSON output")
+
+    p_va = ver_sub.add_parser("activate", help="Point output.mp4 to an earlier exported version")
+    p_va.add_argument("project_id", help="Project ID or directory")
+    p_va.add_argument("version_id", help="Version ID (e.g. v01, v02)")
+    p_va.add_argument("--restore-config", action="store_true", help="Also restore project.json from that version snapshot")
+
+    p_vr = ver_sub.add_parser("register", help="Register an externally rendered MP4 (e.g. concat output) as the next version")
+    p_vr.add_argument("project_id", help="Project ID or directory")
+    p_vr.add_argument("mp4_path", help="Path to rendered MP4 file")
+    p_vr.add_argument("--tag", default=None, help="Optional tag label")
+    p_vr.add_argument("--note", default="", help="Optional note")
+
+    ver_sub.add_parser("backfill", help="Register existing output.mp4 files across all projects as v01")
 
     args = parser.parse_args()
 
@@ -467,8 +598,14 @@ def main() -> None:
             )
             for t in raw_tracks
         ]
-        pid = str(args.project_id or cfg.get("project_id") or "mashup-project")
         title = str(args.title or cfg.get("title") or "Mashup Lyrics Code")
+        explicit_pid = args.project_id or cfg.get("project_id")
+        pid = resolve_clean_project_id(
+            title,
+            projects_root=PROJECTS_DIR,
+            explicit_id=str(explicit_pid) if explicit_pid else None,
+            create_new=not bool(explicit_pid),
+        )
         artist = str(args.artist or cfg.get("artist") or "Lyrics Code Studio V4.1")
         target_bpm = float(args.target_bpm if args.target_bpm is not None else (cfg.get("target_bpm") or 132.0))
         xfade_beats = float(args.crossfade_beats if args.crossfade_beats is not None else (cfg.get("crossfade_beats") or 4.0))
@@ -516,9 +653,56 @@ def main() -> None:
             args.start = 0.0
             args.duration = None
             args.visual_mode = visual_mode
-            _run_render(args, pdir, out_mp4)
-            print(f"Rendered MP4: {out_mp4}")
+            rendered = _run_render(args, pdir, out_mp4)
+            print(f"Rendered MP4: {rendered}")
         return
+
+    if args.command == "versions":
+        def _resolve_proj_dir(raw_id: str) -> Path:
+            cand = Path(raw_id)
+            if cand.is_dir():
+                return cand.resolve()
+            return (PROJECTS_DIR / raw_id).resolve()
+
+        if args.versions_action == "backfill":
+            rows = backfill_all_projects(PROJECTS_DIR)
+            print(f"\n=== VERSION BACKFILL ({len(rows)} projects) ===")
+            for r in rows:
+                print(f"  [{r['status']:14s}] {r['projectId']} -> {r['activeVersion']} | {r['filename']}")
+            return
+
+        if args.versions_action == "list":
+            targets = [_resolve_proj_dir(args.project_id)] if args.project_id else sorted(
+                p for p in PROJECTS_DIR.iterdir() if p.is_dir() and (p / "project.json").exists()
+            )
+            payload = [list_project_versions(t) for t in targets]
+            if args.json:
+                print(json.dumps(payload[0] if args.project_id else payload, ensure_ascii=False, indent=2))
+                return
+            for info in payload:
+                print(f"\n=== {info['projectId']} ({info['versionCount']} version(s), active={info['activeVersion']}) ===")
+                if not info["versions"]:
+                    print("  (Chưa có video xuất nào)")
+                for v in info["versions"]:
+                    mark = "*ACTIVE*" if v["isActive"] else "        "
+                    desc = v.get("note") or v.get("diffSummary") or ""
+                    print(f"  {mark} {v['versionId']} | {v['sizeMB']:6.2f} MB | {v['createdAt']} | {v['filename']}")
+                    if desc:
+                        print(f"           -> {desc}")
+            return
+
+        if args.versions_action == "activate":
+            pdir = _resolve_proj_dir(args.project_id)
+            res = activate_project_version(pdir, args.version_id, restore_project_json=bool(args.restore_config))
+            print(f"Activated {res['activeVersion']} ({res['filename']}) for {res['projectId']} | restoredConfig={res['restoredConfig']}")
+            return
+
+        if args.versions_action == "register":
+            pdir = _resolve_proj_dir(args.project_id)
+            mp4_src = Path(args.mp4_path).resolve()
+            entry = register_external_render(pdir, mp4_src, tag=args.tag, note=args.note)
+            print(f"Registered {entry['versionId']}: {entry['filename']} ({entry['sizeMB']:.2f} MB) -> active output.mp4")
+            return
 
 
 if __name__ == "__main__":

@@ -19,3 +19,7 @@ projects/*/stems.json
 projects/*/source/*.json
 projects/*/output_60fps.mp4
 projects/anh-chi-la-nguoi-thay-the/master_audio.wav
+projects/*/exports/*.mp4
+projects/*/exports/.*.tmp
+projects/*/.*.tmp
+

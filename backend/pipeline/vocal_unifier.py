@@ -83,7 +83,7 @@ def _ensure_torch_compat_shims() -> None:
 
 def _resolve_seed_vc_dir(cache_dir: Path) -> Path:
     candidates = [
-        Path("/home/antigravity/vendor/seed-vc"),
+        Path.home() / "vendor" / "seed-vc",
         Path(__file__).resolve().parents[3] / "vendor" / "seed-vc",
         cache_dir / "seed_vc_repo",
     ]

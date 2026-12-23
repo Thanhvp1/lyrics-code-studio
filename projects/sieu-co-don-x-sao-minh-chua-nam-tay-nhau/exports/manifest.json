@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "sieu-co-don-x-sao-minh-chua-nam-tay-nhau",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "sieu-co-don-x-sao-minh-chua-nam-tay-nhau__v01__code3d-ts-60fps__20261222-2059.mp4",
+      "relPath": "exports/sieu-co-don-x-sao-minh-chua-nam-tay-nhau__v01__code3d-ts-60fps__20261222-2059.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-22T20:59:07+00:00",
+      "tag": "",
+      "note": "Phiên bản gốc đã xuất trước khi bật quản lý phiên bản",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 59222877,
+      "sizeMB": 56.48,
+      "durationMs": 284500,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "macro-3d-vscode",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "auto-dynamic",
+      "renderEngine": "",
+      "renderWallMs": null,
+      "projectId": "sieu-co-don-x-sao-minh-chua-nam-tay-nhau"
+    }
+  ]
+}
