@@ -1,0 +1,1053 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "lrclib",
+      "track_name": "Tàu Anh Qua Núi",
+      "artist_name": "Anh Thơ",
+      "line_count": 32,
+      "has_synced": true,
+      "duration_sec": 236.0,
+      "lrclib_id": 38359121
+    }
+  ],
+  "queries_used": [
+    "Tàu Anh Qua Núi Anh Thơ"
+  ],
+  "sources_queried": [
+    "lrclib",
+    "whisper-medium",
+    "whisper-large-v3-turbo",
+    "stable-ts"
+  ],
+  "overall_confidence": 96.5,
+  "verified_line_count": 16,
+  "total_line_count": 16,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 360,
+      "end_ms": 3360,
+      "text": "Ngày hôm nay thênh thang con đường lớn",
+      "raw_asr_text": "Ngày hôm nay thênh thang con đường lớn",
+      "words": [
+        {
+          "word": "Ngày",
+          "start_ms": 360,
+          "end_ms": 560,
+          "confidence": 0.437
+        },
+        {
+          "word": "hôm",
+          "start_ms": 560,
+          "end_ms": 940,
+          "confidence": 0.988
+        },
+        {
+          "word": "nay",
+          "start_ms": 940,
+          "end_ms": 1360,
+          "confidence": 0.996
+        },
+        {
+          "word": "thênh",
+          "start_ms": 1360,
+          "end_ms": 1700,
+          "confidence": 0.165
+        },
+        {
+          "word": "thang",
+          "start_ms": 1700,
+          "end_ms": 1940,
+          "confidence": 0.004
+        },
+        {
+          "word": "con",
+          "start_ms": 1940,
+          "end_ms": 2220,
+          "confidence": 0.97
+        },
+        {
+          "word": "đường",
+          "start_ms": 2220,
+          "end_ms": 2560,
+          "confidence": 0.954
+        },
+        {
+          "word": "lớn",
+          "start_ms": 2560,
+          "end_ms": 3360,
+          "confidence": 0.536
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 3360,
+      "end_ms": 6240,
+      "text": "Tàu anh đi trong yêu thương chào đón",
+      "raw_asr_text": "Tàu anh đi trong yêu thương chào đón",
+      "words": [
+        {
+          "word": "Tàu",
+          "start_ms": 3360,
+          "end_ms": 3780,
+          "confidence": 0.523
+        },
+        {
+          "word": "anh",
+          "start_ms": 3780,
+          "end_ms": 4080,
+          "confidence": 0.79
+        },
+        {
+          "word": "đi",
+          "start_ms": 4080,
+          "end_ms": 4520,
+          "confidence": 0.988
+        },
+        {
+          "word": "trong",
+          "start_ms": 4520,
+          "end_ms": 4820,
+          "confidence": 0.155
+        },
+        {
+          "word": "yêu",
+          "start_ms": 4820,
+          "end_ms": 5000,
+          "confidence": 0.986
+        },
+        {
+          "word": "thương",
+          "start_ms": 5000,
+          "end_ms": 5440,
+          "confidence": 0.331
+        },
+        {
+          "word": "chào",
+          "start_ms": 5440,
+          "end_ms": 5840,
+          "confidence": 0.613
+        },
+        {
+          "word": "đón",
+          "start_ms": 5840,
+          "end_ms": 6240,
+          "confidence": 0.515
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 6710,
+      "end_ms": 9480,
+      "text": "Tha thiết bao niềm vui, theo bánh con tàu đi",
+      "raw_asr_text": "Tha thiết bao niềm vui, theo bánh con tàu đi",
+      "words": [
+        {
+          "word": "Tha",
+          "start_ms": 6710,
+          "end_ms": 6820,
+          "confidence": 0.453
+        },
+        {
+          "word": "thiết",
+          "start_ms": 6820,
+          "end_ms": 7020,
+          "confidence": 0.244
+        },
+        {
+          "word": "bao",
+          "start_ms": 7020,
+          "end_ms": 7220,
+          "confidence": 0.075
+        },
+        {
+          "word": "niềm",
+          "start_ms": 7220,
+          "end_ms": 7460,
+          "confidence": 0.917
+        },
+        {
+          "word": "vui,",
+          "start_ms": 7460,
+          "end_ms": 8080,
+          "confidence": 0.551
+        },
+        {
+          "word": "theo",
+          "start_ms": 8300,
+          "end_ms": 8500,
+          "confidence": 0.016
+        },
+        {
+          "word": "bánh",
+          "start_ms": 8500,
+          "end_ms": 8600,
+          "confidence": 0.739
+        },
+        {
+          "word": "con",
+          "start_ms": 8600,
+          "end_ms": 8800,
+          "confidence": 0.969
+        },
+        {
+          "word": "tàu",
+          "start_ms": 8800,
+          "end_ms": 9120,
+          "confidence": 0.39
+        },
+        {
+          "word": "đi",
+          "start_ms": 9120,
+          "end_ms": 9480,
+          "confidence": 0.995
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 9960,
+      "end_ms": 14180,
+      "text": "Là thương nhau, em bắc cầu cho tàu anh tới",
+      "raw_asr_text": "Là thương nhau, em bắc cầu cho tàu anh tới",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 9960,
+          "end_ms": 10035,
+          "confidence": 0.311
+        },
+        {
+          "word": "thương",
+          "start_ms": 10035,
+          "end_ms": 10440,
+          "confidence": 0.331
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 10440,
+          "end_ms": 11120,
+          "confidence": 0.576
+        },
+        {
+          "word": "em",
+          "start_ms": 11720,
+          "end_ms": 12000,
+          "confidence": 0.808
+        },
+        {
+          "word": "bắc",
+          "start_ms": 12000,
+          "end_ms": 12240,
+          "confidence": 0.495
+        },
+        {
+          "word": "cầu",
+          "start_ms": 12240,
+          "end_ms": 12540,
+          "confidence": 0.595
+        },
+        {
+          "word": "cho",
+          "start_ms": 12540,
+          "end_ms": 12960,
+          "confidence": 0.953
+        },
+        {
+          "word": "tàu",
+          "start_ms": 12960,
+          "end_ms": 13480,
+          "confidence": 0.502
+        },
+        {
+          "word": "anh",
+          "start_ms": 13480,
+          "end_ms": 13720,
+          "confidence": 0.99
+        },
+        {
+          "word": "tới",
+          "start_ms": 13720,
+          "end_ms": 14180,
+          "confidence": 0.016
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 14640,
+      "end_ms": 19000,
+      "text": "Là yêu nhau, mấy suối ta cũng lội",
+      "raw_asr_text": "Là yêu nhau, mấy suối ta cũng lội",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 14640,
+          "end_ms": 14800,
+          "confidence": 0.633
+        },
+        {
+          "word": "yêu",
+          "start_ms": 14800,
+          "end_ms": 15180,
+          "confidence": 0.811
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 15180,
+          "end_ms": 15860,
+          "confidence": 0.836
+        },
+        {
+          "word": "mấy",
+          "start_ms": 16760,
+          "end_ms": 16980,
+          "confidence": 0.236
+        },
+        {
+          "word": "suối",
+          "start_ms": 16980,
+          "end_ms": 17580,
+          "confidence": 0.441
+        },
+        {
+          "word": "ta",
+          "start_ms": 17580,
+          "end_ms": 17860,
+          "confidence": 0.033
+        },
+        {
+          "word": "cũng",
+          "start_ms": 17860,
+          "end_ms": 18320,
+          "confidence": 0.005
+        },
+        {
+          "word": "lội",
+          "start_ms": 18320,
+          "end_ms": 19000,
+          "confidence": 0.353
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 19380,
+      "end_ms": 23820,
+      "text": "Là yêu nhau, mấy núi ta cũng trèo",
+      "raw_asr_text": "Là yêu nhau, mấy núi ta cũng trèo",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 19380,
+          "end_ms": 19560,
+          "confidence": 0.935
+        },
+        {
+          "word": "yêu",
+          "start_ms": 19560,
+          "end_ms": 20160,
+          "confidence": 0.987
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 20160,
+          "end_ms": 20840,
+          "confidence": 0.029
+        },
+        {
+          "word": "mấy",
+          "start_ms": 21260,
+          "end_ms": 21820,
+          "confidence": 0.164
+        },
+        {
+          "word": "núi",
+          "start_ms": 21820,
+          "end_ms": 22400,
+          "confidence": 0.506
+        },
+        {
+          "word": "ta",
+          "start_ms": 22400,
+          "end_ms": 22680,
+          "confidence": 0.0
+        },
+        {
+          "word": "cũng",
+          "start_ms": 22680,
+          "end_ms": 23140,
+          "confidence": 0.11
+        },
+        {
+          "word": "trèo",
+          "start_ms": 23140,
+          "end_ms": 23820,
+          "confidence": 0.208
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 25680,
+      "end_ms": 28680,
+      "text": "Con tàu Việt Nam đi suốt bốn mùa xuân",
+      "raw_asr_text": "Con tàu Việt Nam đi suốt bốn mùa xuân",
+      "words": [
+        {
+          "word": "Con",
+          "start_ms": 25680,
+          "end_ms": 25740,
+          "confidence": 0.102
+        },
+        {
+          "word": "tàu",
+          "start_ms": 25740,
+          "end_ms": 26280,
+          "confidence": 0.259
+        },
+        {
+          "word": "Việt",
+          "start_ms": 26280,
+          "end_ms": 26460,
+          "confidence": 0.938
+        },
+        {
+          "word": "Nam",
+          "start_ms": 26460,
+          "end_ms": 26920,
+          "confidence": 0.984
+        },
+        {
+          "word": "đi",
+          "start_ms": 26920,
+          "end_ms": 27200,
+          "confidence": 0.45
+        },
+        {
+          "word": "suốt",
+          "start_ms": 27200,
+          "end_ms": 27600,
+          "confidence": 0.625
+        },
+        {
+          "word": "bốn",
+          "start_ms": 27600,
+          "end_ms": 27840,
+          "confidence": 0.244
+        },
+        {
+          "word": "mùa",
+          "start_ms": 27840,
+          "end_ms": 28320,
+          "confidence": 0.724
+        },
+        {
+          "word": "xuân",
+          "start_ms": 28320,
+          "end_ms": 28680,
+          "confidence": 0.877
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 28960,
+      "end_ms": 32040,
+      "text": "Qua đèo Hải Vân mây bay đỉnh núi",
+      "raw_asr_text": "Qua đèo Hải Vân mây bay đỉnh núi",
+      "words": [
+        {
+          "word": "Qua",
+          "start_ms": 28960,
+          "end_ms": 29100,
+          "confidence": 0.615
+        },
+        {
+          "word": "đèo",
+          "start_ms": 29100,
+          "end_ms": 29420,
+          "confidence": 0.818
+        },
+        {
+          "word": "Hải",
+          "start_ms": 29420,
+          "end_ms": 29720,
+          "confidence": 0.213
+        },
+        {
+          "word": "Vân",
+          "start_ms": 29720,
+          "end_ms": 30120,
+          "confidence": 0.076
+        },
+        {
+          "word": "mây",
+          "start_ms": 30120,
+          "end_ms": 30400,
+          "confidence": 0.041
+        },
+        {
+          "word": "bay",
+          "start_ms": 30400,
+          "end_ms": 30620,
+          "confidence": 0.578
+        },
+        {
+          "word": "đỉnh",
+          "start_ms": 30620,
+          "end_ms": 31320,
+          "confidence": 0.462
+        },
+        {
+          "word": "núi",
+          "start_ms": 31320,
+          "end_ms": 32040,
+          "confidence": 0.536
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 32380,
+      "end_ms": 35000,
+      "text": "Nhớ thương nhau, em chờ anh tới",
+      "raw_asr_text": "Nhớ thương nhau, em chờ anh tới",
+      "words": [
+        {
+          "word": "Nhớ",
+          "start_ms": 32380,
+          "end_ms": 32680,
+          "confidence": 0.604
+        },
+        {
+          "word": "thương",
+          "start_ms": 32680,
+          "end_ms": 32980,
+          "confidence": 0.33
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 32980,
+          "end_ms": 33680,
+          "confidence": 0.604
+        },
+        {
+          "word": "em",
+          "start_ms": 33680,
+          "end_ms": 33880,
+          "confidence": 0.966
+        },
+        {
+          "word": "chờ",
+          "start_ms": 33880,
+          "end_ms": 34340,
+          "confidence": 0.887
+        },
+        {
+          "word": "anh",
+          "start_ms": 34340,
+          "end_ms": 34540,
+          "confidence": 0.986
+        },
+        {
+          "word": "tới",
+          "start_ms": 34540,
+          "end_ms": 35000,
+          "confidence": 0.001
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 35480,
+      "end_ms": 40100,
+      "text": "Là tàu anh đi vượt qua núi cao",
+      "raw_asr_text": "Là tàu anh đi vượt qua núi cao",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 35480,
+          "end_ms": 35660,
+          "confidence": 0.447
+        },
+        {
+          "word": "tàu",
+          "start_ms": 35660,
+          "end_ms": 36040,
+          "confidence": 0.492
+        },
+        {
+          "word": "anh",
+          "start_ms": 36040,
+          "end_ms": 36260,
+          "confidence": 0.904
+        },
+        {
+          "word": "đi",
+          "start_ms": 36260,
+          "end_ms": 36780,
+          "confidence": 0.994
+        },
+        {
+          "word": "vượt",
+          "start_ms": 36780,
+          "end_ms": 37460,
+          "confidence": 0.398
+        },
+        {
+          "word": "qua",
+          "start_ms": 38880,
+          "end_ms": 39040,
+          "confidence": 0.09
+        },
+        {
+          "word": "núi",
+          "start_ms": 39040,
+          "end_ms": 39420,
+          "confidence": 0.901
+        },
+        {
+          "word": "cao",
+          "start_ms": 39420,
+          "end_ms": 40100,
+          "confidence": 0.943
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 41820,
+      "end_ms": 44800,
+      "text": "Trời quê hương trong xanh như lời hát",
+      "raw_asr_text": "Trời quê hương trong xanh như lời hát",
+      "words": [
+        {
+          "word": "Trời",
+          "start_ms": 41820,
+          "end_ms": 42180,
+          "confidence": 0.847
+        },
+        {
+          "word": "quê",
+          "start_ms": 42180,
+          "end_ms": 42480,
+          "confidence": 0.167
+        },
+        {
+          "word": "hương",
+          "start_ms": 42480,
+          "end_ms": 42920,
+          "confidence": 0.961
+        },
+        {
+          "word": "trong",
+          "start_ms": 42920,
+          "end_ms": 43220,
+          "confidence": 0.102
+        },
+        {
+          "word": "xanh",
+          "start_ms": 43220,
+          "end_ms": 43560,
+          "confidence": 0.779
+        },
+        {
+          "word": "như",
+          "start_ms": 43560,
+          "end_ms": 43820,
+          "confidence": 0.926
+        },
+        {
+          "word": "lời",
+          "start_ms": 43820,
+          "end_ms": 44140,
+          "confidence": 0.965
+        },
+        {
+          "word": "hát",
+          "start_ms": 44140,
+          "end_ms": 44800,
+          "confidence": 0.958
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 45180,
+      "end_ms": 47620,
+      "text": "Biển quê hương ru êm êm bờ cát",
+      "raw_asr_text": "Biển quê hương ru êm êm bờ cát",
+      "words": [
+        {
+          "word": "Biển",
+          "start_ms": 45180,
+          "end_ms": 45380,
+          "confidence": 0.076
+        },
+        {
+          "word": "quê",
+          "start_ms": 45380,
+          "end_ms": 45680,
+          "confidence": 0.005
+        },
+        {
+          "word": "hương",
+          "start_ms": 45680,
+          "end_ms": 46180,
+          "confidence": 0.9
+        },
+        {
+          "word": "ru",
+          "start_ms": 46180,
+          "end_ms": 46420,
+          "confidence": 0.007
+        },
+        {
+          "word": "êm",
+          "start_ms": 46420,
+          "end_ms": 46760,
+          "confidence": 0.62
+        },
+        {
+          "word": "êm",
+          "start_ms": 46760,
+          "end_ms": 47240,
+          "confidence": 0.62
+        },
+        {
+          "word": "bờ",
+          "start_ms": 47240,
+          "end_ms": 47520,
+          "confidence": 0.57
+        },
+        {
+          "word": "cát",
+          "start_ms": 47520,
+          "end_ms": 47620,
+          "confidence": 0.047
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 12,
+      "start_ms": 48320,
+      "end_ms": 51020,
+      "text": "Đưa chúng ta cùng đi, ra Bắc hay vào Nam",
+      "raw_asr_text": "Đưa chúng ta cùng đi, ra Bắc hay vào Nam",
+      "words": [
+        {
+          "word": "Đưa",
+          "start_ms": 48320,
+          "end_ms": 48400,
+          "confidence": 0.564
+        },
+        {
+          "word": "chúng",
+          "start_ms": 48400,
+          "end_ms": 48560,
+          "confidence": 0.946
+        },
+        {
+          "word": "ta",
+          "start_ms": 48560,
+          "end_ms": 48840,
+          "confidence": 0.0
+        },
+        {
+          "word": "cùng",
+          "start_ms": 48840,
+          "end_ms": 49000,
+          "confidence": 0.325
+        },
+        {
+          "word": "đi,",
+          "start_ms": 49000,
+          "end_ms": 49680,
+          "confidence": 0.55
+        },
+        {
+          "word": "ra",
+          "start_ms": 49880,
+          "end_ms": 49980,
+          "confidence": 0.114
+        },
+        {
+          "word": "Bắc",
+          "start_ms": 49980,
+          "end_ms": 50200,
+          "confidence": 0.394
+        },
+        {
+          "word": "hay",
+          "start_ms": 50240,
+          "end_ms": 50400,
+          "confidence": 0.1
+        },
+        {
+          "word": "vào",
+          "start_ms": 50400,
+          "end_ms": 50620,
+          "confidence": 0.949
+        },
+        {
+          "word": "Nam",
+          "start_ms": 50620,
+          "end_ms": 51020,
+          "confidence": 0.247
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 13,
+      "start_ms": 51340,
+      "end_ms": 55820,
+      "text": "Là thương nhau, em bắc cầu cho tàu anh tới",
+      "raw_asr_text": "Là thương nhau, em bắc cầu cho tàu anh tới",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 51340,
+          "end_ms": 51560,
+          "confidence": 0.322
+        },
+        {
+          "word": "thương",
+          "start_ms": 51560,
+          "end_ms": 52060,
+          "confidence": 0.33
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 52060,
+          "end_ms": 52740,
+          "confidence": 0.589
+        },
+        {
+          "word": "em",
+          "start_ms": 53320,
+          "end_ms": 53600,
+          "confidence": 0.918
+        },
+        {
+          "word": "bắc",
+          "start_ms": 53600,
+          "end_ms": 53840,
+          "confidence": 0.511
+        },
+        {
+          "word": "cầu",
+          "start_ms": 53860,
+          "end_ms": 54120,
+          "confidence": 0.625
+        },
+        {
+          "word": "cho",
+          "start_ms": 54120,
+          "end_ms": 54540,
+          "confidence": 0.933
+        },
+        {
+          "word": "tàu",
+          "start_ms": 54540,
+          "end_ms": 55100,
+          "confidence": 0.272
+        },
+        {
+          "word": "anh",
+          "start_ms": 55100,
+          "end_ms": 55320,
+          "confidence": 0.943
+        },
+        {
+          "word": "tới",
+          "start_ms": 55320,
+          "end_ms": 55820,
+          "confidence": 0.038
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 14,
+      "start_ms": 56160,
+      "end_ms": 60600,
+      "text": "Là yêu nhau, mấy suối ta cũng lội",
+      "raw_asr_text": "Là yêu nhau, mấy suối ta cũng lội",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 56160,
+          "end_ms": 56400,
+          "confidence": 0.797
+        },
+        {
+          "word": "yêu",
+          "start_ms": 56400,
+          "end_ms": 56800,
+          "confidence": 0.5
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 56800,
+          "end_ms": 57480,
+          "confidence": 0.83
+        },
+        {
+          "word": "mấy",
+          "start_ms": 58300,
+          "end_ms": 58560,
+          "confidence": 0.353
+        },
+        {
+          "word": "suối",
+          "start_ms": 58560,
+          "end_ms": 59200,
+          "confidence": 0.302
+        },
+        {
+          "word": "ta",
+          "start_ms": 59200,
+          "end_ms": 59460,
+          "confidence": 0.01
+        },
+        {
+          "word": "cũng",
+          "start_ms": 59460,
+          "end_ms": 59920,
+          "confidence": 0.211
+        },
+        {
+          "word": "lội",
+          "start_ms": 59920,
+          "end_ms": 60600,
+          "confidence": 0.389
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    },
+    {
+      "index": 15,
+      "start_ms": 60820,
+      "end_ms": 65460,
+      "text": "Là yêu nhau, mấy núi ta cũng trèo",
+      "raw_asr_text": "Là yêu nhau, mấy núi ta cũng trèo",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 60820,
+          "end_ms": 61140,
+          "confidence": 0.946
+        },
+        {
+          "word": "yêu",
+          "start_ms": 61140,
+          "end_ms": 61700,
+          "confidence": 0.987
+        },
+        {
+          "word": "nhau,",
+          "start_ms": 61700,
+          "end_ms": 62380,
+          "confidence": 0.99
+        },
+        {
+          "word": "mấy",
+          "start_ms": 63240,
+          "end_ms": 63400,
+          "confidence": 0.995
+        },
+        {
+          "word": "núi",
+          "start_ms": 63400,
+          "end_ms": 63960,
+          "confidence": 0.5
+        },
+        {
+          "word": "ta",
+          "start_ms": 63960,
+          "end_ms": 64260,
+          "confidence": 0.633
+        },
+        {
+          "word": "cũng",
+          "start_ms": 64260,
+          "end_ms": 64780,
+          "confidence": 0.962
+        },
+        {
+          "word": "trèo",
+          "start_ms": 64780,
+          "end_ms": 65460,
+          "confidence": 0.008
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 96.0,
+      "matched_track": "Tàu Anh Qua Núi — Anh Thơ (LRCLIB #38359121 + Whisper verified)",
+      "is_english": false
+    }
+  ]
+}

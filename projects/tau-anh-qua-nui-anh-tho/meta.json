@@ -1,0 +1,21 @@
+{
+  "source": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A312766347",
+  "is_url": true,
+  "title": "Tàu Anh Qua Núi — Anh Thơ",
+  "artist": "Anh Thơ (Sáng tác: Phan Lạc Hoa)",
+  "track": "Tàu Anh Qua Núi",
+  "description": "Đoạn cao trào & điệp khúc (Tàu Anh Qua Núi - Anh Thơ, sáng tác Phan Lạc Hoa)",
+  "hashtags": [
+    "tauanhquanui",
+    "anhtho",
+    "phanlachoa",
+    "nhaccachmang"
+  ],
+  "duration_ms": 70700,
+  "master_audio_path": "master_audio.wav",
+  "analysis_16k_path": "analysis_16k.wav",
+  "audio_sha256": "11de551952b83566a9bdfd07481b5f87b12a4d1be58edfc5c52216291b77c279",
+  "embedded_subtitles": [],
+  "source_url": "https://soundcloud.com/long-le-duc-891840005/tau-anh-qua-nui-anh-tho-flac",
+  "uploader": "Long Le Duc"
+}

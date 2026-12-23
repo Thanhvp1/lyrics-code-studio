@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "tau-anh-qua-nui-anh-tho",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "tau-anh-qua-nui-anh-tho__v01__code3d-ts-60fps__anh-tho-diep-khuc__20261223-1800.mp4",
+      "relPath": "exports/tau-anh-qua-nui-anh-tho__v01__code3d-ts-60fps__anh-tho-diep-khuc__20261223-1800.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-23T18:03:31+00:00",
+      "tag": "anh-tho-diep-khuc",
+      "note": "Bản v01: Tàu Anh Qua Núi (Anh Thơ) — cao trào & điệp khúc 1080x1920 60fps",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 17214682,
+      "sizeMB": 16.42,
+      "durationMs": 70700,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "macro-3d-vscode",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "auto-dynamic",
+      "renderEngine": "seek2mp4",
+      "renderWallMs": 172877,
+      "projectId": "tau-anh-qua-nui-anh-tho"
+    }
+  ]
+}
