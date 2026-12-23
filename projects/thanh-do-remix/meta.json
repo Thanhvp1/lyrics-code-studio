@@ -1,0 +1,16 @@
+{
+  "source": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2459436102",
+  "is_url": true,
+  "title": "THÀNH ĐÔ - TUẤN SIÊU REMIX FT MINZ HIEU (CHÍNH CHỦ)",
+  "artist": "",
+  "track": "THÀNH ĐÔ - TUẤN SIÊU REMIX FT MINZ HIEU (CHÍNH CHỦ)",
+  "description": "",
+  "hashtags": [],
+  "duration_ms": 285071,
+  "master_audio_path": "/home/antigravity/lyrics-code-studio/projects/thanh-do-remix/master_audio.wav",
+  "analysis_16k_path": "projects/thanh-do-remix/analysis_16k.wav",
+  "audio_sha256": "72869fbd6ca2b7a0abf42680f235e18dc06f9d3a5fb60bdb8886aaee7437dae1",
+  "embedded_subtitles": [],
+  "source_url": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2459436102",
+  "uploader": "Tuan Sieu"
+}
