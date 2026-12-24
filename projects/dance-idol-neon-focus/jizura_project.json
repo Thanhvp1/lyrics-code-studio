@@ -2266,12 +2266,17 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.28,
-      "bgBokeh": 0.26,
+      "subjectSpotlight": 0.18,
+      "bgBokeh": 0.16,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
-      "danceCutMode": "highlight"
+      "danceCutMode": "highlight",
+      "motionBlur": 0.55,
+      "cameraPunch": 0.72,
+      "danceTextMode": "off",
+      "slowMoEmphasis": 0.88,
+      "slowMoLetterbox": true
     }
   },
   "enabled": {

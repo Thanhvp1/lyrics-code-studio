@@ -47,6 +47,8 @@ _DIFF_FX_KEYS = (
     "motionBlur",
     "cameraPunch",
     "danceTextMode",
+    "slowMoEmphasis",
+    "slowMoLetterbox",
 )
 
 
@@ -194,6 +196,8 @@ def _extract_spec_dict(project_data: dict[str, Any]) -> dict[str, Any]:
         "motionBlur": round(float(fx.get("motionBlur", 0.0) if fx.get("motionBlur") is not None else 0.0), 2),
         "cameraPunch": round(float(fx.get("cameraPunch", 0.55) if fx.get("cameraPunch") is not None else 0.55), 2),
         "danceTextMode": str(fx.get("danceTextMode") or ("off" if fx.get("danceFxPreset") == "kinetic-motion-pro" and not fx.get("textBehindSubject", True) else "behind")),
+        "slowMoEmphasis": round(float(fx.get("slowMoEmphasis", 0.85 if fx.get("danceFxPreset") == "kinetic-motion-pro" else 0.65) if fx.get("slowMoEmphasis") is not None else (0.85 if fx.get("danceFxPreset") == "kinetic-motion-pro" else 0.65)), 2),
+        "slowMoLetterbox": bool(fx.get("slowMoLetterbox", fx.get("danceFxPreset") == "kinetic-motion-pro")),
     }
 
 
@@ -284,6 +288,10 @@ def compute_project_diff_summary(
                 tags.append("mblur")
             elif key == "cameraPunch":
                 tags.append("cam-punch")
+            elif key == "slowMoEmphasis":
+                tags.append("slowmo-focus")
+            elif key == "slowMoLetterbox":
+                tags.append("letterbox" if c_spec[key] else "no-letterbox")
 
     line_diffs = _count_line_diffs(prev_proj.get("lines") or [], cur_proj.get("lines") or [])
     if line_diffs > 0:

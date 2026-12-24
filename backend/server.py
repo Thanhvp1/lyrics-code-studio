@@ -880,6 +880,8 @@ class RenderBody(BaseModel):
     motionBlur: float | None = None
     cameraPunch: float | None = None
     danceTextMode: str | None = None
+    slowMoEmphasis: float | None = None
+    slowMoLetterbox: bool | None = None
     versionTag: str | None = None
     versionNote: str = ""
 
@@ -949,6 +951,8 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "motionBlur",
                 "cameraPunch",
                 "danceTextMode",
+                "slowMoEmphasis",
+                "slowMoLetterbox",
             ):
                 val = getattr(body, field)
                 if val is not None:

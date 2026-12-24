@@ -74,6 +74,9 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--motion-blur", type=float, default=None, help="Directional shutter motion blur intensity (0.0-1.0)")
     parser.add_argument("--camera-punch", type=float, default=None, help="Kick micro-punch, Dolly-In, and 3-DOF gimbal intensity (0.0-1.0)")
     parser.add_argument("--dance-text", choices=list(DANCE_TEXT_MODES), default=None, help="Dance text overlay mode (off|minimal|behind)")
+    parser.add_argument("--slowmo-emphasis", type=float, default=None, help="Bullet-Time slow-mo focus pull emphasis intensity (0.0-1.0)")
+    parser.add_argument("--slowmo-letterbox", action="store_true", help="Enable animated 2.39:1 cinema letterbox bars during slow-motion")
+    parser.add_argument("--no-slowmo-letterbox", action="store_true", help="Disable animated cinema letterbox bars during slow-motion")
     parser.add_argument("--music-source", default=None, help="Optional music track path/URL for dance edit audio")
     parser.add_argument("--reuse-silent", type=str, default=None, help="Reuse a pre-rendered silent overlay MP4")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
@@ -247,6 +250,12 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
             fx_cfg["textBehindSubject"] = False
         elif not getattr(args, "no_text_behind_subject", False):
             fx_cfg["textBehindSubject"] = True
+    if getattr(args, "slowmo_emphasis", None) is not None:
+        fx_cfg["slowMoEmphasis"] = float(args.slowmo_emphasis)
+    if getattr(args, "slowmo_letterbox", False):
+        fx_cfg["slowMoLetterbox"] = True
+    if getattr(args, "no_slowmo_letterbox", False):
+        fx_cfg["slowMoLetterbox"] = False
     meta["fxConfig"] = fx_cfg
     return proj_data
 

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "projectId": "dance-idol-neon-focus",
-  "activeVersion": "v03",
-  "latestVersion": "v03",
+  "activeVersion": "v04",
+  "latestVersion": "v04",
   "versions": [
     {
       "versionId": "v01",
@@ -80,6 +80,32 @@
       "mood": "glitch-cyber",
       "renderEngine": "dance-2.5d-opencv",
       "renderWallMs": 395809,
+      "projectId": "dance-idol-neon-focus"
+    },
+    {
+      "versionId": "v04",
+      "versionNumber": 4,
+      "filename": "dance-idol-neon-focus__v04__dance-kinetic-motion-pro-60fps__bullet-time-v4__20261224-0553.mp4",
+      "relPath": "exports/dance-idol-neon-focus__v04__dance-kinetic-motion-pro-60fps__bullet-time-v4__20261224-0553.mp4",
+      "snapshotPath": "exports/snapshots/v04_project.json",
+      "createdAt": "2026-12-24T05:59:30+00:00",
+      "tag": "bullet-time-v4",
+      "note": "Bullet-Time Focus Pull v04: 6 pha Hero Slow-Mo 0.31x + Bokeh f/1.2 tối nền + Dolly-In bảo vệ đỉnh đầu + Optical Hair-Light + Cinema Letterbox",
+      "diffSummary": "Chế độ: jizura → code3d · Đổi cameraPunch: 0.68 → 0.72 · Đổi slowMoEmphasis: 0.85 → 0.88",
+      "sizeBytes": 42300936,
+      "sizeMB": 40.34,
+      "durationMs": 68638,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "jizura-kinetic-hybrid",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "glitch-cyber",
+      "renderEngine": "dance-2.5d-opencv",
+      "renderWallMs": 383679,
       "projectId": "dance-idol-neon-focus"
     }
   ]

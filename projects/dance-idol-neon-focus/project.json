@@ -54,15 +54,17 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.28,
-      "bgBokeh": 0.26,
+      "subjectSpotlight": 0.18,
+      "bgBokeh": 0.16,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
       "danceCutMode": "highlight",
       "motionBlur": 0.55,
-      "cameraPunch": 0.68,
-      "danceTextMode": "off"
+      "cameraPunch": 0.72,
+      "danceTextMode": "off",
+      "slowMoEmphasis": 0.88,
+      "slowMoLetterbox": true
     },
     "hasSourceVideo": true,
     "sourceVideoFile": "source_video.mp4",
@@ -82,64 +84,52 @@
     ],
     "velocityWindows": [
       {
-        "center_sec": 33.2,
-        "half_width_sec": 0.68,
-        "min_speed": 0.44,
-        "pre_boost": 1.3
+        "center_sec": 33.38,
+        "half_width_sec": 0.7,
+        "plateau_sec": 0.24,
+        "min_speed": 0.29,
+        "pre_boost": 1.46,
+        "post_boost": 1.26
       },
       {
-        "center_sec": 37.2,
-        "half_width_sec": 0.62,
-        "min_speed": 0.48,
-        "pre_boost": 1.28
+        "center_sec": 43.38,
+        "half_width_sec": 0.75,
+        "plateau_sec": 0.26,
+        "min_speed": 0.29,
+        "pre_boost": 1.48,
+        "post_boost": 1.28
       },
       {
-        "center_sec": 43.4,
-        "half_width_sec": 0.72,
-        "min_speed": 0.44,
-        "pre_boost": 1.3
-      },
-      {
-        "center_sec": 49.4,
-        "half_width_sec": 0.64,
-        "min_speed": 0.48,
-        "pre_boost": 1.28
-      },
-      {
-        "center_sec": 55.6,
+        "center_sec": 55.45,
         "half_width_sec": 0.85,
-        "min_speed": 0.42,
-        "pre_boost": 1.32
+        "plateau_sec": 0.34,
+        "min_speed": 0.28,
+        "pre_boost": 1.5,
+        "post_boost": 1.3
       },
       {
-        "center_sec": 60.2,
-        "half_width_sec": 0.62,
-        "min_speed": 0.48,
-        "pre_boost": 1.28
+        "center_sec": 89.62,
+        "half_width_sec": 0.76,
+        "plateau_sec": 0.28,
+        "min_speed": 0.29,
+        "pre_boost": 1.48,
+        "post_boost": 1.28
       },
       {
-        "center_sec": 86.8,
-        "half_width_sec": 0.68,
-        "min_speed": 0.45,
-        "pre_boost": 1.3
+        "center_sec": 105.78,
+        "half_width_sec": 0.75,
+        "plateau_sec": 0.26,
+        "min_speed": 0.29,
+        "pre_boost": 1.48,
+        "post_boost": 1.28
       },
       {
-        "center_sec": 93.4,
-        "half_width_sec": 0.7,
-        "min_speed": 0.45,
-        "pre_boost": 1.3
-      },
-      {
-        "center_sec": 105.6,
-        "half_width_sec": 0.7,
-        "min_speed": 0.45,
-        "pre_boost": 1.3
-      },
-      {
-        "center_sec": 114.0,
-        "half_width_sec": 0.88,
-        "min_speed": 0.42,
-        "pre_boost": 1.32
+        "center_sec": 113.82,
+        "half_width_sec": 0.86,
+        "plateau_sec": 0.36,
+        "min_speed": 0.28,
+        "pre_boost": 1.5,
+        "post_boost": 1.3
       }
     ]
   },
@@ -8325,15 +8315,17 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.28,
-      "bgBokeh": 0.26,
+      "subjectSpotlight": 0.18,
+      "bgBokeh": 0.16,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
       "danceCutMode": "highlight",
       "motionBlur": 0.55,
-      "cameraPunch": 0.68,
-      "danceTextMode": "off"
+      "cameraPunch": 0.72,
+      "danceTextMode": "off",
+      "slowMoEmphasis": 0.88,
+      "slowMoLetterbox": true
     },
     "lineChoreo": [
       {

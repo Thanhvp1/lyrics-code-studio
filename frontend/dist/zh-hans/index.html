@@ -62759,6 +62759,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     motionBlur: 0.55,
     cameraPunch: 0.68,
     danceTextMode: 'off',
+    slowMoEmphasis: 0.85,
+    slowMoLetterbox: true,
     bgVideoEl: null,
     bgFgCanvas: null,
     bgFgCtx: null,
@@ -62785,7 +62787,7 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     ['behind', 'JIZURA Kinetic sau lưng'],
   ];
   const SLOWMO_MODES = [
-    ['optical-flow-60fps', 'Optical-Flow 60fps (0.45x Mượt)'],
+    ['optical-flow-60fps', 'Bullet-Time 60fps (0.31x Focus Pull)'],
     ['off', 'Tốc độ gốc (Không Slow-Mo)'],
   ];
   const DANCE_CUT_MODES = [
@@ -63552,6 +63554,7 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
       ['lcsBgBokehRange', 'lcsBgBokehVal', ST.bgBokeh],
       ['lcsMotionBlurRange', 'lcsMotionBlurVal', ST.motionBlur],
       ['lcsCameraPunchRange', 'lcsCameraPunchVal', ST.cameraPunch],
+      ['lcsSlowMoEmphasisRange', 'lcsSlowMoEmphasisVal', ST.slowMoEmphasis],
     ];
     pairs.forEach(([rId, vId, val]) => {
       const pct = Math.round(Math.max(0, Math.min(1, Number(val || 0))) * 100);
@@ -63576,6 +63579,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     if (tbChk) tbChk.checked = Boolean(ST.textBehindSubject);
     const atChk = $('lcsAutoTrackChk');
     if (atChk) atChk.checked = Boolean(ST.autoTrackCam);
+    const lbChk = $('lcsSlowMoLetterboxChk');
+    if (lbChk) lbChk.checked = Boolean(ST.slowMoLetterbox);
   }
 
   async function loadServerProject(projectId, autoSeek = true) {
@@ -63647,6 +63652,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         ST.motionBlur = fc.motionBlur != null ? Number(fc.motionBlur) : (isKinetic ? 0.55 : 0.0);
         ST.cameraPunch = fc.cameraPunch != null ? Number(fc.cameraPunch) : (isKinetic ? 0.68 : 0.45);
         ST.danceTextMode = fc.danceTextMode || (isKinetic && !ST.textBehindSubject ? 'off' : 'behind');
+        ST.slowMoEmphasis = fc.slowMoEmphasis != null ? Number(fc.slowMoEmphasis) : (isKinetic ? 0.85 : 0.65);
+        ST.slowMoLetterbox = fc.slowMoLetterbox != null ? Boolean(fc.slowMoLetterbox) : isKinetic;
         syncCodeControlsUI();
       } else {
         ST.bgVideo = false;
@@ -63745,6 +63752,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
                 motionBlur: Number(ST.motionBlur),
                 cameraPunch: Number(ST.cameraPunch),
                 danceTextMode: ST.danceTextMode,
+                slowMoEmphasis: Number(ST.slowMoEmphasis),
+                slowMoLetterbox: Boolean(ST.slowMoLetterbox),
               }
             : undefined,
         }),
@@ -64041,6 +64050,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         motionBlur: Number(ST.motionBlur),
         cameraPunch: Number(ST.cameraPunch),
         danceTextMode: ST.danceTextMode,
+        slowMoEmphasis: Number(ST.slowMoEmphasis),
+        slowMoLetterbox: Boolean(ST.slowMoLetterbox),
         versionTag: ST.versionTag.trim() || null,
         versionNote: ST.versionNote.trim() || '',
       };
@@ -64504,8 +64515,10 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
             '<div class="lcs-dance-checks">' +
               '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsTextBehindChk" checked /> Chữ sau lưng</label>' +
               '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsAutoTrackChk" checked /> Bám nhân vật</label>' +
+              '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsSlowMoLetterboxChk" checked /> Thanh Cinema Slow-Mo</label>' +
             '</div>' +
             '<div class="lcs-vfx-sliders">' +
+              '<label><span><b>Nhấn Mạnh Slow-Mo</b><i id="lcsSlowMoEmphasisVal">85%</i></span><input type="range" id="lcsSlowMoEmphasisRange" min="0" max="100" value="85" /></label>' +
               '<label><span><b>Motion Blur</b><i id="lcsMotionBlurVal">55%</i></span><input type="range" id="lcsMotionBlurRange" min="0" max="100" value="55" /></label>' +
               '<label><span><b>Camera Punch</b><i id="lcsCameraPunchVal">68%</i></span><input type="range" id="lcsCameraPunchRange" min="0" max="100" value="68" /></label>' +
               '<label><span><b>Neon Aura</b><i id="lcsNeonAuraVal">78%</i></span><input type="range" id="lcsNeonAuraRange" min="0" max="100" value="78" /></label>' +
@@ -64556,6 +64569,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
           ST.danceTextMode = 'off';
           ST.textBehindSubject = false;
           ST.slowMoMode = 'optical-flow-60fps';
+          ST.slowMoEmphasis = 0.88;
+          ST.slowMoLetterbox = true;
         }
         triggerVfxRedraw(false);
       });
@@ -64583,11 +64598,16 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         ST.autoTrackCam = Boolean(e.target.checked);
         triggerVfxRedraw(false);
       });
+      $('lcsSlowMoLetterboxChk').addEventListener('change', (e) => {
+        ST.slowMoLetterbox = Boolean(e.target.checked);
+        triggerVfxRedraw(false);
+      });
       [
         ['lcsBeatZoomRange', 'beatZoom'],
         ['lcsBeatFlashRange', 'beatFlash'],
         ['lcsOverlayGlowRange', 'overlayGlow'],
         ['lcsScrimRange', 'scrimAmount'],
+        ['lcsSlowMoEmphasisRange', 'slowMoEmphasis'],
         ['lcsMotionBlurRange', 'motionBlur'],
         ['lcsCameraPunchRange', 'cameraPunch'],
         ['lcsNeonAuraRange', 'neonAura'],

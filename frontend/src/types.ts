@@ -134,6 +134,8 @@ export interface FxConfig {
   motionBlur?: number;
   cameraPunch?: number;
   danceTextMode?: DanceTextModeId;
+  slowMoEmphasis?: number;
+  slowMoLetterbox?: boolean;
 }
 
 export interface LineChoreography {

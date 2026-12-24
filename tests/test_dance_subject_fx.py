@@ -254,3 +254,174 @@ def test_kinetic_motion_pro_zero_visual_clutter_and_smooth_motion():
     gray_band = whip_out[0:60, 0:45, :]
     assert abs(float(gray_band[:, :, 2].mean()) - float(gray_band[:, :, 0].mean())) < 1.0
 
+
+def test_bullet_time_plateau_and_slowmo_focus_pull_contrast():
+    import cv2
+
+    from backend.dance_fx import compute_slowmo_entry_pulses
+
+    # 1. Flat-bottomed Bullet-Time plateau + pre/post snap ramps + monotonic timeline
+    spec = VelocityRampSpec(
+        windows=[
+            VelocityRampWindow(
+                center_sec=4.0,
+                half_width_sec=0.80,
+                plateau_sec=0.32,
+                min_speed=0.30,
+                pre_boost=1.48,
+                post_boost=1.28,
+            ),
+        ],
+        enabled=True,
+    )
+    assert abs(spec.speed_at(3.86) - 0.30) < 1e-4
+    assert abs(spec.speed_at(4.00) - 0.30) < 1e-4
+    assert abs(spec.speed_at(4.14) - 0.30) < 1e-4
+    assert spec.speed_at(3.00) > 1.35, "Expected crisp pre-hit whip-in boost before slow-mo entry"
+    assert spec.speed_at(4.98) > 1.18, "Expected crisp snap-out post boost after slow-mo exit"
+
+    ts, vs = spec.build_timeline(0.0, 8.0, out_fps=60, target_out_duration=8.8)
+    assert len(ts) == 528
+    assert np.all(np.diff(ts) > 0), "Bullet-Time source timestamps must remain strictly monotonic"
+    entry_pulses = compute_slowmo_entry_pulses(vs, fps=60)
+    assert float(entry_pulses.max()) > 0.5, "Entry shutter pulse should fire on deceleration slope"
+    assert float(entry_pulses[10]) == 0.0, "Steady speed region should have zero entry pulse"
+
+    # 2. Visual contrast between normal speed (1.12x) and Bullet-Time peak (0.31x)
+    h, w = 320, 180
+    yy, xx = np.mgrid[0:h, 0:w]
+    # Macro checkered/textured KTV background so bokeh blur is measurable even after quarter-res downscale
+    checker = (((xx // 16) + (yy // 16)) % 2).astype(np.uint8)
+    fg = np.zeros((h, w, 3), dtype=np.uint8)
+    fg[:, :, 0] = 65 + checker * 75
+    fg[:, :, 1] = 75 + checker * 80
+    fg[:, :, 2] = 95 + checker * 90
+    # Distinct dancer torso silhouette
+    fg[70:250, 62:118] = (70, 80, 195)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    mask[70:250, 62:118] = 255
+
+    cfg = normalize_dance_fx({
+        "subjectFocusMode": True,
+        "danceFxPreset": "kinetic-motion-pro",
+        "neonAura": 0.0,
+        "ghostTrail": 0.0,
+        "subjectSpotlight": 0.18,
+        "bgBokeh": 0.16,
+        "autoTrackCam": False,
+        "motionBlur": 0.55,
+        "cameraPunch": 0.72,
+        "danceTextMode": "off",
+        "slowMoMode": "optical-flow-60fps",
+        "slowMoEmphasis": 0.88,
+        "slowMoLetterbox": True,
+    })
+
+    normal_out = composite_subject_focus_frame(
+        fg, mask, 0.5, 0.5, y_top_norm=70 / h, y_bot_norm=250 / h,
+        preset_id="kinetic-motion-pro", cfg=cfg,
+        beat_pulse=0.1, drop_pulse=0.0, time_sec=0.5,
+        inst_speed=1.12, slowmo_entry_pulse=0.0,
+    )
+    slow_out = composite_subject_focus_frame(
+        fg, mask, 0.5, 0.5, y_top_norm=70 / h, y_bot_norm=250 / h,
+        preset_id="kinetic-motion-pro", cfg=cfg,
+        beat_pulse=0.1, drop_pulse=0.0, time_sec=2.0,
+        inst_speed=0.31, slowmo_entry_pulse=0.75,
+    )
+
+    bg_slice = (slice(100, 220), slice(4, 36))
+    norm_bg_mean = float(normal_out[bg_slice].mean())
+    slow_bg_mean = float(slow_out[bg_slice].mean())
+    assert slow_bg_mean < norm_bg_mean - 8.0, f"Expected dimmed slow-mo BG: {slow_bg_mean:.1f} vs {norm_bg_mean:.1f}"
+
+    norm_lap = float(cv2.Laplacian(cv2.cvtColor(normal_out[bg_slice], cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
+    slow_lap = float(cv2.Laplacian(cv2.cvtColor(slow_out[bg_slice], cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
+    assert slow_lap < norm_lap * 0.55, f"Expected deeper bokeh blur in slow-mo: {slow_lap:.1f} vs {norm_lap:.1f}"
+
+    # Top/bottom 2.39:1 cinema letterbox bars active ONLY during slow-mo
+    assert float(normal_out[:12].mean()) > 80.0
+    assert float(slow_out[:10].mean()) < 32.0
+    assert float(slow_out[-10:].mean()) < 32.0
+    assert int(slow_out[0, 0].sum()) > 10 and int(slow_out[-1, -1].sum()) > 10
+
+    # Pearl Rim backlight lifts silhouette halo on a clean dark-bg probe strictly during slow-mo
+    dark_fg = np.full((h, w, 3), 18, dtype=np.uint8)
+    dark_fg[70:250, 62:118] = (70, 80, 195)
+    rim_norm = composite_subject_focus_frame(
+        dark_fg, mask, 0.5, 0.5, y_top_norm=70 / h, y_bot_norm=250 / h,
+        preset_id="kinetic-motion-pro", cfg=cfg, inst_speed=1.12, slowmo_entry_pulse=0.0,
+    )
+    rim_slow = composite_subject_focus_frame(
+        dark_fg, mask, 0.5, 0.5, y_top_norm=70 / h, y_bot_norm=250 / h,
+        preset_id="kinetic-motion-pro", cfg=cfg, inst_speed=0.31, slowmo_entry_pulse=0.0,
+    )
+    # Measure tight upper-body optical hair-light contrast lift relative to local room background at y=95
+    y_probe = 95
+    dancer_left_n = int(np.where(rim_norm[y_probe, :, 2] > 100)[0][0])
+    dancer_left_s = int(np.where(rim_slow[y_probe, :, 2] > 100)[0][0])
+    halo_n = float(rim_norm[y_probe, max(0, dancer_left_n - 4):max(1, dancer_left_n - 1)].mean())
+    halo_s = float(rim_slow[y_probe, max(0, dancer_left_s - 4):max(1, dancer_left_s - 1)].mean())
+    bg_n = float(rim_norm[y_probe, 10:30].mean())
+    bg_s = float(rim_slow[y_probe, 10:30].mean())
+    assert (halo_s - bg_s) > (halo_n - bg_n) + 6.0, (
+        f"Expected tight optical hair-light contrast lift: slow={halo_s - bg_s:.1f} vs norm={halo_n - bg_n:.1f}"
+    )
+
+    # Tall close-up shot (head starts at y_top=4px) must shift downward cleanly below the 4.0% top letterbox bar
+    tall_fg = np.full((h, w, 3), 24, dtype=np.uint8)
+    tall_fg[4:240, 62:118] = (70, 80, 210)
+    tall_mask = np.zeros((h, w), dtype=np.uint8)
+    tall_mask[4:240, 62:118] = 255
+    slow_tall = composite_subject_focus_frame(
+        tall_fg, tall_mask, 0.5, 0.40, y_top_norm=4 / h, y_bot_norm=240 / h,
+        preset_id="kinetic-motion-pro", cfg=cfg, inst_speed=0.31, slowmo_entry_pulse=0.0,
+    )
+    bar_h_expected = int(round(h * 0.040 * min(1.0, 0.88 * 1.12)))
+    assert float(slow_tall[bar_h_expected + 6, w // 2, 2]) > 150.0, "Top letterbox bar clipped dancer head on tall shot"
+
+    # 3. Round-trip & versioning diff tags
+    raw_cfg = {
+        "visualMode": "jizura",
+        "bgVideo": True,
+        "subjectFocusMode": True,
+        "danceFxPreset": "kinetic-motion-pro",
+        "slowMoMode": "optical-flow-60fps",
+        "slowMoEmphasis": 0.88,
+        "slowMoLetterbox": True,
+        "danceTextMode": "off",
+    }
+    resolved = resolve_fx_config(raw_cfg)
+    assert resolved["slowMoEmphasis"] == 0.88
+    assert resolved["slowMoLetterbox"] is True
+    proj = {
+        "projectId": "dance-bt",
+        "meta": {
+            "title": "Dance BT",
+            "artist": "DJ",
+            "language": "ts",
+            "preset": "jizura-kinetic-hybrid",
+            "aspect": "9:16",
+            "fps": 60,
+            "durationMs": 10000,
+            "bpm": 134.4,
+            "hasSourceVideo": True,
+            "sourceVideoFile": "source_video.mp4",
+            "fxConfig": raw_cfg,
+        },
+        "beats": {"bpm": 134.4, "beatsMs": [0, 446, 892], "fps": 30, "bassEnvelope": [50, 90, 40]},
+        "lines": [{"lineIndex": 0, "kind": "statement", "lyricSource": "DANCE", "startMs": 500, "endMs": 2000}],
+    }
+    jz = project_json_to_jizura(proj, refresh_lyrics=True)
+    assert jz["_studioMeta"]["videoOverlay"]["slowMoEmphasis"] == 0.88
+    assert jz["_studioMeta"]["videoOverlay"]["slowMoLetterbox"] is True
+    back = jizura_to_project_json(jz, existing_project=proj, project_id="dance-bt")
+    assert back["meta"]["fxConfig"]["slowMoEmphasis"] == 0.88
+    assert back["meta"]["fxConfig"]["slowMoLetterbox"] is True
+
+    proj_no_lb = {**proj, "meta": {**proj["meta"], "fxConfig": {**raw_cfg, "slowMoLetterbox": False}}}
+    tag, summary = compute_project_diff_summary(proj, proj_no_lb)
+    assert tag == "no-letterbox"
+    assert "slowMoLetterbox" in summary
+
+
