@@ -79,7 +79,7 @@ export type DanceCutModeId = 'highlight' | 'full';
 
 export type SlowMoModeId = 'off' | 'optical-flow-60fps';
 
-export type DanceTextModeId = 'off' | 'minimal' | 'behind';
+export type DanceTextModeId = 'off' | 'karaoke-bottom' | 'minimal' | 'behind';
 
 export type LineRole = 'intro' | 'narrative' | 'branch' | 'accent' | 'kime' | 'outro';
 

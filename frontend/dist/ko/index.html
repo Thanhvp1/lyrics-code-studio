@@ -62842,8 +62842,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     motionBlur: 0.55,
     cameraPunch: 0.68,
     danceTextMode: 'off',
-    slowMoEmphasis: 0.85,
-    slowMoLetterbox: true,
+    slowMoEmphasis: 0,
+    slowMoLetterbox: false,
     bgVideoEl: null,
     bgFgCanvas: null,
     bgFgCtx: null,
@@ -62866,6 +62866,7 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
   ];
   const DANCE_TEXT_MODES = [
     ['off', 'Tắt chữ (100% Vũ đạo sạch)'],
+    ['karaoke-bottom', 'Karaoke MV Sạch (Dưới khung — Rõ chữ, 0 che người)'],
     ['minimal', 'Lời tối giản sau lưng'],
     ['behind', 'JIZURA Kinetic sau lưng'],
   ];
@@ -63735,8 +63736,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         ST.motionBlur = fc.motionBlur != null ? Number(fc.motionBlur) : (isKinetic ? 0.55 : 0.0);
         ST.cameraPunch = fc.cameraPunch != null ? Number(fc.cameraPunch) : (isKinetic ? 0.68 : 0.45);
         ST.danceTextMode = fc.danceTextMode || (isKinetic && !ST.textBehindSubject ? 'off' : 'behind');
-        ST.slowMoEmphasis = fc.slowMoEmphasis != null ? Number(fc.slowMoEmphasis) : (isKinetic ? 0.85 : 0.65);
-        ST.slowMoLetterbox = fc.slowMoLetterbox != null ? Boolean(fc.slowMoLetterbox) : isKinetic;
+        ST.slowMoEmphasis = fc.slowMoEmphasis != null ? Number(fc.slowMoEmphasis) : 0;
+        ST.slowMoLetterbox = fc.slowMoLetterbox != null ? Boolean(fc.slowMoLetterbox) : false;
         syncCodeControlsUI();
       } else {
         ST.bgVideo = false;
@@ -64239,7 +64240,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
             ST.bgFgCanvas.height = ch;
           }
 
-          const hideDanceText = ST.subjectFocusMode && (ST.danceTextMode === 'off' || !ST.textBehindSubject);
+          const isKaraokeBottom = ST.subjectFocusMode && ST.danceTextMode === 'karaoke-bottom';
+          const hideDanceText = ST.subjectFocusMode && (ST.danceTextMode === 'off' || isKaraokeBottom || !ST.textBehindSubject);
           if (hideDanceText) {
             ST.bgFgCtx.setTransform(1, 0, 0, 1, 0, 0);
             ST.bgFgCtx.clearRect(0, 0, cw, ch);
@@ -64295,10 +64297,56 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
             ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
           }
 
-          ctx.shadowColor = 'rgba(0,0,0,0.86)';
-          ctx.shadowBlur = Math.max(4, Math.round(ch * 0.008));
-          ctx.drawImage(ST.bgFgCanvas, 0, 0);
-          ctx.shadowBlur = 0;
+          if (isKaraokeBottom) {
+            const kLines = (ST.codeProject && ST.codeProject.meta && Array.isArray(ST.codeProject.meta.karaokeCues))
+              ? ST.codeProject.meta.karaokeCues
+              : ((plan && Array.isArray(plan.lines)) ? plan.lines.filter((l) => !l.interlude && l.text) : []);
+            const activeCue = kLines.find((c) => {
+              const s = c.startMs != null ? c.startMs / 1000 : Number(c.start || 0);
+              const e = c.endMs != null ? c.endMs / 1000 : Number(c.end || (s + 2));
+              return t >= s - 0.10 && t <= e + 0.16;
+            });
+            if (activeCue) {
+              const txt = String(activeCue.text || activeCue.lyricSource || '').trim();
+              if (txt) {
+                const s = activeCue.startMs != null ? activeCue.startMs / 1000 : Number(activeCue.start || 0);
+                const e = activeCue.endMs != null ? activeCue.endMs / 1000 : Number(activeCue.end || (s + 2));
+                const prog = Math.max(0, Math.min(1, (t - s) / Math.max(0.1, e - s)));
+                let px = Math.max(14, Math.round(cw * 0.046));
+                ctx.font = `700 ${px}px "Liberation Sans", "DejaVu Sans", Arial, sans-serif`;
+                while (ctx.measureText(txt).width > cw * 0.86 && px > 12) {
+                  px -= 2;
+                  ctx.font = `700 ${px}px "Liberation Sans", "DejaVu Sans", Arial, sans-serif`;
+                }
+                const tw = ctx.measureText(txt).width;
+                const tx = cw * 0.5;
+                const ty = ch * 0.862;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = Math.max(2, Math.round(cw * 0.006));
+                ctx.strokeStyle = 'rgba(12,14,20,0.92)';
+                ctx.shadowColor = 'rgba(0,0,0,0.72)';
+                ctx.shadowBlur = Math.max(4, Math.round(cw * 0.012));
+                ctx.strokeText(txt, tx, ty);
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.fillText(txt, tx, ty);
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(tx - tw * 0.5 - 4, ty - px, (tw + 8) * prog, px * 2);
+                ctx.clip();
+                ctx.shadowColor = 'rgba(255,215,110,0.45)';
+                ctx.fillStyle = '#FFE68C';
+                ctx.fillText(txt, tx, ty);
+                ctx.restore();
+              }
+            }
+          } else {
+            ctx.shadowColor = 'rgba(0,0,0,0.86)';
+            ctx.shadowBlur = Math.max(4, Math.round(ch * 0.008));
+            ctx.drawImage(ST.bgFgCanvas, 0, 0);
+            ctx.shadowBlur = 0;
+          }
           ctx.restore();
           return;
         }
@@ -64652,8 +64700,8 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
           ST.danceTextMode = 'off';
           ST.textBehindSubject = false;
           ST.slowMoMode = 'optical-flow-60fps';
-          ST.slowMoEmphasis = 0.88;
-          ST.slowMoLetterbox = true;
+          ST.slowMoEmphasis = 0;
+          ST.slowMoLetterbox = false;
         }
         triggerVfxRedraw(false);
       });
@@ -64667,7 +64715,7 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
       });
       $('lcsDanceTextSel').addEventListener('change', (e) => {
         ST.danceTextMode = e.target.value;
-        if (ST.danceTextMode === 'off') ST.textBehindSubject = false;
+        if (ST.danceTextMode === 'off' || ST.danceTextMode === 'karaoke-bottom') ST.textBehindSubject = false;
         else ST.textBehindSubject = true;
         triggerVfxRedraw(false);
       });

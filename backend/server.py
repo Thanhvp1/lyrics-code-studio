@@ -958,7 +958,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 if val is not None:
                     fx_cfg[field] = val
                     dirty = True
-            if body.danceTextMode == "off":
+            if body.danceTextMode in ("off", "karaoke-bottom"):
                 fx_cfg["textBehindSubject"] = False
                 dirty = True
             elif body.danceTextMode in ("minimal", "behind") and body.textBehindSubject is None:
@@ -997,7 +997,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 tmp_ov: Path | None = None
                 try:
                     dance_text_mode = str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" and not fx_cfg.get("textBehindSubject", True) else "behind"))
-                    want_text_behind = (dance_text_mode != "off") and bool(fx_cfg.get("textBehindSubject", True))
+                    want_text_behind = (dance_text_mode in ("minimal", "behind")) and bool(fx_cfg.get("textBehindSubject", True))
                     if want_text_behind and (pdir / "jizura_project.json").is_file():
                         _set_job(job_id, stage="rendering", progress=10, message=f"[DanceFX · {ver_id}] Đang dựng lớp chữ JIZURA phía sau nhân vật…")
                         ov_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else ver_mp4.parent
@@ -1040,6 +1040,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                         segments=segs,
                         velocity_windows=vel_wins,
                         midground_overlay_mp4=tmp_ov,
+                        lyric_cues=(meta.get("karaokeCues") or proj_data.get("lines")),
                         audio_polish=str(fx_cfg.get("audioPolish") or "studio-loudness"),
                         progress_cb=lambda p, msg: _set_job(job_id, stage="rendering", progress=p, message=f"[DanceFX · {ver_id}] {msg}"),
                         ffmpeg_bin=find_ffmpeg(ROOT_DIR) or "ffmpeg",

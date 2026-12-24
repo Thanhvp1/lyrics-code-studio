@@ -259,7 +259,7 @@ def project_json_to_jizura(
             "bgBokeh": float(fx_cfg.get("bgBokeh", 0.55)),
             "autoTrackCam": bool(fx_cfg.get("autoTrackCam", True)),
             "slowMoMode": str(fx_cfg.get("slowMoMode") or "off"),
-            "textBehindSubject": bool(fx_cfg.get("textBehindSubject", True)),
+            "textBehindSubject": bool(fx_cfg.get("textBehindSubject", str(fx_cfg.get("danceTextMode") or "") not in ("off", "karaoke-bottom"))),
             "danceCutMode": str(fx_cfg.get("danceCutMode") or "highlight"),
             "motionBlur": float(fx_cfg.get("motionBlur", 0.0)),
             "cameraPunch": float(fx_cfg.get("cameraPunch", 0.55)),

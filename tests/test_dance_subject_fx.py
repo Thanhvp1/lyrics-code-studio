@@ -425,3 +425,101 @@ def test_bullet_time_plateau_and_slowmo_focus_pull_contrast():
     assert "slowMoLetterbox" in summary
 
 
+def test_karaoke_bottom_clean_lyrics_overlay_on_v3():
+    from backend.dance_fx import DanceKaraokeLyricOverlay
+
+    h, w = 640, 360
+    base = np.full((h, w, 3), 48, dtype=np.uint8)
+    base[80:460, 120:240] = (60, 75, 190)  # Dancer face/body region
+
+    cues = [
+        {
+            "startMs": 460,
+            "endMs": 1370,
+            "text": "Ngày nào mà còn",
+            "words": [
+                {"word": "Ngày", "startMs": 460, "endMs": 730},
+                {"word": "nào", "startMs": 730, "endMs": 1000},
+                {"word": "mà", "startMs": 1000, "endMs": 1140},
+                {"word": "còn", "startMs": 1140, "endMs": 1370},
+            ],
+        },
+        {
+            "startMs": 28100,
+            "endMs": 30460,
+            "text": "Ký ức vấn vương về em vơi đầy",
+            "words": [
+                {"word": "Ký", "startMs": 28100, "endMs": 28300},
+                {"word": "ức", "startMs": 28300, "endMs": 28500},
+                {"word": "vấn", "startMs": 28500, "endMs": 28800},
+                {"word": "vương", "startMs": 28800, "endMs": 29150},
+                {"word": "về", "startMs": 29150, "endMs": 29450},
+                {"word": "em", "startMs": 29450, "endMs": 29750},
+                {"word": "vơi", "startMs": 29750, "endMs": 30080},
+                {"word": "đầy", "startMs": 30080, "endMs": 30460},
+            ],
+        },
+    ]
+    overlay = DanceKaraokeLyricOverlay(cues, width=w, height=h)
+
+    # 1. Early vs late word sweep inside cue 0: 0% upper-body occlusion, clear lower-third text + gold sweep
+    f_early = overlay.render_onto(base.copy(), 0.60)
+    f_late = overlay.render_onto(base.copy(), 1.28)
+    upper_end = int(h * 0.75)
+    assert np.array_equal(f_early[:upper_end], base[:upper_end]), "Lyrics touched upper body / face!"
+    assert np.array_equal(f_late[:upper_end], base[:upper_end]), "Lyrics touched upper body / face!"
+    assert float(np.abs(f_early[upper_end:].astype(np.float32) - base[upper_end:].astype(np.float32)).max()) > 100.0
+    # Warm champagne-gold active sweep shifts warm yellow/red energy rightward on f_late vs f_early
+    right_half = (slice(upper_end, h), slice(w // 2, w))
+    assert float(f_late[right_half][:, :, 2].mean()) > float(f_early[right_half][:, :, 2].mean()) + 0.5
+
+    # 2. Long Vietnamese diacritic line stays strictly inside lower-third strip
+    f_long = overlay.render_onto(base.copy(), 29.40)
+    assert np.array_equal(f_long[:upper_end], base[:upper_end])
+    assert float(np.abs(f_long[upper_end:].astype(np.float32) - base[upper_end:].astype(np.float32)).max()) > 100.0
+
+    # 3. Instrumental EDM Drop timestamp (t=42.0s) leaves frame 100% byte-identical to clean v03
+    f_drop = overlay.render_onto(base.copy(), 42.0)
+    assert np.array_equal(f_drop, base)
+
+    # 4. Schema round-trip & v03 defaults on kinetic-motion-pro
+    raw_cfg = {
+        "visualMode": "jizura",
+        "bgVideo": True,
+        "subjectFocusMode": True,
+        "danceFxPreset": "kinetic-motion-pro",
+        "slowMoMode": "optical-flow-60fps",
+        "danceTextMode": "karaoke-bottom",
+    }
+    res = resolve_fx_config(raw_cfg)
+    assert res["danceTextMode"] == "karaoke-bottom"
+    assert res["textBehindSubject"] is False
+    assert res["slowMoEmphasis"] == 0.0
+    assert res["slowMoLetterbox"] is False
+
+    proj = {
+        "projectId": "dance-kb",
+        "meta": {
+            "title": "Dance KB",
+            "artist": "DJ",
+            "language": "ts",
+            "preset": "jizura-kinetic-hybrid",
+            "aspect": "9:16",
+            "fps": 60,
+            "durationMs": 10000,
+            "bpm": 134.4,
+            "hasSourceVideo": True,
+            "sourceVideoFile": "source_video.mp4",
+            "fxConfig": raw_cfg,
+        },
+        "beats": {"bpm": 134.4, "beatsMs": [0, 446, 892], "fps": 30, "bassEnvelope": [50, 90, 40]},
+        "lines": [{"lineIndex": 0, "kind": "statement", "lyricSource": "Ngày nào mà còn", "startMs": 460, "endMs": 1370}],
+    }
+    jz = project_json_to_jizura(proj, refresh_lyrics=True)
+    assert jz["_studioMeta"]["videoOverlay"]["danceTextMode"] == "karaoke-bottom"
+    back = jizura_to_project_json(jz, existing_project=proj, project_id="dance-kb")
+    assert back["meta"]["fxConfig"]["danceTextMode"] == "karaoke-bottom"
+    assert back["meta"]["fxConfig"]["textBehindSubject"] is False
+
+
+

@@ -17,8 +17,8 @@
     "bpm": 134.4,
     "audioFile": "master_audio.wav",
     "verificationConfidence": 100.0,
-    "verifiedLineCount": 24,
-    "totalLineCount": 24,
+    "verifiedLineCount": 20,
+    "totalLineCount": 20,
     "droppedHallucinations": 0,
     "fxConfig": {
       "mood": "glitch-cyber",
@@ -54,17 +54,18 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.18,
-      "bgBokeh": 0.16,
+      "subjectSpotlight": 0.28,
+      "bgBokeh": 0.26,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
       "danceCutMode": "highlight",
       "motionBlur": 0.55,
-      "cameraPunch": 0.72,
-      "danceTextMode": "off",
-      "slowMoEmphasis": 0.88,
-      "slowMoLetterbox": true
+      "cameraPunch": 0.68,
+      "danceTextMode": "karaoke-bottom",
+      "visualMode": "jizura",
+      "slowMoEmphasis": 0.0,
+      "slowMoLetterbox": false
     },
     "hasSourceVideo": true,
     "sourceVideoFile": "source_video.mp4",
@@ -84,52 +85,731 @@
     ],
     "velocityWindows": [
       {
-        "center_sec": 33.38,
-        "half_width_sec": 0.7,
-        "plateau_sec": 0.24,
-        "min_speed": 0.29,
-        "pre_boost": 1.46,
-        "post_boost": 1.26
+        "center_sec": 33.2,
+        "half_width_sec": 0.68,
+        "min_speed": 0.44,
+        "pre_boost": 1.3
       },
       {
-        "center_sec": 43.38,
-        "half_width_sec": 0.75,
-        "plateau_sec": 0.26,
-        "min_speed": 0.29,
-        "pre_boost": 1.48,
-        "post_boost": 1.28
+        "center_sec": 37.2,
+        "half_width_sec": 0.62,
+        "min_speed": 0.48,
+        "pre_boost": 1.28
       },
       {
-        "center_sec": 55.45,
+        "center_sec": 43.4,
+        "half_width_sec": 0.72,
+        "min_speed": 0.44,
+        "pre_boost": 1.3
+      },
+      {
+        "center_sec": 49.4,
+        "half_width_sec": 0.64,
+        "min_speed": 0.48,
+        "pre_boost": 1.28
+      },
+      {
+        "center_sec": 55.6,
         "half_width_sec": 0.85,
-        "plateau_sec": 0.34,
-        "min_speed": 0.28,
-        "pre_boost": 1.5,
-        "post_boost": 1.3
+        "min_speed": 0.42,
+        "pre_boost": 1.32
       },
       {
-        "center_sec": 89.62,
-        "half_width_sec": 0.76,
-        "plateau_sec": 0.28,
-        "min_speed": 0.29,
-        "pre_boost": 1.48,
-        "post_boost": 1.28
+        "center_sec": 60.2,
+        "half_width_sec": 0.62,
+        "min_speed": 0.48,
+        "pre_boost": 1.28
       },
       {
-        "center_sec": 105.78,
-        "half_width_sec": 0.75,
-        "plateau_sec": 0.26,
-        "min_speed": 0.29,
-        "pre_boost": 1.48,
-        "post_boost": 1.28
+        "center_sec": 86.8,
+        "half_width_sec": 0.68,
+        "min_speed": 0.45,
+        "pre_boost": 1.3
       },
       {
-        "center_sec": 113.82,
-        "half_width_sec": 0.86,
-        "plateau_sec": 0.36,
-        "min_speed": 0.28,
-        "pre_boost": 1.5,
-        "post_boost": 1.3
+        "center_sec": 93.4,
+        "half_width_sec": 0.7,
+        "min_speed": 0.45,
+        "pre_boost": 1.3
+      },
+      {
+        "center_sec": 105.6,
+        "half_width_sec": 0.7,
+        "min_speed": 0.45,
+        "pre_boost": 1.3
+      },
+      {
+        "center_sec": 114.0,
+        "half_width_sec": 0.88,
+        "min_speed": 0.42,
+        "pre_boost": 1.32
+      }
+    ],
+    "karaokeCues": [
+      {
+        "startMs": 458,
+        "endMs": 1368,
+        "text": "Ngày nào mà còn",
+        "words": [
+          {
+            "word": "Ngày",
+            "startMs": 458,
+            "endMs": 727
+          },
+          {
+            "word": "nào",
+            "startMs": 727,
+            "endMs": 996
+          },
+          {
+            "word": "mà",
+            "startMs": 996,
+            "endMs": 1141
+          },
+          {
+            "word": "còn",
+            "startMs": 1141,
+            "endMs": 1368
+          }
+        ]
+      },
+      {
+        "startMs": 1368,
+        "endMs": 2320,
+        "text": "thiếu vắng bóng em",
+        "words": [
+          {
+            "word": "thiếu",
+            "startMs": 1368,
+            "endMs": 1658
+          },
+          {
+            "word": "vắng",
+            "startMs": 1658,
+            "endMs": 1824
+          },
+          {
+            "word": "bóng",
+            "startMs": 1824,
+            "endMs": 2113
+          },
+          {
+            "word": "em",
+            "startMs": 2113,
+            "endMs": 2320
+          }
+        ]
+      },
+      {
+        "startMs": 2320,
+        "endMs": 3829,
+        "text": "thì ngày còn dài như đêm",
+        "words": [
+          {
+            "word": "thì",
+            "startMs": 2320,
+            "endMs": 2548
+          },
+          {
+            "word": "ngày",
+            "startMs": 2548,
+            "endMs": 2713
+          },
+          {
+            "word": "còn",
+            "startMs": 2713,
+            "endMs": 2920
+          },
+          {
+            "word": "dài",
+            "startMs": 2920,
+            "endMs": 3189
+          },
+          {
+            "word": "như",
+            "startMs": 3189,
+            "endMs": 3417
+          },
+          {
+            "word": "đêm",
+            "startMs": 3789,
+            "endMs": 3829
+          }
+        ]
+      },
+      {
+        "startMs": 4120,
+        "endMs": 4968,
+        "text": "Ngày nào mà còn",
+        "words": [
+          {
+            "word": "Ngày",
+            "startMs": 4120,
+            "endMs": 4348
+          },
+          {
+            "word": "nào",
+            "startMs": 4348,
+            "endMs": 4555
+          },
+          {
+            "word": "mà",
+            "startMs": 4555,
+            "endMs": 4720
+          },
+          {
+            "word": "còn",
+            "startMs": 4720,
+            "endMs": 4968
+          }
+        ]
+      },
+      {
+        "startMs": 4968,
+        "endMs": 5941,
+        "text": "thiếu vắng bóng em",
+        "words": [
+          {
+            "word": "thiếu",
+            "startMs": 4968,
+            "endMs": 5237
+          },
+          {
+            "word": "vắng",
+            "startMs": 5237,
+            "endMs": 5424
+          },
+          {
+            "word": "bóng",
+            "startMs": 5424,
+            "endMs": 5734
+          },
+          {
+            "word": "em",
+            "startMs": 5734,
+            "endMs": 5941
+          }
+        ]
+      },
+      {
+        "startMs": 5941,
+        "endMs": 7369,
+        "text": "thì ngày còn dài như đêm",
+        "words": [
+          {
+            "word": "thì",
+            "startMs": 5941,
+            "endMs": 6148
+          },
+          {
+            "word": "ngày",
+            "startMs": 6148,
+            "endMs": 6313
+          },
+          {
+            "word": "còn",
+            "startMs": 6313,
+            "endMs": 6500
+          },
+          {
+            "word": "dài",
+            "startMs": 6500,
+            "endMs": 6769
+          },
+          {
+            "word": "như",
+            "startMs": 6769,
+            "endMs": 6996
+          },
+          {
+            "word": "đêm",
+            "startMs": 6996,
+            "endMs": 7369
+          }
+        ]
+      },
+      {
+        "startMs": 7617,
+        "endMs": 8610,
+        "text": "Chừng nào vẫn còn",
+        "words": [
+          {
+            "word": "Chừng",
+            "startMs": 7617,
+            "endMs": 7824
+          },
+          {
+            "word": "nào",
+            "startMs": 7824,
+            "endMs": 8113
+          },
+          {
+            "word": "vẫn",
+            "startMs": 8113,
+            "endMs": 8424
+          },
+          {
+            "word": "còn",
+            "startMs": 8424,
+            "endMs": 8610
+          }
+        ]
+      },
+      {
+        "startMs": 8610,
+        "endMs": 9396,
+        "text": "ai nhắc đến tên",
+        "words": [
+          {
+            "word": "ai",
+            "startMs": 8610,
+            "endMs": 8755
+          },
+          {
+            "word": "nhắc",
+            "startMs": 8755,
+            "endMs": 8962
+          },
+          {
+            "word": "đến",
+            "startMs": 8962,
+            "endMs": 9169
+          },
+          {
+            "word": "tên",
+            "startMs": 9169,
+            "endMs": 9396
+          }
+        ]
+      },
+      {
+        "startMs": 9396,
+        "endMs": 11051,
+        "text": "thì anh còn chưa thể quên",
+        "words": [
+          {
+            "word": "thì",
+            "startMs": 9396,
+            "endMs": 9665
+          },
+          {
+            "word": "anh",
+            "startMs": 9665,
+            "endMs": 9872
+          },
+          {
+            "word": "còn",
+            "startMs": 9872,
+            "endMs": 10038
+          },
+          {
+            "word": "chưa",
+            "startMs": 10038,
+            "endMs": 10286
+          },
+          {
+            "word": "thể",
+            "startMs": 10286,
+            "endMs": 10472
+          },
+          {
+            "word": "quên",
+            "startMs": 10472,
+            "endMs": 11051
+          }
+        ]
+      },
+      {
+        "startMs": 11176,
+        "endMs": 12045,
+        "text": "Một mình chơ vơ",
+        "words": [
+          {
+            "word": "Một",
+            "startMs": 11176,
+            "endMs": 11383
+          },
+          {
+            "word": "mình",
+            "startMs": 11383,
+            "endMs": 11527
+          },
+          {
+            "word": "chơ",
+            "startMs": 11527,
+            "endMs": 11838
+          },
+          {
+            "word": "vơ",
+            "startMs": 11838,
+            "endMs": 12045
+          }
+        ]
+      },
+      {
+        "startMs": 12045,
+        "endMs": 13679,
+        "text": "giữa không gian trăm ngàn sắc màu",
+        "words": [
+          {
+            "word": "giữa",
+            "startMs": 12045,
+            "endMs": 12293
+          },
+          {
+            "word": "không",
+            "startMs": 12293,
+            "endMs": 12500
+          },
+          {
+            "word": "gian",
+            "startMs": 12500,
+            "endMs": 12686
+          },
+          {
+            "word": "trăm",
+            "startMs": 12686,
+            "endMs": 12914
+          },
+          {
+            "word": "ngàn",
+            "startMs": 12914,
+            "endMs": 13120
+          },
+          {
+            "word": "sắc",
+            "startMs": 13120,
+            "endMs": 13348
+          },
+          {
+            "word": "màu",
+            "startMs": 13348,
+            "endMs": 13679
+          }
+        ]
+      },
+      {
+        "startMs": 13896,
+        "endMs": 16431,
+        "text": "Cớ sao anh chỉ một màu cô đơn?",
+        "words": [
+          {
+            "word": "Cớ",
+            "startMs": 13896,
+            "endMs": 14031
+          },
+          {
+            "word": "sao",
+            "startMs": 14031,
+            "endMs": 14258
+          },
+          {
+            "word": "anh",
+            "startMs": 14258,
+            "endMs": 14486
+          },
+          {
+            "word": "chỉ",
+            "startMs": 14486,
+            "endMs": 14693
+          },
+          {
+            "word": "một",
+            "startMs": 14693,
+            "endMs": 14900
+          },
+          {
+            "word": "màu",
+            "startMs": 14900,
+            "endMs": 15314
+          },
+          {
+            "word": "cô",
+            "startMs": 15314,
+            "endMs": 15521
+          },
+          {
+            "word": "đơn?",
+            "startMs": 15521,
+            "endMs": 16431
+          }
+        ]
+      },
+      {
+        "startMs": 18293,
+        "endMs": 19121,
+        "text": "Là tại anh luôn",
+        "words": [
+          {
+            "word": "Là",
+            "startMs": 18293,
+            "endMs": 18417
+          },
+          {
+            "word": "tại",
+            "startMs": 18417,
+            "endMs": 18728
+          },
+          {
+            "word": "anh",
+            "startMs": 18728,
+            "endMs": 18976
+          },
+          {
+            "word": "luôn",
+            "startMs": 18976,
+            "endMs": 19121
+          }
+        ]
+      },
+      {
+        "startMs": 19121,
+        "endMs": 20031,
+        "text": "khóa trái con tim",
+        "words": [
+          {
+            "word": "khóa",
+            "startMs": 19121,
+            "endMs": 19431
+          },
+          {
+            "word": "trái",
+            "startMs": 19431,
+            "endMs": 19597
+          },
+          {
+            "word": "con",
+            "startMs": 19597,
+            "endMs": 19803
+          },
+          {
+            "word": "tim",
+            "startMs": 19803,
+            "endMs": 20031
+          }
+        ]
+      },
+      {
+        "startMs": 20031,
+        "endMs": 21417,
+        "text": "mình không để ai bước đến",
+        "words": [
+          {
+            "word": "mình",
+            "startMs": 20031,
+            "endMs": 20238
+          },
+          {
+            "word": "không",
+            "startMs": 20238,
+            "endMs": 20507
+          },
+          {
+            "word": "để",
+            "startMs": 20507,
+            "endMs": 20714
+          },
+          {
+            "word": "ai",
+            "startMs": 20714,
+            "endMs": 20962
+          },
+          {
+            "word": "bước",
+            "startMs": 20962,
+            "endMs": 21169
+          },
+          {
+            "word": "đến",
+            "startMs": 21169,
+            "endMs": 21417
+          }
+        ]
+      },
+      {
+        "startMs": 21666,
+        "endMs": 22679,
+        "text": "Vì chấp niệm trong",
+        "words": [
+          {
+            "word": "Vì",
+            "startMs": 21666,
+            "endMs": 22017
+          },
+          {
+            "word": "chấp",
+            "startMs": 22017,
+            "endMs": 22245
+          },
+          {
+            "word": "niệm",
+            "startMs": 22245,
+            "endMs": 22452
+          },
+          {
+            "word": "trong",
+            "startMs": 22452,
+            "endMs": 22679
+          }
+        ]
+      },
+      {
+        "startMs": 22679,
+        "endMs": 25038,
+        "text": "lòng anh từ lâu vẹn nguyên với em",
+        "words": [
+          {
+            "word": "lòng",
+            "startMs": 22679,
+            "endMs": 22928
+          },
+          {
+            "word": "anh",
+            "startMs": 22928,
+            "endMs": 23114
+          },
+          {
+            "word": "từ",
+            "startMs": 23114,
+            "endMs": 23383
+          },
+          {
+            "word": "lâu",
+            "startMs": 23383,
+            "endMs": 23610
+          },
+          {
+            "word": "vẹn",
+            "startMs": 23610,
+            "endMs": 23879
+          },
+          {
+            "word": "nguyên",
+            "startMs": 23879,
+            "endMs": 24107
+          },
+          {
+            "word": "với",
+            "startMs": 24107,
+            "endMs": 24335
+          },
+          {
+            "word": "em",
+            "startMs": 24335,
+            "endMs": 25038
+          }
+        ]
+      },
+      {
+        "startMs": 25824,
+        "endMs": 26673,
+        "text": "Sâu trong vô thức",
+        "words": [
+          {
+            "word": "Sâu",
+            "startMs": 25824,
+            "endMs": 26217
+          },
+          {
+            "word": "trong",
+            "startMs": 26217,
+            "endMs": 26383
+          },
+          {
+            "word": "vô",
+            "startMs": 26383,
+            "endMs": 26549
+          },
+          {
+            "word": "thức",
+            "startMs": 26549,
+            "endMs": 26673
+          }
+        ]
+      },
+      {
+        "startMs": 26673,
+        "endMs": 27893,
+        "text": "anh ngỡ em đang nơi này",
+        "words": [
+          {
+            "word": "anh",
+            "startMs": 26673,
+            "endMs": 26900
+          },
+          {
+            "word": "ngỡ",
+            "startMs": 26900,
+            "endMs": 27086
+          },
+          {
+            "word": "em",
+            "startMs": 27086,
+            "endMs": 27335
+          },
+          {
+            "word": "đang",
+            "startMs": 27335,
+            "endMs": 27438
+          },
+          {
+            "word": "nơi",
+            "startMs": 27438,
+            "endMs": 27645
+          },
+          {
+            "word": "này",
+            "startMs": 27645,
+            "endMs": 27893
+          }
+        ]
+      },
+      {
+        "startMs": 28100,
+        "endMs": 30459,
+        "text": "Ký ức vấn vương về em vơi đầy",
+        "words": [
+          {
+            "word": "Ký",
+            "startMs": 28100,
+            "endMs": 28245
+          },
+          {
+            "word": "ức",
+            "startMs": 28245,
+            "endMs": 28411
+          },
+          {
+            "word": "vấn",
+            "startMs": 28411,
+            "endMs": 28680
+          },
+          {
+            "word": "vương",
+            "startMs": 28680,
+            "endMs": 28907
+          },
+          {
+            "word": "về",
+            "startMs": 28907,
+            "endMs": 29114
+          },
+          {
+            "word": "em",
+            "startMs": 29114,
+            "endMs": 29404
+          },
+          {
+            "word": "vơi",
+            "startMs": 29404,
+            "endMs": 29776
+          },
+          {
+            "word": "đầy",
+            "startMs": 29776,
+            "endMs": 30459
+          }
+        ]
       }
     ]
   },
@@ -6486,102 +7166,13 @@
   "lines": [
     {
       "lineIndex": 0,
-      "kind": "declaration",
-      "indent": 0,
-      "lyricSource": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "rawCode": "async function thanhDo() {",
-      "tokens": [
-        {
-          "text": "async",
-          "type": "keyword"
-        },
-        {
-          "text": " ",
-          "type": "plain"
-        },
-        {
-          "text": "function",
-          "type": "keyword"
-        },
-        {
-          "text": " ",
-          "type": "plain"
-        },
-        {
-          "text": "thanhDo",
-          "type": "function"
-        },
-        {
-          "text": "(",
-          "type": "bracketCyan"
-        },
-        {
-          "text": ")",
-          "type": "bracketCyan"
-        },
-        {
-          "text": " ",
-          "type": "plain"
-        },
-        {
-          "text": "{",
-          "type": "bracketGold"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        0,
-        16,
-        32,
-        48,
-        64,
-        80,
-        96,
-        113,
-        129,
-        145,
-        161,
-        177,
-        193,
-        209,
-        225,
-        241,
-        257,
-        273,
-        289,
-        305,
-        322,
-        338,
-        354,
-        370,
-        386,
-        402
-      ],
-      "startMs": 0,
-      "endMs": 402,
-      "vocalStartMs": 0,
-      "vocalEndMs": 418,
-      "source": "declaration",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 1,
       "kind": "statement",
       "indent": 1,
       "lyricSource": "Ngày nào mà còn",
-      "rawCode": "ngay.nao(\"mà còn\");",
+      "rawCode": "sing(\"Ngày nào mà còn\");",
       "tokens": [
         {
-          "text": "ngay",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "nao",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -6589,7 +7180,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"mà còn\"",
+          "text": "\"Ngày nào mà còn\"",
           "type": "string"
         },
         {
@@ -6604,92 +7195,161 @@
       "errorSquiggleRange": null,
       "charTimestampsMs": [
         458,
-        529,
-        600,
-        671,
-        706,
-        742,
-        813,
-        885,
-        909,
-        932,
-        956,
+        496,
+        534,
+        572,
+        610,
+        648,
+        686,
+        723,
+        761,
+        799,
+        837,
+        875,
+        913,
+        951,
+        989,
         1027,
-        1062,
-        1098,
-        1169,
-        1240,
-        1258,
-        1280,
-        1302
+        1065,
+        1103,
+        1140,
+        1178,
+        1216,
+        1254,
+        1292,
+        1330
       ],
       "startMs": 458,
-      "endMs": 1302,
+      "endMs": 1368,
       "vocalStartMs": 458,
-      "vocalEndMs": 1311,
+      "vocalEndMs": 1368,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "Ngày",
+          "startMs": 458,
+          "endMs": 727
+        },
+        {
+          "word": "nào",
+          "startMs": 727,
+          "endMs": 996
+        },
+        {
+          "word": "mà",
+          "startMs": 996,
+          "endMs": 1141
+        },
+        {
+          "word": "còn",
+          "startMs": 1141,
+          "endMs": 1368
+        }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "kind": "statement",
+      "indent": 1,
+      "lyricSource": "thiếu vắng bóng em",
+      "rawCode": "sing(\"thiếu vắng bóng em\");",
+      "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
+        {
+          "text": "\"thiếu vắng bóng em\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
+        }
+      ],
+      "errorSquiggleRange": null,
+      "charTimestampsMs": [
+        1368,
+        1403,
+        1439,
+        1474,
+        1509,
+        1544,
+        1580,
+        1615,
+        1650,
+        1685,
+        1721,
+        1756,
+        1791,
+        1826,
+        1862,
+        1897,
+        1932,
+        1967,
+        2003,
+        2038,
+        2073,
+        2108,
+        2144,
+        2179,
+        2214,
+        2249,
+        2285
+      ],
+      "startMs": 1368,
+      "endMs": 2320,
+      "vocalStartMs": 1368,
+      "vocalEndMs": 2320,
+      "source": "thanh_do_chorus",
+      "matchScore": 100.0,
+      "words": [
+        {
+          "word": "thiếu",
+          "startMs": 1368,
+          "endMs": 1658
+        },
+        {
+          "word": "vắng",
+          "startMs": 1658,
+          "endMs": 1824
+        },
+        {
+          "word": "bóng",
+          "startMs": 1824,
+          "endMs": 2113
+        },
+        {
+          "word": "em",
+          "startMs": 2113,
+          "endMs": 2320
+        }
+      ]
     },
     {
       "lineIndex": 2,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "thiếu vắng bóng em",
-      "rawCode": "thieu.vangBongEm(",
+      "lyricSource": "thì ngày còn dài như đêm",
+      "rawCode": "sing(\"thì ngày còn dài như đêm\");",
       "tokens": [
         {
-          "text": "thieu",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "vangBongEm",
+          "text": "sing",
           "type": "function"
         },
         {
           "text": "(",
           "type": "bracketCyan"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        1342,
-        1417,
-        1492,
-        1567,
-        1642,
-        1680,
-        1717,
-        1792,
-        1867,
-        1942,
-        2017,
-        2092,
-        2168,
-        2243,
-        2318,
-        2393,
-        2411
-      ],
-      "startMs": 1342,
-      "endMs": 2411,
-      "vocalStartMs": 1342,
-      "vocalEndMs": 2468,
-      "source": "thanh_do_chorus",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 3,
-      "kind": "statement_arg",
-      "indent": 2,
-      "lyricSource": "thì ngày còn dài như đêm",
-      "rawCode": "\"thì ngày còn dài như đêm\");",
-      "tokens": [
+        },
         {
           "text": "\"thì ngày còn dài như đêm\"",
           "type": "string"
@@ -6705,60 +7365,172 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        2441,
-        2468,
-        2543,
-        2619,
-        2656,
-        2694,
-        2769,
-        2844,
-        2919,
-        2956,
-        2994,
-        3069,
-        3144,
-        3182,
-        3219,
-        3294,
-        3369,
-        3406,
-        3444,
-        3519,
-        3595,
-        3632,
-        3670,
-        3745,
-        3820,
-        3838,
-        3860,
-        3882
+        2320,
+        2366,
+        2411,
+        2457,
+        2503,
+        2549,
+        2594,
+        2640,
+        2686,
+        2732,
+        2777,
+        2823,
+        2869,
+        2914,
+        2960,
+        3006,
+        3052,
+        3097,
+        3143,
+        3189,
+        3235,
+        3280,
+        3326,
+        3372,
+        3417,
+        3463,
+        3509,
+        3555,
+        3600,
+        3646,
+        3692,
+        3738,
+        3783
       ],
-      "startMs": 2441,
-      "endMs": 3882,
-      "vocalStartMs": 2468,
-      "vocalEndMs": 3895,
+      "startMs": 2320,
+      "endMs": 3829,
+      "vocalStartMs": 2320,
+      "vocalEndMs": 3829,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "thì",
+          "startMs": 2320,
+          "endMs": 2548
+        },
+        {
+          "word": "ngày",
+          "startMs": 2548,
+          "endMs": 2713
+        },
+        {
+          "word": "còn",
+          "startMs": 2713,
+          "endMs": 2920
+        },
+        {
+          "word": "dài",
+          "startMs": 2920,
+          "endMs": 3189
+        },
+        {
+          "word": "như",
+          "startMs": 3189,
+          "endMs": 3417
+        },
+        {
+          "word": "đêm",
+          "startMs": 3789,
+          "endMs": 3829
+        }
+      ]
+    },
+    {
+      "lineIndex": 3,
+      "kind": "statement",
+      "indent": 1,
+      "lyricSource": "Ngày nào mà còn",
+      "rawCode": "sing(\"Ngày nào mà còn\");",
+      "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
+        {
+          "text": "\"Ngày nào mà còn\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
+        }
+      ],
+      "errorSquiggleRange": null,
+      "charTimestampsMs": [
+        4120,
+        4155,
+        4191,
+        4226,
+        4261,
+        4297,
+        4332,
+        4367,
+        4403,
+        4438,
+        4473,
+        4509,
+        4544,
+        4579,
+        4615,
+        4650,
+        4685,
+        4721,
+        4756,
+        4791,
+        4827,
+        4862,
+        4897,
+        4933
+      ],
+      "startMs": 4120,
+      "endMs": 4968,
+      "vocalStartMs": 4120,
+      "vocalEndMs": 4968,
+      "source": "thanh_do_chorus",
+      "matchScore": 100.0,
+      "words": [
+        {
+          "word": "Ngày",
+          "startMs": 4120,
+          "endMs": 4348
+        },
+        {
+          "word": "nào",
+          "startMs": 4348,
+          "endMs": 4555
+        },
+        {
+          "word": "mà",
+          "startMs": 4555,
+          "endMs": 4720
+        },
+        {
+          "word": "còn",
+          "startMs": 4720,
+          "endMs": 4968
+        }
+      ]
     },
     {
       "lineIndex": 4,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "Ngày nào mà còn",
-      "rawCode": "ngay.nao(\"mà còn\");",
+      "lyricSource": "thiếu vắng bóng em",
+      "rawCode": "sing(\"thiếu vắng bóng em\");",
       "tokens": [
         {
-          "text": "ngay",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "nao",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -6766,7 +7538,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"mà còn\"",
+          "text": "\"thiếu vắng bóng em\"",
           "type": "string"
         },
         {
@@ -6780,93 +7552,78 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        4140,
-        4206,
-        4272,
-        4339,
-        4372,
-        4405,
-        4471,
-        4537,
-        4559,
-        4581,
-        4603,
-        4670,
-        4703,
-        4736,
-        4802,
-        4868,
-        4886,
-        4908,
-        4930
+        4968,
+        5004,
+        5040,
+        5076,
+        5112,
+        5148,
+        5184,
+        5220,
+        5256,
+        5292,
+        5328,
+        5364,
+        5400,
+        5436,
+        5473,
+        5509,
+        5545,
+        5581,
+        5617,
+        5653,
+        5689,
+        5725,
+        5761,
+        5797,
+        5833,
+        5869,
+        5905
       ],
-      "startMs": 4140,
-      "endMs": 4930,
-      "vocalStartMs": 4140,
-      "vocalEndMs": 4934,
+      "startMs": 4968,
+      "endMs": 5941,
+      "vocalStartMs": 4968,
+      "vocalEndMs": 5941,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "thiếu",
+          "startMs": 4968,
+          "endMs": 5237
+        },
+        {
+          "word": "vắng",
+          "startMs": 5237,
+          "endMs": 5424
+        },
+        {
+          "word": "bóng",
+          "startMs": 5424,
+          "endMs": 5734
+        },
+        {
+          "word": "em",
+          "startMs": 5734,
+          "endMs": 5941
+        }
+      ]
     },
     {
       "lineIndex": 5,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "thiếu vắng bóng em",
-      "rawCode": "thieu.vangBongEm(",
+      "lyricSource": "thì ngày còn dài như đêm",
+      "rawCode": "sing(\"thì ngày còn dài như đêm\");",
       "tokens": [
         {
-          "text": "thieu",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "vangBongEm",
+          "text": "sing",
           "type": "function"
         },
         {
           "text": "(",
           "type": "bracketCyan"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        4965,
-        5035,
-        5105,
-        5175,
-        5245,
-        5280,
-        5315,
-        5385,
-        5455,
-        5525,
-        5595,
-        5665,
-        5735,
-        5805,
-        5875,
-        5945,
-        5963
-      ],
-      "startMs": 4965,
-      "endMs": 5963,
-      "vocalStartMs": 4965,
-      "vocalEndMs": 6015,
-      "source": "thanh_do_chorus",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 6,
-      "kind": "statement_arg",
-      "indent": 2,
-      "lyricSource": "thì ngày còn dài như đêm",
-      "rawCode": "\"thì ngày còn dài như đêm\");",
-      "tokens": [
+        },
         {
           "text": "\"thì ngày còn dài như đêm\"",
           "type": "string"
@@ -6882,60 +7639,88 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        5993,
-        6015,
-        6085,
-        6156,
-        6191,
-        6226,
-        6296,
-        6366,
-        6436,
-        6471,
-        6506,
-        6576,
-        6646,
-        6681,
-        6716,
-        6786,
-        6856,
-        6891,
-        6926,
-        6996,
+        5941,
+        5984,
+        6028,
+        6071,
+        6114,
+        6157,
+        6201,
+        6244,
+        6287,
+        6330,
+        6374,
+        6417,
+        6460,
+        6504,
+        6547,
+        6590,
+        6633,
+        6677,
+        6720,
+        6763,
+        6806,
+        6850,
+        6893,
+        6936,
+        6980,
+        7023,
         7066,
-        7101,
-        7136,
-        7206,
-        7276,
-        7294,
-        7316,
-        7338
+        7109,
+        7153,
+        7196,
+        7239,
+        7282,
+        7326
       ],
-      "startMs": 5993,
-      "endMs": 7338,
-      "vocalStartMs": 6015,
-      "vocalEndMs": 7346,
+      "startMs": 5941,
+      "endMs": 7369,
+      "vocalStartMs": 5941,
+      "vocalEndMs": 7369,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "thì",
+          "startMs": 5941,
+          "endMs": 6148
+        },
+        {
+          "word": "ngày",
+          "startMs": 6148,
+          "endMs": 6313
+        },
+        {
+          "word": "còn",
+          "startMs": 6313,
+          "endMs": 6500
+        },
+        {
+          "word": "dài",
+          "startMs": 6500,
+          "endMs": 6769
+        },
+        {
+          "word": "như",
+          "startMs": 6769,
+          "endMs": 6996
+        },
+        {
+          "word": "đêm",
+          "startMs": 6996,
+          "endMs": 7369
+        }
+      ]
     },
     {
-      "lineIndex": 7,
+      "lineIndex": 6,
       "kind": "statement",
       "indent": 1,
       "lyricSource": "Chừng nào vẫn còn",
-      "rawCode": "chung.nao(\"vẫn còn\");",
+      "rawCode": "sing(\"Chừng nào vẫn còn\");",
       "tokens": [
         {
-          "text": "chung",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "nao",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -6943,7 +7728,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"vẫn còn\"",
+          "text": "\"Chừng nào vẫn còn\"",
           "type": "string"
         },
         {
@@ -6957,92 +7742,161 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        7656,
-        7722,
-        7789,
-        7855,
-        7922,
-        7955,
-        7988,
-        8054,
-        8121,
-        8143,
-        8165,
-        8187,
-        8254,
-        8320,
-        8354,
-        8387,
-        8453,
-        8520,
-        8538,
-        8560,
-        8582
+        7617,
+        7655,
+        7693,
+        7732,
+        7770,
+        7808,
+        7846,
+        7884,
+        7923,
+        7961,
+        7999,
+        8037,
+        8075,
+        8114,
+        8152,
+        8190,
+        8228,
+        8266,
+        8304,
+        8343,
+        8381,
+        8419,
+        8457,
+        8495,
+        8534,
+        8572
       ],
-      "startMs": 7656,
-      "endMs": 8582,
-      "vocalStartMs": 7656,
-      "vocalEndMs": 8586,
+      "startMs": 7617,
+      "endMs": 8610,
+      "vocalStartMs": 7617,
+      "vocalEndMs": 8610,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "Chừng",
+          "startMs": 7617,
+          "endMs": 7824
+        },
+        {
+          "word": "nào",
+          "startMs": 7824,
+          "endMs": 8113
+        },
+        {
+          "word": "vẫn",
+          "startMs": 8113,
+          "endMs": 8424
+        },
+        {
+          "word": "còn",
+          "startMs": 8424,
+          "endMs": 8610
+        }
+      ]
     },
     {
-      "lineIndex": 8,
+      "lineIndex": 7,
       "kind": "statement",
       "indent": 1,
       "lyricSource": "ai nhắc đến tên",
-      "rawCode": "ai.nhacDenTen(",
+      "rawCode": "sing(\"ai nhắc đến tên\");",
       "tokens": [
         {
-          "text": "ai",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "nhacDenTen",
+          "text": "sing",
           "type": "function"
         },
         {
           "text": "(",
           "type": "bracketCyan"
+        },
+        {
+          "text": "\"ai nhắc đến tên\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
         }
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        8617,
-        8692,
-        8730,
-        8768,
-        8843,
-        8919,
-        8994,
-        9069,
-        9144,
-        9220,
-        9295,
-        9370,
-        9446,
-        9464
+        8610,
+        8643,
+        8676,
+        8708,
+        8741,
+        8774,
+        8806,
+        8839,
+        8872,
+        8905,
+        8938,
+        8970,
+        9003,
+        9036,
+        9068,
+        9101,
+        9134,
+        9167,
+        9200,
+        9232,
+        9265,
+        9298,
+        9330,
+        9363
       ],
-      "startMs": 8617,
-      "endMs": 9464,
-      "vocalStartMs": 8617,
-      "vocalEndMs": 9521,
+      "startMs": 8610,
+      "endMs": 9396,
+      "vocalStartMs": 8610,
+      "vocalEndMs": 9396,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "ai",
+          "startMs": 8610,
+          "endMs": 8755
+        },
+        {
+          "word": "nhắc",
+          "startMs": 8755,
+          "endMs": 8962
+        },
+        {
+          "word": "đến",
+          "startMs": 8962,
+          "endMs": 9169
+        },
+        {
+          "word": "tên",
+          "startMs": 9169,
+          "endMs": 9396
+        }
+      ]
     },
     {
-      "lineIndex": 9,
-      "kind": "statement_arg",
-      "indent": 2,
+      "lineIndex": 8,
+      "kind": "statement",
+      "indent": 1,
       "lyricSource": "thì anh còn chưa thể quên",
-      "rawCode": "\"thì anh còn chưa thể quên\");",
+      "rawCode": "sing(\"thì anh còn chưa thể quên\");",
       "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
         {
           "text": "\"thì anh còn chưa thể quên\"",
           "type": "string"
@@ -7058,61 +7912,173 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        9494,
-        9521,
-        9596,
-        9672,
-        9710,
-        9747,
-        9822,
-        9898,
-        9936,
-        9973,
-        10048,
-        10124,
-        10162,
-        10199,
-        10274,
-        10350,
-        10426,
-        10464,
-        10501,
-        10576,
-        10652,
-        10690,
-        10727,
-        10802,
-        10878,
-        10953,
-        10971,
-        10993,
-        11015
+        9396,
+        9445,
+        9493,
+        9542,
+        9591,
+        9639,
+        9688,
+        9737,
+        9785,
+        9834,
+        9883,
+        9931,
+        9980,
+        10029,
+        10077,
+        10126,
+        10175,
+        10224,
+        10272,
+        10321,
+        10370,
+        10418,
+        10467,
+        10516,
+        10564,
+        10613,
+        10662,
+        10710,
+        10759,
+        10808,
+        10856,
+        10905,
+        10954,
+        11002
       ],
-      "startMs": 9494,
-      "endMs": 11015,
-      "vocalStartMs": 9521,
-      "vocalEndMs": 11028,
+      "startMs": 9396,
+      "endMs": 11051,
+      "vocalStartMs": 9396,
+      "vocalEndMs": 11051,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "thì",
+          "startMs": 9396,
+          "endMs": 9665
+        },
+        {
+          "word": "anh",
+          "startMs": 9665,
+          "endMs": 9872
+        },
+        {
+          "word": "còn",
+          "startMs": 9872,
+          "endMs": 10038
+        },
+        {
+          "word": "chưa",
+          "startMs": 10038,
+          "endMs": 10286
+        },
+        {
+          "word": "thể",
+          "startMs": 10286,
+          "endMs": 10472
+        },
+        {
+          "word": "quên",
+          "startMs": 10472,
+          "endMs": 11051
+        }
+      ]
+    },
+    {
+      "lineIndex": 9,
+      "kind": "statement",
+      "indent": 1,
+      "lyricSource": "Một mình chơ vơ",
+      "rawCode": "sing(\"Một mình chơ vơ\");",
+      "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
+        {
+          "text": "\"Một mình chơ vơ\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
+        }
+      ],
+      "errorSquiggleRange": null,
+      "charTimestampsMs": [
+        11176,
+        11212,
+        11248,
+        11285,
+        11321,
+        11357,
+        11393,
+        11429,
+        11466,
+        11502,
+        11538,
+        11574,
+        11610,
+        11647,
+        11683,
+        11719,
+        11755,
+        11792,
+        11828,
+        11864,
+        11900,
+        11936,
+        11973,
+        12009
+      ],
+      "startMs": 11176,
+      "endMs": 12045,
+      "vocalStartMs": 11176,
+      "vocalEndMs": 12045,
+      "source": "thanh_do_chorus",
+      "matchScore": 100.0,
+      "words": [
+        {
+          "word": "Một",
+          "startMs": 11176,
+          "endMs": 11383
+        },
+        {
+          "word": "mình",
+          "startMs": 11383,
+          "endMs": 11527
+        },
+        {
+          "word": "chơ",
+          "startMs": 11527,
+          "endMs": 11838
+        },
+        {
+          "word": "vơ",
+          "startMs": 11838,
+          "endMs": 12045
+        }
+      ]
     },
     {
       "lineIndex": 10,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "Một mình chơ vơ",
-      "rawCode": "mot.minh(\"chơ vơ\");",
+      "lyricSource": "giữa không gian trăm ngàn sắc màu",
+      "rawCode": "sing(\"giữa không gian trăm ngàn sắc màu\");",
       "tokens": [
         {
-          "text": "mot",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "minh",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7120,7 +8086,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"chơ vơ\"",
+          "text": "\"giữa không gian trăm ngàn sắc màu\"",
           "type": "string"
         },
         {
@@ -7134,134 +8100,103 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        11234,
-        11302,
-        11371,
-        11405,
-        11439,
-        11507,
-        11576,
-        11644,
-        11667,
-        11689,
-        11712,
-        11780,
-        11848,
-        11882,
-        11916,
-        11984,
-        12002,
-        12024,
-        12046
+        12045,
+        12084,
+        12123,
+        12162,
+        12201,
+        12240,
+        12278,
+        12317,
+        12356,
+        12395,
+        12434,
+        12473,
+        12512,
+        12551,
+        12590,
+        12629,
+        12667,
+        12706,
+        12745,
+        12784,
+        12823,
+        12862,
+        12901,
+        12940,
+        12979,
+        13018,
+        13057,
+        13095,
+        13134,
+        13173,
+        13212,
+        13251,
+        13290,
+        13329,
+        13368,
+        13407,
+        13446,
+        13484,
+        13523,
+        13562,
+        13601,
+        13640
       ],
-      "startMs": 11234,
-      "endMs": 12046,
-      "vocalStartMs": 11234,
-      "vocalEndMs": 12053,
+      "startMs": 12045,
+      "endMs": 13679,
+      "vocalStartMs": 12045,
+      "vocalEndMs": 13679,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "giữa",
+          "startMs": 12045,
+          "endMs": 12293
+        },
+        {
+          "word": "không",
+          "startMs": 12293,
+          "endMs": 12500
+        },
+        {
+          "word": "gian",
+          "startMs": 12500,
+          "endMs": 12686
+        },
+        {
+          "word": "trăm",
+          "startMs": 12686,
+          "endMs": 12914
+        },
+        {
+          "word": "ngàn",
+          "startMs": 12914,
+          "endMs": 13120
+        },
+        {
+          "word": "sắc",
+          "startMs": 13120,
+          "endMs": 13348
+        },
+        {
+          "word": "màu",
+          "startMs": 13348,
+          "endMs": 13679
+        }
+      ]
     },
     {
       "lineIndex": 11,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "giữa không gian trăm ngàn sắc màu",
-      "rawCode": "giua.khongGianTram(\"ngàn sắc màu\");",
-      "tokens": [
-        {
-          "text": "giua",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "khongGianTram",
-          "type": "function"
-        },
-        {
-          "text": "(",
-          "type": "bracketCyan"
-        },
-        {
-          "text": "\"ngàn sắc màu\"",
-          "type": "string"
-        },
-        {
-          "text": ")",
-          "type": "bracketCyan"
-        },
-        {
-          "text": ";",
-          "type": "plain"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        12084,
-        12144,
-        12204,
-        12264,
-        12294,
-        12324,
-        12384,
-        12444,
-        12504,
-        12564,
-        12624,
-        12684,
-        12744,
-        12804,
-        12864,
-        12924,
-        12984,
-        13044,
-        13064,
-        13084,
-        13104,
-        13164,
-        13224,
-        13284,
-        13314,
-        13344,
-        13404,
-        13464,
-        13494,
-        13524,
-        13584,
-        13644,
-        13662,
-        13684,
-        13706
-      ],
-      "startMs": 12084,
-      "endMs": 13706,
-      "vocalStartMs": 12084,
-      "vocalEndMs": 13704,
-      "source": "thanh_do_chorus",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 12,
-      "kind": "error",
-      "indent": 1,
       "lyricSource": "Cớ sao anh chỉ một màu cô đơn?",
-      "rawCode": "throw Error(\"Cớ sao anh chỉ một màu cô đơn?\");",
+      "rawCode": "sing(\"Cớ sao anh chỉ một màu cô đơn?\");",
       "tokens": [
         {
-          "text": "throw",
-          "type": "keyword"
-        },
-        {
-          "text": " ",
-          "type": "plain"
-        },
-        {
-          "text": "Error",
-          "type": "identifier"
+          "text": "sing",
+          "type": "function"
         },
         {
           "text": "(",
@@ -7280,83 +8215,106 @@
           "type": "plain"
         }
       ],
-      "errorSquiggleRange": [
-        12,
-        44
-      ],
+      "errorSquiggleRange": null,
       "charTimestampsMs": [
-        13736,
-        13736,
-        13737,
-        13737,
-        13738,
-        13738,
-        13738,
-        13739,
-        13739,
-        13739,
-        13740,
-        13740,
-        13741,
-        13741,
-        13854,
-        13911,
-        13968,
-        14082,
-        14195,
-        14252,
-        14309,
-        14423,
-        14536,
-        14593,
-        14650,
-        14764,
-        14877,
-        14934,
-        14991,
-        15105,
-        15218,
-        15275,
-        15332,
-        15445,
-        15559,
-        15616,
-        15672,
-        15786,
-        15843,
-        15900,
-        16014,
-        16127,
-        16240,
-        16258,
-        16280,
-        16302
+        13896,
+        13961,
+        14026,
+        14091,
+        14156,
+        14221,
+        14286,
+        14351,
+        14416,
+        14481,
+        14546,
+        14611,
+        14676,
+        14741,
+        14806,
+        14871,
+        14936,
+        15001,
+        15066,
+        15131,
+        15196,
+        15261,
+        15326,
+        15391,
+        15456,
+        15521,
+        15586,
+        15651,
+        15716,
+        15781,
+        15846,
+        15911,
+        15976,
+        16041,
+        16106,
+        16171,
+        16236,
+        16301,
+        16366
       ],
-      "startMs": 13736,
-      "endMs": 16302,
-      "vocalStartMs": 13741,
-      "vocalEndMs": 16354,
+      "startMs": 13896,
+      "endMs": 16431,
+      "vocalStartMs": 13896,
+      "vocalEndMs": 16431,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "Cớ",
+          "startMs": 13896,
+          "endMs": 14031
+        },
+        {
+          "word": "sao",
+          "startMs": 14031,
+          "endMs": 14258
+        },
+        {
+          "word": "anh",
+          "startMs": 14258,
+          "endMs": 14486
+        },
+        {
+          "word": "chỉ",
+          "startMs": 14486,
+          "endMs": 14693
+        },
+        {
+          "word": "một",
+          "startMs": 14693,
+          "endMs": 14900
+        },
+        {
+          "word": "màu",
+          "startMs": 14900,
+          "endMs": 15314
+        },
+        {
+          "word": "cô",
+          "startMs": 15314,
+          "endMs": 15521
+        },
+        {
+          "word": "đơn?",
+          "startMs": 15521,
+          "endMs": 16431
+        }
+      ]
     },
     {
-      "lineIndex": 13,
+      "lineIndex": 12,
       "kind": "statement",
       "indent": 1,
       "lyricSource": "Là tại anh luôn",
-      "rawCode": "la.tai(\"anh luôn\");",
+      "rawCode": "sing(\"Là tại anh luôn\");",
       "tokens": [
         {
-          "text": "la",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "tai",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7364,7 +8322,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"anh luôn\"",
+          "text": "\"Là tại anh luôn\"",
           "type": "string"
         },
         {
@@ -7378,92 +8336,161 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        18390,
-        18455,
-        18488,
-        18520,
-        18585,
-        18650,
+        18293,
+        18328,
+        18362,
+        18396,
+        18431,
+        18466,
+        18500,
+        18534,
+        18569,
+        18604,
+        18638,
         18672,
-        18693,
-        18715,
-        18780,
+        18707,
+        18742,
+        18776,
+        18810,
         18845,
-        18878,
-        18910,
-        18975,
-        19040,
-        19105,
-        19123,
-        19145,
-        19167
+        18880,
+        18914,
+        18948,
+        18983,
+        19018,
+        19052,
+        19086
       ],
-      "startMs": 18390,
-      "endMs": 19167,
-      "vocalStartMs": 18390,
-      "vocalEndMs": 19170,
+      "startMs": 18293,
+      "endMs": 19121,
+      "vocalStartMs": 18293,
+      "vocalEndMs": 19121,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "Là",
+          "startMs": 18293,
+          "endMs": 18417
+        },
+        {
+          "word": "tại",
+          "startMs": 18417,
+          "endMs": 18728
+        },
+        {
+          "word": "anh",
+          "startMs": 18728,
+          "endMs": 18976
+        },
+        {
+          "word": "luôn",
+          "startMs": 18976,
+          "endMs": 19121
+        }
+      ]
     },
     {
-      "lineIndex": 14,
+      "lineIndex": 13,
       "kind": "statement",
       "indent": 1,
       "lyricSource": "khóa trái con tim",
-      "rawCode": "khoa.traiConTim(",
+      "rawCode": "sing(\"khóa trái con tim\");",
       "tokens": [
         {
-          "text": "khoa",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "traiConTim",
+          "text": "sing",
           "type": "function"
         },
         {
           "text": "(",
           "type": "bracketCyan"
+        },
+        {
+          "text": "\"khóa trái con tim\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
         }
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        19202,
-        19270,
-        19338,
-        19406,
-        19440,
-        19474,
-        19542,
-        19610,
-        19678,
-        19746,
-        19814,
-        19882,
-        19950,
-        20018,
-        20086,
-        20104
+        19121,
+        19156,
+        19191,
+        19226,
+        19261,
+        19296,
+        19331,
+        19366,
+        19401,
+        19436,
+        19471,
+        19506,
+        19541,
+        19576,
+        19611,
+        19646,
+        19681,
+        19716,
+        19751,
+        19786,
+        19821,
+        19856,
+        19891,
+        19926,
+        19961,
+        19996
       ],
-      "startMs": 19202,
-      "endMs": 20104,
-      "vocalStartMs": 19202,
-      "vocalEndMs": 20154,
+      "startMs": 19121,
+      "endMs": 20031,
+      "vocalStartMs": 19121,
+      "vocalEndMs": 20031,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "khóa",
+          "startMs": 19121,
+          "endMs": 19431
+        },
+        {
+          "word": "trái",
+          "startMs": 19431,
+          "endMs": 19597
+        },
+        {
+          "word": "con",
+          "startMs": 19597,
+          "endMs": 19803
+        },
+        {
+          "word": "tim",
+          "startMs": 19803,
+          "endMs": 20031
+        }
+      ]
     },
     {
-      "lineIndex": 15,
-      "kind": "statement_arg",
-      "indent": 2,
+      "lineIndex": 14,
+      "kind": "statement",
+      "indent": 1,
       "lyricSource": "mình không để ai bước đến",
-      "rawCode": "\"mình không để ai bước đến\");",
+      "rawCode": "sing(\"mình không để ai bước đến\");",
       "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
         {
           "text": "\"mình không để ai bước đến\"",
           "type": "string"
@@ -7479,61 +8506,176 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        20134,
-        20154,
-        20222,
-        20290,
+        20031,
+        20072,
+        20113,
+        20153,
+        20194,
+        20235,
+        20276,
+        20316,
         20357,
-        20391,
-        20425,
-        20493,
+        20398,
+        20439,
+        20479,
+        20520,
         20561,
-        20629,
-        20697,
-        20731,
+        20602,
+        20642,
+        20683,
+        20724,
         20765,
-        20833,
-        20867,
-        20901,
+        20806,
+        20846,
+        20887,
+        20928,
         20969,
-        21003,
-        21037,
-        21105,
-        21173,
-        21241,
-        21275,
-        21309,
-        21377,
-        21445,
-        21463,
-        21485,
-        21507
+        21009,
+        21050,
+        21091,
+        21132,
+        21172,
+        21213,
+        21254,
+        21295,
+        21335,
+        21376
       ],
-      "startMs": 20134,
-      "endMs": 21507,
-      "vocalStartMs": 20154,
-      "vocalEndMs": 21513,
+      "startMs": 20031,
+      "endMs": 21417,
+      "vocalStartMs": 20031,
+      "vocalEndMs": 21417,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "mình",
+          "startMs": 20031,
+          "endMs": 20238
+        },
+        {
+          "word": "không",
+          "startMs": 20238,
+          "endMs": 20507
+        },
+        {
+          "word": "để",
+          "startMs": 20507,
+          "endMs": 20714
+        },
+        {
+          "word": "ai",
+          "startMs": 20714,
+          "endMs": 20962
+        },
+        {
+          "word": "bước",
+          "startMs": 20962,
+          "endMs": 21169
+        },
+        {
+          "word": "đến",
+          "startMs": 21169,
+          "endMs": 21417
+        }
+      ]
+    },
+    {
+      "lineIndex": 15,
+      "kind": "statement",
+      "indent": 1,
+      "lyricSource": "Vì chấp niệm trong",
+      "rawCode": "sing(\"Vì chấp niệm trong\");",
+      "tokens": [
+        {
+          "text": "sing",
+          "type": "function"
+        },
+        {
+          "text": "(",
+          "type": "bracketCyan"
+        },
+        {
+          "text": "\"Vì chấp niệm trong\"",
+          "type": "string"
+        },
+        {
+          "text": ")",
+          "type": "bracketCyan"
+        },
+        {
+          "text": ";",
+          "type": "plain"
+        }
+      ],
+      "errorSquiggleRange": null,
+      "charTimestampsMs": [
+        21666,
+        21704,
+        21741,
+        21779,
+        21816,
+        21854,
+        21891,
+        21929,
+        21966,
+        22004,
+        22041,
+        22079,
+        22116,
+        22154,
+        22191,
+        22229,
+        22266,
+        22304,
+        22341,
+        22379,
+        22416,
+        22454,
+        22491,
+        22529,
+        22566,
+        22604,
+        22641
+      ],
+      "startMs": 21666,
+      "endMs": 22679,
+      "vocalStartMs": 21666,
+      "vocalEndMs": 22679,
+      "source": "thanh_do_chorus",
+      "matchScore": 100.0,
+      "words": [
+        {
+          "word": "Vì",
+          "startMs": 21666,
+          "endMs": 22017
+        },
+        {
+          "word": "chấp",
+          "startMs": 22017,
+          "endMs": 22245
+        },
+        {
+          "word": "niệm",
+          "startMs": 22245,
+          "endMs": 22452
+        },
+        {
+          "word": "trong",
+          "startMs": 22452,
+          "endMs": 22679
+        }
+      ]
     },
     {
       "lineIndex": 16,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "Vì chấp niệm trong",
-      "rawCode": "vi.chap(\"niệm trong\");",
+      "lyricSource": "lòng anh từ lâu vẹn nguyên với em",
+      "rawCode": "sing(\"lòng anh từ lâu vẹn nguyên với em\");",
       "tokens": [
         {
-          "text": "vi",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "chap",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7541,7 +8683,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"niệm trong\"",
+          "text": "\"lòng anh từ lâu vẹn nguyên với em\"",
           "type": "string"
         },
         {
@@ -7555,54 +8697,107 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        21781,
-        21847,
-        21880,
-        21913,
-        21979,
-        22044,
-        22110,
-        22132,
-        22154,
-        22176,
-        22242,
-        22308,
-        22373,
-        22406,
-        22439,
-        22505,
-        22571,
-        22636,
-        22702,
-        22720,
-        22742,
-        22764
+        22679,
+        22735,
+        22791,
+        22848,
+        22904,
+        22960,
+        23016,
+        23072,
+        23128,
+        23184,
+        23241,
+        23297,
+        23353,
+        23409,
+        23465,
+        23522,
+        23578,
+        23634,
+        23690,
+        23746,
+        23802,
+        23858,
+        23915,
+        23971,
+        24027,
+        24083,
+        24139,
+        24196,
+        24252,
+        24308,
+        24364,
+        24420,
+        24476,
+        24532,
+        24589,
+        24645,
+        24701,
+        24757,
+        24813,
+        24870,
+        24926,
+        24982
       ],
-      "startMs": 21781,
-      "endMs": 22764,
-      "vocalStartMs": 21781,
-      "vocalEndMs": 22768,
+      "startMs": 22679,
+      "endMs": 25038,
+      "vocalStartMs": 22679,
+      "vocalEndMs": 25038,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "lòng",
+          "startMs": 22679,
+          "endMs": 22928
+        },
+        {
+          "word": "anh",
+          "startMs": 22928,
+          "endMs": 23114
+        },
+        {
+          "word": "từ",
+          "startMs": 23114,
+          "endMs": 23383
+        },
+        {
+          "word": "lâu",
+          "startMs": 23383,
+          "endMs": 23610
+        },
+        {
+          "word": "vẹn",
+          "startMs": 23610,
+          "endMs": 23879
+        },
+        {
+          "word": "nguyên",
+          "startMs": 23879,
+          "endMs": 24107
+        },
+        {
+          "word": "với",
+          "startMs": 24107,
+          "endMs": 24335
+        },
+        {
+          "word": "em",
+          "startMs": 24335,
+          "endMs": 25038
+        }
+      ]
     },
     {
       "lineIndex": 17,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "lòng anh từ lâu vẹn nguyên với em",
-      "rawCode": "long.anhTuLau(\"vẹn nguyên với em\");",
+      "lyricSource": "Sâu trong vô thức",
+      "rawCode": "sing(\"Sâu trong vô thức\");",
       "tokens": [
         {
-          "text": "long",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "anhTuLau",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7610,7 +8805,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"vẹn nguyên với em\"",
+          "text": "\"Sâu trong vô thức\"",
           "type": "string"
         },
         {
@@ -7624,67 +8819,71 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        22800,
-        22880,
-        22960,
-        23040,
-        23080,
-        23120,
-        23200,
-        23280,
-        23360,
-        23440,
-        23521,
-        23601,
-        23681,
-        23708,
-        23734,
-        23761,
-        23841,
-        23922,
-        23962,
-        24002,
-        24082,
-        24162,
-        24242,
-        24322,
-        24402,
-        24442,
-        24482,
-        24562,
-        24643,
-        24683,
-        24723,
-        24803,
-        24821,
-        24843,
-        24865
+        25824,
+        25857,
+        25889,
+        25922,
+        25955,
+        25987,
+        26020,
+        26053,
+        26085,
+        26118,
+        26151,
+        26183,
+        26216,
+        26248,
+        26281,
+        26314,
+        26346,
+        26379,
+        26412,
+        26444,
+        26477,
+        26510,
+        26542,
+        26575,
+        26608,
+        26640
       ],
-      "startMs": 22800,
-      "endMs": 24865,
-      "vocalStartMs": 22800,
-      "vocalEndMs": 24883,
+      "startMs": 25824,
+      "endMs": 26673,
+      "vocalStartMs": 25824,
+      "vocalEndMs": 26673,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "Sâu",
+          "startMs": 25824,
+          "endMs": 26217
+        },
+        {
+          "word": "trong",
+          "startMs": 26217,
+          "endMs": 26383
+        },
+        {
+          "word": "vô",
+          "startMs": 26383,
+          "endMs": 26549
+        },
+        {
+          "word": "thức",
+          "startMs": 26549,
+          "endMs": 26673
+        }
+      ]
     },
     {
       "lineIndex": 18,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "Sâu trong vô thức",
-      "rawCode": "sau.trong(\"vô thức\");",
+      "lyricSource": "anh ngỡ em đang nơi này",
+      "rawCode": "sing(\"anh ngỡ em đang nơi này\");",
       "tokens": [
         {
-          "text": "sau",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "trong",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7692,7 +8891,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"vô thức\"",
+          "text": "\"anh ngỡ em đang nơi này\"",
           "type": "string"
         },
         {
@@ -7706,125 +8905,87 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        25963,
-        26022,
-        26082,
-        26112,
-        26141,
-        26200,
-        26259,
-        26319,
-        26378,
-        26398,
-        26417,
-        26437,
-        26496,
-        26526,
-        26556,
-        26615,
-        26674,
-        26734,
-        26752,
-        26774,
-        26796
+        26673,
+        26711,
+        26749,
+        26787,
+        26826,
+        26864,
+        26902,
+        26940,
+        26978,
+        27016,
+        27054,
+        27092,
+        27130,
+        27169,
+        27207,
+        27245,
+        27283,
+        27321,
+        27359,
+        27397,
+        27436,
+        27474,
+        27512,
+        27550,
+        27588,
+        27626,
+        27664,
+        27702,
+        27740,
+        27779,
+        27817,
+        27855
       ],
-      "startMs": 25963,
-      "endMs": 26796,
-      "vocalStartMs": 25963,
-      "vocalEndMs": 26793,
+      "startMs": 26673,
+      "endMs": 27893,
+      "vocalStartMs": 26673,
+      "vocalEndMs": 27893,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
+      "words": [
+        {
+          "word": "anh",
+          "startMs": 26673,
+          "endMs": 26900
+        },
+        {
+          "word": "ngỡ",
+          "startMs": 26900,
+          "endMs": 27086
+        },
+        {
+          "word": "em",
+          "startMs": 27086,
+          "endMs": 27335
+        },
+        {
+          "word": "đang",
+          "startMs": 27335,
+          "endMs": 27438
+        },
+        {
+          "word": "nơi",
+          "startMs": 27438,
+          "endMs": 27645
+        },
+        {
+          "word": "này",
+          "startMs": 27645,
+          "endMs": 27893
+        }
+      ]
     },
     {
       "lineIndex": 19,
       "kind": "statement",
       "indent": 1,
-      "lyricSource": "anh ngỡ em đang nơi này",
-      "rawCode": "anh.ngoEmDang(\"nơi này\");",
-      "tokens": [
-        {
-          "text": "anh",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "ngoEmDang",
-          "type": "function"
-        },
-        {
-          "text": "(",
-          "type": "bracketCyan"
-        },
-        {
-          "text": "\"nơi này\"",
-          "type": "string"
-        },
-        {
-          "text": ")",
-          "type": "bracketCyan"
-        },
-        {
-          "text": ";",
-          "type": "plain"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        26812,
-        26879,
-        26947,
-        26980,
-        27014,
-        27081,
-        27149,
-        27216,
-        27283,
-        27351,
-        27418,
-        27485,
-        27553,
-        27575,
-        27598,
-        27620,
-        27687,
-        27755,
-        27788,
-        27822,
-        27889,
-        27957,
-        27975,
-        27997,
-        28019
-      ],
-      "startMs": 26812,
-      "endMs": 28019,
-      "vocalStartMs": 26812,
-      "vocalEndMs": 28024,
-      "source": "thanh_do_chorus",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 20,
-      "kind": "statement",
-      "indent": 1,
       "lyricSource": "Ký ức vấn vương về em vơi đầy",
-      "rawCode": "ky.ucVanVuong(\"về em vơi đầy\");",
+      "rawCode": "sing(\"Ký ức vấn vương về em vơi đầy\");",
       "tokens": [
         {
-          "text": "ky",
-          "type": "identifier"
-        },
-        {
-          "text": ".",
-          "type": "plain"
-        },
-        {
-          "text": "ucVanVuong",
+          "text": "sing",
           "type": "function"
         },
         {
@@ -7832,7 +8993,7 @@
           "type": "bracketCyan"
         },
         {
-          "text": "\"về em vơi đầy\"",
+          "text": "\"Ký ức vấn vương về em vơi đầy\"",
           "type": "string"
         },
         {
@@ -7846,438 +9007,93 @@
       ],
       "errorSquiggleRange": null,
       "charTimestampsMs": [
-        28251,
-        28352,
-        28402,
-        28452,
-        28552,
-        28653,
-        28753,
-        28853,
-        28954,
-        29054,
-        29154,
-        29254,
-        29355,
-        29388,
-        29422,
-        29455,
-        29556,
-        29606,
-        29656,
-        29756,
-        29806,
-        29857,
-        29957,
-        30058,
-        30108,
-        30158,
-        30258,
-        30359,
-        30377,
-        30399,
-        30421
+        28100,
+        28162,
+        28224,
+        28286,
+        28348,
+        28410,
+        28472,
+        28535,
+        28597,
+        28659,
+        28721,
+        28783,
+        28845,
+        28907,
+        28969,
+        29031,
+        29093,
+        29155,
+        29217,
+        29280,
+        29342,
+        29404,
+        29466,
+        29528,
+        29590,
+        29652,
+        29714,
+        29776,
+        29838,
+        29900,
+        29962,
+        30024,
+        30087,
+        30149,
+        30211,
+        30273,
+        30335,
+        30397
       ],
-      "startMs": 28251,
-      "endMs": 30421,
-      "vocalStartMs": 28251,
+      "startMs": 28100,
+      "endMs": 30459,
+      "vocalStartMs": 28100,
       "vocalEndMs": 30459,
       "source": "thanh_do_chorus",
       "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 21,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "DANCE MODE // 134 BPM",
-      "rawCode": "// DANCE MODE // 134 BPM",
-      "tokens": [
+      "words": [
         {
-          "text": "// DANCE MODE // 134 BPM",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        31440,
-        31460,
-        31480,
-        31500,
-        31659,
-        31818,
-        31976,
-        32135,
-        32214,
-        32294,
-        32453,
-        32612,
-        32770,
-        32850,
-        32929,
-        33088,
-        33168,
-        33247,
-        33406,
-        33565,
-        33644,
-        33724,
-        33883,
-        34041
-      ],
-      "startMs": 31440,
-      "endMs": 34041,
-      "vocalStartMs": 31500,
-      "vocalEndMs": 34200,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 22,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "FEEL THE BASS DROP",
-      "rawCode": "// FEEL THE BASS DROP",
-      "tokens": [
+          "word": "Ký",
+          "startMs": 28100,
+          "endMs": 28245
+        },
         {
-          "text": "// FEEL THE BASS DROP",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        34940,
-        34960,
-        34980,
-        35000,
-        35213,
-        35426,
-        35640,
-        35746,
-        35853,
-        36066,
-        36280,
-        36386,
-        36493,
-        36706,
-        36920,
-        37134,
-        37240,
-        37347,
-        37560,
-        37774,
-        37987
-      ],
-      "startMs": 34940,
-      "endMs": 37987,
-      "vocalStartMs": 35000,
-      "vocalEndMs": 38200,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 23,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "FOCUS ON THE VIBE",
-      "rawCode": "// FOCUS ON THE VIBE",
-      "tokens": [
+          "word": "ức",
+          "startMs": 28245,
+          "endMs": 28411
+        },
         {
-          "text": "// FOCUS ON THE VIBE",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        39140,
-        39160,
-        39180,
-        39200,
-        39429,
-        39657,
-        39886,
-        40114,
-        40228,
-        40343,
-        40572,
-        40686,
-        40800,
-        41029,
-        41257,
-        41372,
-        41486,
-        41714,
-        41943,
-        42172
-      ],
-      "startMs": 39140,
-      "endMs": 42172,
-      "vocalStartMs": 39200,
-      "vocalEndMs": 42400,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 24,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "LIGHT IT UP // NEON",
-      "rawCode": "// LIGHT IT UP // NEON",
-      "tokens": [
+          "word": "vấn",
+          "startMs": 28411,
+          "endMs": 28680
+        },
         {
-          "text": "// LIGHT IT UP // NEON",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        43440,
-        43460,
-        43480,
-        43500,
-        43707,
-        43913,
-        44120,
-        44326,
-        44430,
-        44533,
-        44740,
-        44844,
-        44947,
-        45154,
-        45257,
-        45360,
-        45566,
-        45670,
-        45773,
-        45980,
-        46186,
-        46393
-      ],
-      "startMs": 43440,
-      "endMs": 46393,
-      "vocalStartMs": 43500,
-      "vocalEndMs": 46600,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 25,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "SLOW MOTION // 60FPS",
-      "rawCode": "// SLOW MOTION // 60FPS",
-      "tokens": [
+          "word": "vương",
+          "startMs": 28680,
+          "endMs": 28907
+        },
         {
-          "text": "// SLOW MOTION // 60FPS",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        47740,
-        47760,
-        47780,
-        47800,
-        48000,
-        48200,
-        48400,
-        48500,
-        48600,
-        48800,
-        49000,
-        49200,
-        49400,
-        49600,
-        49700,
-        49800,
-        50000,
-        50100,
-        50200,
-        50400,
-        50600,
-        50800,
-        51000
-      ],
-      "startMs": 47740,
-      "endMs": 51000,
-      "vocalStartMs": 47800,
-      "vocalEndMs": 51200,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 26,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "OWN THE STAGE TONIGHT",
-      "rawCode": "// OWN THE STAGE TONIGHT",
-      "tokens": [
+          "word": "về",
+          "startMs": 28907,
+          "endMs": 29114
+        },
         {
-          "text": "// OWN THE STAGE TONIGHT",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        52340,
-        52360,
-        52380,
-        52400,
-        52589,
-        52778,
-        52872,
-        52967,
-        53156,
-        53344,
-        53438,
-        53533,
-        53722,
-        53911,
-        54100,
-        54289,
-        54384,
-        54478,
-        54667,
-        54856,
-        55045,
-        55233,
-        55422,
-        55611
-      ],
-      "startMs": 52340,
-      "endMs": 55611,
-      "vocalStartMs": 52400,
-      "vocalEndMs": 55800,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 27,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "TURN UP THE FREQUENCY",
-      "rawCode": "// TURN UP THE FREQUENCY",
-      "tokens": [
+          "word": "em",
+          "startMs": 29114,
+          "endMs": 29404
+        },
         {
-          "text": "// TURN UP THE FREQUENCY",
-          "type": "commentGlow"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        56940,
-        56960,
-        56980,
-        57000,
-        57200,
-        57400,
-        57600,
-        57700,
-        57800,
-        58000,
-        58100,
-        58200,
-        58400,
-        58600,
-        58700,
-        58800,
-        59000,
-        59200,
-        59400,
-        59600,
-        59800,
-        60000,
-        60200,
-        60400
-      ],
-      "startMs": 56940,
-      "endMs": 60400,
-      "vocalStartMs": 57000,
-      "vocalEndMs": 60600,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 28,
-      "kind": "comment_glow",
-      "indent": 1,
-      "lyricSource": "CLIMAX DROP // ACME VIBE",
-      "rawCode": "// CLIMAX DROP // ACME VIBE",
-      "tokens": [
+          "word": "vơi",
+          "startMs": 29404,
+          "endMs": 29776
+        },
         {
-          "text": "// CLIMAX DROP // ACME VIBE",
-          "type": "commentGlow"
+          "word": "đầy",
+          "startMs": 29776,
+          "endMs": 30459
         }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        61740,
-        61760,
-        61780,
-        61800,
-        62050,
-        62300,
-        62550,
-        62800,
-        63050,
-        63175,
-        63300,
-        63550,
-        63800,
-        64050,
-        64175,
-        64300,
-        64550,
-        64675,
-        64800,
-        65050,
-        65300,
-        65550,
-        65675,
-        65800,
-        66050,
-        66300,
-        66550
-      ],
-      "startMs": 61740,
-      "endMs": 66550,
-      "vocalStartMs": 61800,
-      "vocalEndMs": 66800,
-      "source": "dance_drop_hud",
-      "matchScore": 100.0,
-      "locked": false
-    },
-    {
-      "lineIndex": 29,
-      "kind": "closer",
-      "indent": 0,
-      "lyricSource": "",
-      "rawCode": "}",
-      "tokens": [
-        {
-          "text": "}",
-          "type": "bracketGold"
-        }
-      ],
-      "errorSquiggleRange": null,
-      "charTimestampsMs": [
-        66730
-      ],
-      "startMs": 66730,
-      "endMs": 66730,
-      "vocalStartMs": 66730,
-      "vocalEndMs": 66850,
-      "source": "declaration",
-      "matchScore": 100.0,
-      "locked": false
+      ]
     }
   ],
   "fxPlan": {
@@ -8315,17 +9131,18 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.18,
-      "bgBokeh": 0.16,
+      "subjectSpotlight": 0.28,
+      "bgBokeh": 0.26,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
       "danceCutMode": "highlight",
       "motionBlur": 0.55,
-      "cameraPunch": 0.72,
-      "danceTextMode": "off",
-      "slowMoEmphasis": 0.88,
-      "slowMoLetterbox": true
+      "cameraPunch": 0.68,
+      "danceTextMode": "karaoke-bottom",
+      "visualMode": "jizura",
+      "slowMoEmphasis": 0.0,
+      "slowMoLetterbox": false
     },
     "lineChoreo": [
       {

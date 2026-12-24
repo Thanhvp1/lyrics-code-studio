@@ -5,7 +5,7 @@
       "source": "thanh-do-remix",
       "track_name": "Thành Đô (Tuấn Siêu Remix)",
       "artist_name": "Tuấn Siêu",
-      "line_count": 24,
+      "line_count": 20,
       "has_synced": true
     }
   ],
@@ -14,16 +14,38 @@
     "thanh-do-remix"
   ],
   "overall_confidence": 100.0,
-  "verified_line_count": 24,
-  "total_line_count": 24,
+  "verified_line_count": 20,
+  "total_line_count": 20,
   "dropped_hallucinations": 0,
   "lines": [
     {
       "index": 0,
       "start_ms": 458,
-      "end_ms": 1311,
+      "end_ms": 1368,
       "text": "Ngày nào mà còn",
       "raw_asr_text": "Ngày nào mà còn",
+      "words": [
+        {
+          "word": "Ngày",
+          "start_ms": 458,
+          "end_ms": 727
+        },
+        {
+          "word": "nào",
+          "start_ms": 727,
+          "end_ms": 996
+        },
+        {
+          "word": "mà",
+          "start_ms": 996,
+          "end_ms": 1141
+        },
+        {
+          "word": "còn",
+          "start_ms": 1141,
+          "end_ms": 1368
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -31,10 +53,32 @@
     },
     {
       "index": 1,
-      "start_ms": 1342,
-      "end_ms": 3895,
-      "text": "thiếu vắng bóng em thì ngày còn dài như đêm",
-      "raw_asr_text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "start_ms": 1368,
+      "end_ms": 2320,
+      "text": "thiếu vắng bóng em",
+      "raw_asr_text": "thiếu vắng bóng em",
+      "words": [
+        {
+          "word": "thiếu",
+          "start_ms": 1368,
+          "end_ms": 1658
+        },
+        {
+          "word": "vắng",
+          "start_ms": 1658,
+          "end_ms": 1824
+        },
+        {
+          "word": "bóng",
+          "start_ms": 1824,
+          "end_ms": 2113
+        },
+        {
+          "word": "em",
+          "start_ms": 2113,
+          "end_ms": 2320
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -42,10 +86,42 @@
     },
     {
       "index": 2,
-      "start_ms": 4140,
-      "end_ms": 4934,
-      "text": "Ngày nào mà còn",
-      "raw_asr_text": "Ngày nào mà còn",
+      "start_ms": 2320,
+      "end_ms": 3829,
+      "text": "thì ngày còn dài như đêm",
+      "raw_asr_text": "thì ngày còn dài như đêm",
+      "words": [
+        {
+          "word": "thì",
+          "start_ms": 2320,
+          "end_ms": 2548
+        },
+        {
+          "word": "ngày",
+          "start_ms": 2548,
+          "end_ms": 2713
+        },
+        {
+          "word": "còn",
+          "start_ms": 2713,
+          "end_ms": 2920
+        },
+        {
+          "word": "dài",
+          "start_ms": 2920,
+          "end_ms": 3189
+        },
+        {
+          "word": "như",
+          "start_ms": 3189,
+          "end_ms": 3417
+        },
+        {
+          "word": "đêm",
+          "start_ms": 3789,
+          "end_ms": 3829
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -53,10 +129,32 @@
     },
     {
       "index": 3,
-      "start_ms": 4965,
-      "end_ms": 7346,
-      "text": "thiếu vắng bóng em thì ngày còn dài như đêm",
-      "raw_asr_text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "start_ms": 4120,
+      "end_ms": 4968,
+      "text": "Ngày nào mà còn",
+      "raw_asr_text": "Ngày nào mà còn",
+      "words": [
+        {
+          "word": "Ngày",
+          "start_ms": 4120,
+          "end_ms": 4348
+        },
+        {
+          "word": "nào",
+          "start_ms": 4348,
+          "end_ms": 4555
+        },
+        {
+          "word": "mà",
+          "start_ms": 4555,
+          "end_ms": 4720
+        },
+        {
+          "word": "còn",
+          "start_ms": 4720,
+          "end_ms": 4968
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -64,10 +162,32 @@
     },
     {
       "index": 4,
-      "start_ms": 7656,
-      "end_ms": 8586,
-      "text": "Chừng nào vẫn còn",
-      "raw_asr_text": "Chừng nào vẫn còn",
+      "start_ms": 4968,
+      "end_ms": 5941,
+      "text": "thiếu vắng bóng em",
+      "raw_asr_text": "thiếu vắng bóng em",
+      "words": [
+        {
+          "word": "thiếu",
+          "start_ms": 4968,
+          "end_ms": 5237
+        },
+        {
+          "word": "vắng",
+          "start_ms": 5237,
+          "end_ms": 5424
+        },
+        {
+          "word": "bóng",
+          "start_ms": 5424,
+          "end_ms": 5734
+        },
+        {
+          "word": "em",
+          "start_ms": 5734,
+          "end_ms": 5941
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -75,10 +195,42 @@
     },
     {
       "index": 5,
-      "start_ms": 8617,
-      "end_ms": 11028,
-      "text": "ai nhắc đến tên thì anh còn chưa thể quên",
-      "raw_asr_text": "ai nhắc đến tên thì anh còn chưa thể quên",
+      "start_ms": 5941,
+      "end_ms": 7369,
+      "text": "thì ngày còn dài như đêm",
+      "raw_asr_text": "thì ngày còn dài như đêm",
+      "words": [
+        {
+          "word": "thì",
+          "start_ms": 5941,
+          "end_ms": 6148
+        },
+        {
+          "word": "ngày",
+          "start_ms": 6148,
+          "end_ms": 6313
+        },
+        {
+          "word": "còn",
+          "start_ms": 6313,
+          "end_ms": 6500
+        },
+        {
+          "word": "dài",
+          "start_ms": 6500,
+          "end_ms": 6769
+        },
+        {
+          "word": "như",
+          "start_ms": 6769,
+          "end_ms": 6996
+        },
+        {
+          "word": "đêm",
+          "start_ms": 6996,
+          "end_ms": 7369
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -86,10 +238,32 @@
     },
     {
       "index": 6,
-      "start_ms": 11234,
-      "end_ms": 12053,
-      "text": "Một mình chơ vơ",
-      "raw_asr_text": "Một mình chơ vơ",
+      "start_ms": 7617,
+      "end_ms": 8610,
+      "text": "Chừng nào vẫn còn",
+      "raw_asr_text": "Chừng nào vẫn còn",
+      "words": [
+        {
+          "word": "Chừng",
+          "start_ms": 7617,
+          "end_ms": 7824
+        },
+        {
+          "word": "nào",
+          "start_ms": 7824,
+          "end_ms": 8113
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 8113,
+          "end_ms": 8424
+        },
+        {
+          "word": "còn",
+          "start_ms": 8424,
+          "end_ms": 8610
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -97,10 +271,32 @@
     },
     {
       "index": 7,
-      "start_ms": 12084,
-      "end_ms": 13704,
-      "text": "giữa không gian trăm ngàn sắc màu",
-      "raw_asr_text": "giữa không gian trăm ngàn sắc màu",
+      "start_ms": 8610,
+      "end_ms": 9396,
+      "text": "ai nhắc đến tên",
+      "raw_asr_text": "ai nhắc đến tên",
+      "words": [
+        {
+          "word": "ai",
+          "start_ms": 8610,
+          "end_ms": 8755
+        },
+        {
+          "word": "nhắc",
+          "start_ms": 8755,
+          "end_ms": 8962
+        },
+        {
+          "word": "đến",
+          "start_ms": 8962,
+          "end_ms": 9169
+        },
+        {
+          "word": "tên",
+          "start_ms": 9169,
+          "end_ms": 9396
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -108,10 +304,42 @@
     },
     {
       "index": 8,
-      "start_ms": 13741,
-      "end_ms": 16354,
-      "text": "Cớ sao anh chỉ một màu cô đơn?",
-      "raw_asr_text": "Cớ sao anh chỉ một màu cô đơn?",
+      "start_ms": 9396,
+      "end_ms": 11051,
+      "text": "thì anh còn chưa thể quên",
+      "raw_asr_text": "thì anh còn chưa thể quên",
+      "words": [
+        {
+          "word": "thì",
+          "start_ms": 9396,
+          "end_ms": 9665
+        },
+        {
+          "word": "anh",
+          "start_ms": 9665,
+          "end_ms": 9872
+        },
+        {
+          "word": "còn",
+          "start_ms": 9872,
+          "end_ms": 10038
+        },
+        {
+          "word": "chưa",
+          "start_ms": 10038,
+          "end_ms": 10286
+        },
+        {
+          "word": "thể",
+          "start_ms": 10286,
+          "end_ms": 10472
+        },
+        {
+          "word": "quên",
+          "start_ms": 10472,
+          "end_ms": 11051
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -119,10 +347,32 @@
     },
     {
       "index": 9,
-      "start_ms": 18390,
-      "end_ms": 19170,
-      "text": "Là tại anh luôn",
-      "raw_asr_text": "Là tại anh luôn",
+      "start_ms": 11176,
+      "end_ms": 12045,
+      "text": "Một mình chơ vơ",
+      "raw_asr_text": "Một mình chơ vơ",
+      "words": [
+        {
+          "word": "Một",
+          "start_ms": 11176,
+          "end_ms": 11383
+        },
+        {
+          "word": "mình",
+          "start_ms": 11383,
+          "end_ms": 11527
+        },
+        {
+          "word": "chơ",
+          "start_ms": 11527,
+          "end_ms": 11838
+        },
+        {
+          "word": "vơ",
+          "start_ms": 11838,
+          "end_ms": 12045
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -130,10 +380,47 @@
     },
     {
       "index": 10,
-      "start_ms": 19202,
-      "end_ms": 21513,
-      "text": "khóa trái con tim mình không để ai bước đến",
-      "raw_asr_text": "khóa trái con tim mình không để ai bước đến",
+      "start_ms": 12045,
+      "end_ms": 13679,
+      "text": "giữa không gian trăm ngàn sắc màu",
+      "raw_asr_text": "giữa không gian trăm ngàn sắc màu",
+      "words": [
+        {
+          "word": "giữa",
+          "start_ms": 12045,
+          "end_ms": 12293
+        },
+        {
+          "word": "không",
+          "start_ms": 12293,
+          "end_ms": 12500
+        },
+        {
+          "word": "gian",
+          "start_ms": 12500,
+          "end_ms": 12686
+        },
+        {
+          "word": "trăm",
+          "start_ms": 12686,
+          "end_ms": 12914
+        },
+        {
+          "word": "ngàn",
+          "start_ms": 12914,
+          "end_ms": 13120
+        },
+        {
+          "word": "sắc",
+          "start_ms": 13120,
+          "end_ms": 13348
+        },
+        {
+          "word": "màu",
+          "start_ms": 13348,
+          "end_ms": 13679
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -141,10 +428,52 @@
     },
     {
       "index": 11,
-      "start_ms": 21781,
-      "end_ms": 22768,
-      "text": "Vì chấp niệm trong",
-      "raw_asr_text": "Vì chấp niệm trong",
+      "start_ms": 13896,
+      "end_ms": 16431,
+      "text": "Cớ sao anh chỉ một màu cô đơn?",
+      "raw_asr_text": "Cớ sao anh chỉ một màu cô đơn?",
+      "words": [
+        {
+          "word": "Cớ",
+          "start_ms": 13896,
+          "end_ms": 14031
+        },
+        {
+          "word": "sao",
+          "start_ms": 14031,
+          "end_ms": 14258
+        },
+        {
+          "word": "anh",
+          "start_ms": 14258,
+          "end_ms": 14486
+        },
+        {
+          "word": "chỉ",
+          "start_ms": 14486,
+          "end_ms": 14693
+        },
+        {
+          "word": "một",
+          "start_ms": 14693,
+          "end_ms": 14900
+        },
+        {
+          "word": "màu",
+          "start_ms": 14900,
+          "end_ms": 15314
+        },
+        {
+          "word": "cô",
+          "start_ms": 15314,
+          "end_ms": 15521
+        },
+        {
+          "word": "đơn?",
+          "start_ms": 15521,
+          "end_ms": 16431
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -152,10 +481,32 @@
     },
     {
       "index": 12,
-      "start_ms": 22800,
-      "end_ms": 24883,
-      "text": "lòng anh từ lâu vẹn nguyên với em",
-      "raw_asr_text": "lòng anh từ lâu vẹn nguyên với em",
+      "start_ms": 18293,
+      "end_ms": 19121,
+      "text": "Là tại anh luôn",
+      "raw_asr_text": "Là tại anh luôn",
+      "words": [
+        {
+          "word": "Là",
+          "start_ms": 18293,
+          "end_ms": 18417
+        },
+        {
+          "word": "tại",
+          "start_ms": 18417,
+          "end_ms": 18728
+        },
+        {
+          "word": "anh",
+          "start_ms": 18728,
+          "end_ms": 18976
+        },
+        {
+          "word": "luôn",
+          "start_ms": 18976,
+          "end_ms": 19121
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -163,10 +514,32 @@
     },
     {
       "index": 13,
-      "start_ms": 25963,
-      "end_ms": 26793,
-      "text": "Sâu trong vô thức",
-      "raw_asr_text": "Sâu trong vô thức",
+      "start_ms": 19121,
+      "end_ms": 20031,
+      "text": "khóa trái con tim",
+      "raw_asr_text": "khóa trái con tim",
+      "words": [
+        {
+          "word": "khóa",
+          "start_ms": 19121,
+          "end_ms": 19431
+        },
+        {
+          "word": "trái",
+          "start_ms": 19431,
+          "end_ms": 19597
+        },
+        {
+          "word": "con",
+          "start_ms": 19597,
+          "end_ms": 19803
+        },
+        {
+          "word": "tim",
+          "start_ms": 19803,
+          "end_ms": 20031
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -174,10 +547,42 @@
     },
     {
       "index": 14,
-      "start_ms": 26812,
-      "end_ms": 28024,
-      "text": "anh ngỡ em đang nơi này",
-      "raw_asr_text": "anh ngỡ em đang nơi này",
+      "start_ms": 20031,
+      "end_ms": 21417,
+      "text": "mình không để ai bước đến",
+      "raw_asr_text": "mình không để ai bước đến",
+      "words": [
+        {
+          "word": "mình",
+          "start_ms": 20031,
+          "end_ms": 20238
+        },
+        {
+          "word": "không",
+          "start_ms": 20238,
+          "end_ms": 20507
+        },
+        {
+          "word": "để",
+          "start_ms": 20507,
+          "end_ms": 20714
+        },
+        {
+          "word": "ai",
+          "start_ms": 20714,
+          "end_ms": 20962
+        },
+        {
+          "word": "bước",
+          "start_ms": 20962,
+          "end_ms": 21169
+        },
+        {
+          "word": "đến",
+          "start_ms": 21169,
+          "end_ms": 21417
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -185,10 +590,32 @@
     },
     {
       "index": 15,
-      "start_ms": 28251,
-      "end_ms": 30459,
-      "text": "Ký ức vấn vương về em vơi đầy",
-      "raw_asr_text": "Ký ức vấn vương về em vơi đầy",
+      "start_ms": 21666,
+      "end_ms": 22679,
+      "text": "Vì chấp niệm trong",
+      "raw_asr_text": "Vì chấp niệm trong",
+      "words": [
+        {
+          "word": "Vì",
+          "start_ms": 21666,
+          "end_ms": 22017
+        },
+        {
+          "word": "chấp",
+          "start_ms": 22017,
+          "end_ms": 22245
+        },
+        {
+          "word": "niệm",
+          "start_ms": 22245,
+          "end_ms": 22452
+        },
+        {
+          "word": "trong",
+          "start_ms": 22452,
+          "end_ms": 22679
+        }
+      ],
       "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
@@ -196,91 +623,185 @@
     },
     {
       "index": 16,
-      "start_ms": 31500,
-      "end_ms": 34200,
-      "text": "DANCE MODE // 134 BPM",
-      "raw_asr_text": "DANCE MODE // 134 BPM",
-      "source": "dance_drop_hud",
+      "start_ms": 22679,
+      "end_ms": 25038,
+      "text": "lòng anh từ lâu vẹn nguyên với em",
+      "raw_asr_text": "lòng anh từ lâu vẹn nguyên với em",
+      "words": [
+        {
+          "word": "lòng",
+          "start_ms": 22679,
+          "end_ms": 22928
+        },
+        {
+          "word": "anh",
+          "start_ms": 22928,
+          "end_ms": 23114
+        },
+        {
+          "word": "từ",
+          "start_ms": 23114,
+          "end_ms": 23383
+        },
+        {
+          "word": "lâu",
+          "start_ms": 23383,
+          "end_ms": 23610
+        },
+        {
+          "word": "vẹn",
+          "start_ms": 23610,
+          "end_ms": 23879
+        },
+        {
+          "word": "nguyên",
+          "start_ms": 23879,
+          "end_ms": 24107
+        },
+        {
+          "word": "với",
+          "start_ms": 24107,
+          "end_ms": 24335
+        },
+        {
+          "word": "em",
+          "start_ms": 24335,
+          "end_ms": 25038
+        }
+      ],
+      "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
+      "is_english": false
     },
     {
       "index": 17,
-      "start_ms": 35000,
-      "end_ms": 38200,
-      "text": "FEEL THE BASS DROP",
-      "raw_asr_text": "FEEL THE BASS DROP",
-      "source": "dance_drop_hud",
+      "start_ms": 25824,
+      "end_ms": 26673,
+      "text": "Sâu trong vô thức",
+      "raw_asr_text": "Sâu trong vô thức",
+      "words": [
+        {
+          "word": "Sâu",
+          "start_ms": 25824,
+          "end_ms": 26217
+        },
+        {
+          "word": "trong",
+          "start_ms": 26217,
+          "end_ms": 26383
+        },
+        {
+          "word": "vô",
+          "start_ms": 26383,
+          "end_ms": 26549
+        },
+        {
+          "word": "thức",
+          "start_ms": 26549,
+          "end_ms": 26673
+        }
+      ],
+      "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
+      "is_english": false
     },
     {
       "index": 18,
-      "start_ms": 39200,
-      "end_ms": 42400,
-      "text": "FOCUS ON THE VIBE",
-      "raw_asr_text": "FOCUS ON THE VIBE",
-      "source": "dance_drop_hud",
+      "start_ms": 26673,
+      "end_ms": 27893,
+      "text": "anh ngỡ em đang nơi này",
+      "raw_asr_text": "anh ngỡ em đang nơi này",
+      "words": [
+        {
+          "word": "anh",
+          "start_ms": 26673,
+          "end_ms": 26900
+        },
+        {
+          "word": "ngỡ",
+          "start_ms": 26900,
+          "end_ms": 27086
+        },
+        {
+          "word": "em",
+          "start_ms": 27086,
+          "end_ms": 27335
+        },
+        {
+          "word": "đang",
+          "start_ms": 27335,
+          "end_ms": 27438
+        },
+        {
+          "word": "nơi",
+          "start_ms": 27438,
+          "end_ms": 27645
+        },
+        {
+          "word": "này",
+          "start_ms": 27645,
+          "end_ms": 27893
+        }
+      ],
+      "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
+      "is_english": false
     },
     {
       "index": 19,
-      "start_ms": 43500,
-      "end_ms": 46600,
-      "text": "LIGHT IT UP // NEON",
-      "raw_asr_text": "LIGHT IT UP // NEON",
-      "source": "dance_drop_hud",
+      "start_ms": 28100,
+      "end_ms": 30459,
+      "text": "Ký ức vấn vương về em vơi đầy",
+      "raw_asr_text": "Ký ức vấn vương về em vơi đầy",
+      "words": [
+        {
+          "word": "Ký",
+          "start_ms": 28100,
+          "end_ms": 28245
+        },
+        {
+          "word": "ức",
+          "start_ms": 28245,
+          "end_ms": 28411
+        },
+        {
+          "word": "vấn",
+          "start_ms": 28411,
+          "end_ms": 28680
+        },
+        {
+          "word": "vương",
+          "start_ms": 28680,
+          "end_ms": 28907
+        },
+        {
+          "word": "về",
+          "start_ms": 28907,
+          "end_ms": 29114
+        },
+        {
+          "word": "em",
+          "start_ms": 29114,
+          "end_ms": 29404
+        },
+        {
+          "word": "vơi",
+          "start_ms": 29404,
+          "end_ms": 29776
+        },
+        {
+          "word": "đầy",
+          "start_ms": 29776,
+          "end_ms": 30459
+        }
+      ],
+      "source": "thanh_do_chorus",
       "match_score": 100.0,
       "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
-    },
-    {
-      "index": 20,
-      "start_ms": 47800,
-      "end_ms": 51200,
-      "text": "SLOW MOTION // 60FPS",
-      "raw_asr_text": "SLOW MOTION // 60FPS",
-      "source": "dance_drop_hud",
-      "match_score": 100.0,
-      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
-    },
-    {
-      "index": 21,
-      "start_ms": 52400,
-      "end_ms": 55800,
-      "text": "OWN THE STAGE TONIGHT",
-      "raw_asr_text": "OWN THE STAGE TONIGHT",
-      "source": "dance_drop_hud",
-      "match_score": 100.0,
-      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
-    },
-    {
-      "index": 22,
-      "start_ms": 57000,
-      "end_ms": 60600,
-      "text": "TURN UP THE FREQUENCY",
-      "raw_asr_text": "TURN UP THE FREQUENCY",
-      "source": "dance_drop_hud",
-      "match_score": 100.0,
-      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
-    },
-    {
-      "index": 23,
-      "start_ms": 61800,
-      "end_ms": 66800,
-      "text": "CLIMAX DROP // ACME VIBE",
-      "raw_asr_text": "CLIMAX DROP // ACME VIBE",
-      "source": "dance_drop_hud",
-      "match_score": 100.0,
-      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
-      "is_english": true
+      "is_english": false
     }
   ]
 }

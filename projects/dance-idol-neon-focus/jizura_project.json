@@ -1,7 +1,7 @@
 {
   "title": "Thành Đô (Tuấn Siêu Remix)",
   "artist": "Tuấn Siêu",
-  "lyrics": "[ti:Thành Đô (Tuấn Siêu Remix)]\n[ar:Tuấn Siêu]\n[00:00.46]Ngày nào mà còn\n[00:01.34]thiếu vắng bóng em thì ngày còn dài như đêm\n[00:04.14]Ngày nào mà còn\n[00:04.96]thiếu vắng bóng em thì ngày còn dài như đêm\n[00:07.66]Chừng nào *vẫn còn*\n[00:08.62]ai nhắc đến tên thì anh còn chưa thể quên\n[00:11.23]Một mình *chơ vơ*\n[00:12.08]giữa không gian trăm ngàn *sắc màu*\n[00:13.74]Cớ sao anh chỉ một màu *cô đơn*?\n[00:18.39]Là tại anh luôn\n[00:19.20]khóa trái con tim mình không để ai bước đến\n[00:21.78]Vì *chấp niệm* trong\n[00:22.80]lòng anh từ lâu *vẹn nguyên* với em\n[00:25.96]Sâu trong *vô thức*\n[00:26.81]anh ngỡ em *đang nơi* này\n[00:28.25]Ký ức vấn vương về em *vơi đầy*\n[00:31.50]DANCE MODE // *134 BPM*\n[00:35.00]FEEL THE *BASS DROP*\n[00:39.20]FOCUS ON *THE VIBE*\n[00:43.50]LIGHT IT UP // NEON\n[00:47.80]SLOW MOTION // 60FPS\n[00:52.40]OWN THE *STAGE TONIGHT*\n[00:57.00]TURN UP *THE FREQUENCY*\n[01:01.80]CLIMAX DROP // *ACME VIBE*",
+  "lyrics": "[ti:Thành Đô (Tuấn Siêu Remix)]\n[ar:Tuấn Siêu]\n[00:00.46]Ngày nào mà còn\n[00:01.34]thiếu vắng bóng em thì ngày còn dài như đêm\n[00:04.14]Ngày nào mà còn\n[00:04.96]thiếu vắng bóng em thì ngày còn dài như đêm\n[00:07.66]Chừng nào vẫn còn\n[00:08.62]ai nhắc đến tên thì anh còn chưa thể quên\n[00:11.23]Một mình chơ vơ\n[00:12.08]giữa không gian trăm ngàn sắc màu\n[00:13.74]Cớ sao anh chỉ một màu cô đơn?\n[00:18.39]Là tại anh luôn\n[00:19.20]khóa trái con tim mình không để ai bước đến\n[00:21.78]Vì chấp niệm trong\n[00:22.80]lòng anh từ lâu vẹn nguyên với em\n[00:25.96]Sâu trong vô thức\n[00:26.81]anh ngỡ em đang nơi này\n[00:28.25]Ký ức vấn vương về em vơi đầy\n[00:31.50]DANCE MODE // 134 BPM\n[00:35.00]FEEL THE BASS DROP\n[00:39.20]FOCUS ON THE VIBE\n[00:43.50]LIGHT IT UP // NEON\n[00:47.80]SLOW MOTION // 60FPS\n[00:52.40]OWN THE STAGE TONIGHT\n[00:57.00]TURN UP THE FREQUENCY\n[01:01.80]CLIMAX DROP // ACME VIBE",
   "lang": "auto",
   "aspect": "9:16",
   "res": 1080,
@@ -2266,17 +2266,17 @@
       "danceFxPreset": "kinetic-motion-pro",
       "neonAura": 0.0,
       "ghostTrail": 0.0,
-      "subjectSpotlight": 0.18,
-      "bgBokeh": 0.16,
+      "subjectSpotlight": 0.28,
+      "bgBokeh": 0.26,
       "autoTrackCam": true,
       "slowMoMode": "optical-flow-60fps",
       "textBehindSubject": false,
       "danceCutMode": "highlight",
       "motionBlur": 0.55,
-      "cameraPunch": 0.72,
-      "danceTextMode": "off",
-      "slowMoEmphasis": 0.88,
-      "slowMoLetterbox": true
+      "cameraPunch": 0.68,
+      "danceTextMode": "karaoke-bottom",
+      "slowMoEmphasis": 0.0,
+      "slowMoLetterbox": false
     }
   },
   "enabled": {
@@ -2288,5 +2288,6 @@
       "wall": false,
       "panels": false
     }
-  }
+  },
+  "overrides": {}
 }

@@ -23,7 +23,7 @@ DANCE_FX_PRESETS: tuple[str, ...] = (
 )
 DANCE_CUT_MODES: tuple[str, ...] = ("highlight", "full")
 SLOWMO_MODES: tuple[str, ...] = ("off", "optical-flow-60fps")
-DANCE_TEXT_MODES: tuple[str, ...] = ("off", "minimal", "behind")
+DANCE_TEXT_MODES: tuple[str, ...] = ("off", "karaoke-bottom", "minimal", "behind")
 
 DANCE_FX_PRESET_LABELS: dict[str, str] = {
     "kinetic-motion-pro": "Kinetic Motion Pro (Chuyển Động Sạch — Không Nhiễu)",
@@ -42,12 +42,16 @@ DEFAULT_DANCE_SEGMENTS: list[tuple[float, float]] = [
     (99.0, 122.2),  # Act 2b: Laser climax combo + final spin
 ]
 DEFAULT_VELOCITY_WINDOWS: list[dict[str, float]] = [
-    {"center_sec": 33.38, "half_width_sec": 0.70, "plateau_sec": 0.24, "min_speed": 0.29, "pre_boost": 1.46, "post_boost": 1.26},
-    {"center_sec": 43.38, "half_width_sec": 0.75, "plateau_sec": 0.26, "min_speed": 0.29, "pre_boost": 1.48, "post_boost": 1.28},
-    {"center_sec": 55.45, "half_width_sec": 0.85, "plateau_sec": 0.34, "min_speed": 0.28, "pre_boost": 1.50, "post_boost": 1.30},
-    {"center_sec": 89.62, "half_width_sec": 0.76, "plateau_sec": 0.28, "min_speed": 0.29, "pre_boost": 1.48, "post_boost": 1.28},
-    {"center_sec": 105.78, "half_width_sec": 0.75, "plateau_sec": 0.26, "min_speed": 0.29, "pre_boost": 1.48, "post_boost": 1.28},
-    {"center_sec": 113.82, "half_width_sec": 0.86, "plateau_sec": 0.36, "min_speed": 0.28, "pre_boost": 1.50, "post_boost": 1.30},
+    {"center_sec": 33.2, "half_width_sec": 0.68, "min_speed": 0.44, "pre_boost": 1.30},
+    {"center_sec": 37.2, "half_width_sec": 0.62, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 43.4, "half_width_sec": 0.72, "min_speed": 0.44, "pre_boost": 1.30},
+    {"center_sec": 49.4, "half_width_sec": 0.64, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 55.6, "half_width_sec": 0.85, "min_speed": 0.42, "pre_boost": 1.32},
+    {"center_sec": 60.2, "half_width_sec": 0.62, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 86.8, "half_width_sec": 0.68, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 93.4, "half_width_sec": 0.70, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 105.6, "half_width_sec": 0.70, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 114.0, "half_width_sec": 0.88, "min_speed": 0.42, "pre_boost": 1.32},
 ]
 
 
@@ -204,8 +208,8 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
         text_mode = "off"
     else:
         text_mode = "behind" if bool(raw.get("textBehindSubject", True)) else "off"
-    text_behind = bool(raw.get("textBehindSubject", text_mode != "off"))
-    if raw_tm == "off":
+    text_behind = bool(raw.get("textBehindSubject", text_mode in ("minimal", "behind")))
+    if raw_tm in ("off", "karaoke-bottom"):
         text_behind = False
     elif raw_tm in ("minimal", "behind"):
         text_behind = True
@@ -224,8 +228,8 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
         "motionBlur": round(_clamp01(raw.get("motionBlur"), 0.55 if is_kinetic else 0.0), 3),
         "cameraPunch": round(_clamp01(raw.get("cameraPunch"), 0.68 if is_kinetic else 0.45), 3),
         "danceTextMode": text_mode,
-        "slowMoEmphasis": round(_clamp01(raw.get("slowMoEmphasis"), 0.85 if is_kinetic else (0.72 if preset == "dreamy-spotlight-slowmo" else 0.55)), 3),
-        "slowMoLetterbox": bool(raw.get("slowMoLetterbox", True if is_kinetic else False)),
+        "slowMoEmphasis": round(_clamp01(raw.get("slowMoEmphasis"), 0.0 if is_kinetic else (0.72 if preset == "dreamy-spotlight-slowmo" else 0.0)), 3),
+        "slowMoLetterbox": bool(raw.get("slowMoLetterbox", False)),
     }
 
 
@@ -351,9 +355,9 @@ def compute_slowmo_entry_pulses(inst_vs: np.ndarray, fps: int = 60) -> np.ndarra
 
 def _make_alpha_weight_luts() -> tuple[np.ndarray, np.ndarray]:
     idx = np.arange(256, dtype=np.float32)
-    w1 = np.clip((idx - 72.0) / (210.0 - 72.0), 0.0, 1.0).astype(np.float32)
+    w1 = np.clip((idx - 35.0) / (210.0 - 35.0), 0.0, 1.0).astype(np.float32)
     w1[210:] = 1.0
-    w1[:73] = 0.0
+    w1[:36] = 0.0
     w2 = (1.0 - w1).astype(np.float32)
     return w1, w2
 
@@ -1127,7 +1131,7 @@ def composite_subject_focus_frame(
     w2 = cv2.LUT(mask_full, _ALPHA_W2_LUT)
     out = cv2.blendLinear(fg_sharp, canvas_bgr, w1, w2)
 
-    if has_mid_text and not dcfg["textBehindSubject"] and dcfg["danceTextMode"] != "off":
+    if has_mid_text and not dcfg["textBehindSubject"] and dcfg["danceTextMode"] not in ("off", "karaoke-bottom"):
         mid_rgb = midground_bgr_premul
         mid_a = midground_alpha_u8
         if mid_rgb.shape[:2] != (H, W):
@@ -1273,6 +1277,278 @@ def _read_exact(stream: Any, n_bytes: int) -> bytes | None:
     return bytes(buf)
 
 
+_VI_BOLD_FONT_CANDIDATES: tuple[str, ...] = (
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    "C:/Windows/Fonts/segoeuib.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+)
+
+
+def _resolve_vietnamese_bold_font(px_size: int) -> Any:
+    """Resolve a portable bold TrueType font with complete Vietnamese Unicode diacritics."""
+    from PIL import ImageFont
+
+    size = max(12, int(px_size))
+    for path_str in _VI_BOLD_FONT_CANDIDATES:
+        fp = Path(path_str)
+        if fp.is_file():
+            try:
+                return ImageFont.truetype(str(fp), size=size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+def build_karaoke_cues_from_lines(lines_or_cues: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Normalize `meta.karaokeCues` or `project.lines` into clean sung MV lyric cues."""
+    if not lines_or_cues:
+        return []
+    skip_kinds = {"declaration", "closer", "comment_glow"}
+    cues: list[dict[str, Any]] = []
+    for item in lines_or_cues:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "")
+        if kind in skip_kinds:
+            continue
+        text = str(item.get("text") if item.get("text") is not None else item.get("lyricSource") or "").strip()
+        if not text or text.startswith("//"):
+            continue
+        s_ms = int(item.get("startMs", item.get("start_ms", 0)) or 0)
+        e_ms = int(item.get("endMs", item.get("end_ms", s_ms + 1200)) or (s_ms + 1200))
+        if e_ms <= s_ms + 80:
+            continue
+        raw_words = item.get("words") or []
+        norm_words: list[dict[str, Any]] = []
+        for w in raw_words:
+            if not isinstance(w, dict):
+                continue
+            wt = str(w.get("word") or w.get("text") or "").strip()
+            if not wt:
+                continue
+            ws = int(w.get("startMs", w.get("start_ms", s_ms)) or s_ms)
+            we = int(w.get("endMs", w.get("end_ms", ws + 120)) or (ws + 120))
+            norm_words.append({"word": wt, "startMs": max(s_ms, ws), "endMs": max(ws + 30, min(e_ms + 250, we))})
+        cues.append({"startMs": s_ms, "endMs": e_ms, "text": text, "words": norm_words})
+    cues.sort(key=lambda c: c["startMs"])
+    return cues
+
+
+class DanceKaraokeLyricOverlay:
+    """Fast pre-rendered 60fps lower-third MV karaoke subtitle renderer (0% upper-body occlusion)."""
+
+    def __init__(self, cues: list[dict[str, Any]], width: int = 1080, height: int = 1920) -> None:
+        from PIL import Image, ImageDraw
+
+        self.width = int(width)
+        self.height = int(height)
+        self.strip_h = max(44, int(round(self.height * 0.11)))
+        self.y_center = int(round(self.height * 0.862))
+        self.slide_px = max(2, int(round(self.height * 0.007)))
+        self.sweep_feather = max(4, int(round(self.width * 0.012)))
+        self._items: list[dict[str, Any]] = []
+
+        norm_cues = build_karaoke_cues_from_lines(cues)
+        if not norm_cues:
+            return
+
+        base_px = max(16, int(round(self.width * 0.046)))
+        max_text_w = self.width * 0.86
+        stroke_w = max(1, int(round(self.width * 0.0032)))
+        shadow_sigma = max(2.0, self.width * 0.007)
+        glow_sigma = max(1.8, self.width * 0.0055)
+        tmp_draw = ImageDraw.Draw(Image.new("RGBA", (8, 8), (0, 0, 0, 0)))
+
+        n = len(norm_cues)
+        for idx, cue in enumerate(norm_cues):
+            text = cue["text"]
+            s_sec = cue["startMs"] / 1000.0
+            e_sec = cue["endMs"] / 1000.0
+            gap_prev = (s_sec - norm_cues[idx - 1]["endMs"] / 1000.0) if idx > 0 else 1.0
+            gap_next = (norm_cues[idx + 1]["startMs"] / 1000.0 - e_sec) if idx + 1 < n else 1.0
+            lead_in = min(0.14, max(0.0, gap_prev * 0.5))
+            tail_out = min(0.20, max(0.0, gap_next * 0.5))
+
+            px = base_px
+            font = _resolve_vietnamese_bold_font(px)
+            tw = float(tmp_draw.textlength(text, font=font))
+            while tw > max_text_w and px > 12:
+                px -= 2
+                font = _resolve_vietnamese_bold_font(px)
+                tw = float(tmp_draw.textlength(text, font=font))
+
+            x0 = int(round((self.width - tw) * 0.5))
+            bbox = tmp_draw.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
+            glyph_h = max(1, bbox[3] - bbox[1])
+            y0 = int(round((self.strip_h - glyph_h) * 0.5 - bbox[1]))
+
+            # 1) Unsung frosted pearl-white layer + soft dark Gaussian drop-shadow
+            sh_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
+            sh_draw = ImageDraw.Draw(sh_img)
+            sh_draw.text(
+                (x0, y0 + max(1, int(round(self.height * 0.0015)))),
+                text,
+                font=font,
+                fill=(0, 0, 0, 220),
+                stroke_width=stroke_w + 1,
+                stroke_fill=(0, 0, 0, 220),
+            )
+            sh_arr = np.asarray(sh_img, dtype=np.float32)
+            sh_a = cv2.GaussianBlur(sh_arr[:, :, 3], (0, 0), shadow_sigma) * 0.62
+            sh_premul = np.zeros((self.strip_h, self.width, 3), dtype=np.float32)
+
+            fg_u_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
+            fg_u_draw = ImageDraw.Draw(fg_u_img)
+            fg_u_draw.text(
+                (x0, y0),
+                text,
+                font=font,
+                fill=(255, 255, 255, 222),
+                stroke_width=stroke_w,
+                stroke_fill=(12, 14, 20, 232),
+            )
+            fg_u = np.asarray(fg_u_img, dtype=np.float32)
+            fg_u_a = fg_u[:, :, 3] / 255.0
+            fg_u_bgr = fg_u[:, :, [2, 1, 0]] * fg_u_a[:, :, None]
+            sh_a_f = sh_a / 255.0
+            unsung_a = fg_u_a + sh_a_f * (1.0 - fg_u_a)
+            unsung_premul = fg_u_bgr + sh_premul * (1.0 - fg_u_a[:, :, None])
+
+            # 2) Active warm champagne-gold layer + subtle warm outer glow
+            gl_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
+            gl_draw = ImageDraw.Draw(gl_img)
+            gl_draw.text(
+                (x0, y0),
+                text,
+                font=font,
+                fill=(255, 215, 110, 220),
+                stroke_width=stroke_w,
+                stroke_fill=(255, 215, 110, 180),
+            )
+            gl_arr = np.asarray(gl_img, dtype=np.float32)
+            gl_a = cv2.GaussianBlur(gl_arr[:, :, 3], (0, 0), glow_sigma) * 0.42
+            gl_a_f = gl_a / 255.0
+            gl_bgr = np.array([110.0, 215.0, 255.0], dtype=np.float32)[None, None, :] * gl_a_f[:, :, None]
+
+            fg_a_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
+            fg_a_draw = ImageDraw.Draw(fg_a_img)
+            fg_a_draw.text(
+                (x0, y0),
+                text,
+                font=font,
+                fill=(255, 230, 140, 255),
+                stroke_width=stroke_w,
+                stroke_fill=(12, 14, 20, 236),
+            )
+            fg_a = np.asarray(fg_a_img, dtype=np.float32)
+            fg_a_a = fg_a[:, :, 3] / 255.0
+            fg_a_bgr = fg_a[:, :, [2, 1, 0]] * fg_a_a[:, :, None]
+            # Combine shadow -> warm gold glow -> active champagne text
+            back_a = gl_a_f + sh_a_f * (1.0 - gl_a_f)
+            back_bgr = gl_bgr + sh_premul * (1.0 - gl_a_f[:, :, None])
+            active_a = fg_a_a + back_a * (1.0 - fg_a_a)
+            active_premul = fg_a_bgr + back_bgr * (1.0 - fg_a_a[:, :, None])
+
+            # 3) Measure exact horizontal pixel spans for word-by-word karaoke sweep
+            words = cue["words"]
+            word_spans: list[tuple[float, float, float, float]] = []
+            if words:
+                prefix = ""
+                for wi, w in enumerate(words):
+                    wt = w["word"]
+                    lead = (prefix + " ") if wi > 0 else ""
+                    wx0 = x0 + float(tmp_draw.textlength(lead, font=font))
+                    full = lead + wt
+                    wx1 = x0 + float(tmp_draw.textlength(full, font=font))
+                    prefix = full
+                    word_spans.append((wx0, max(wx0 + 1.0, wx1), w["startMs"] / 1000.0, w["endMs"] / 1000.0))
+            else:
+                word_spans.append((float(x0), float(x0) + max(1.0, tw), s_sec, e_sec))
+
+            self._items.append({
+                "start": s_sec,
+                "end": e_sec,
+                "vis_start": s_sec - lead_in,
+                "vis_end": e_sec + tail_out,
+                "lead_in": lead_in,
+                "tail_out": tail_out,
+                "x0": float(x0),
+                "x1": float(x0) + tw,
+                "word_spans": word_spans,
+                "unsung_premul": np.clip(unsung_premul, 0, 255).astype(np.float32),
+                "unsung_alpha": np.clip(unsung_a, 0.0, 1.0).astype(np.float32),
+                "active_premul": np.clip(active_premul, 0, 255).astype(np.float32),
+                "active_alpha": np.clip(active_a, 0.0, 1.0).astype(np.float32),
+            })
+
+        self._xs = np.arange(self.width, dtype=np.float32)[None, :]
+
+    def _compute_sweep_x(self, item: dict[str, Any], t_sec: float) -> float:
+        spans = item["word_spans"]
+        if not spans:
+            return float(item["x0"])
+        if t_sec <= spans[0][2]:
+            return float(spans[0][0]) - self.sweep_feather
+        for idx, (wx0, wx1, ws, we) in enumerate(spans):
+            if t_sec < ws:
+                return float(wx0)
+            if t_sec <= we:
+                u = (t_sec - ws) / max(0.03, we - ws)
+                return float(wx0 + (wx1 - wx0) * max(0.0, min(1.0, u)))
+            if idx + 1 < len(spans) and t_sec < spans[idx + 1][2]:
+                return float(wx1)
+        return float(spans[-1][1]) + self.sweep_feather
+
+    def render_onto(self, frame_bgr: np.ndarray, t_sec: float) -> np.ndarray:
+        """Composite active lower-third word-synced karaoke strip cleanly without touching upper body."""
+        active = None
+        for item in self._items:
+            if item["vis_start"] <= t_sec <= item["vis_end"]:
+                active = item
+                break
+        if active is None:
+            return frame_bgr
+
+        # Smooth cubic slide-up entrance and gentle fade-out
+        env_a = 1.0
+        dy = 0
+        if t_sec < active["start"] and active["lead_in"] > 1e-4:
+            u = max(0.0, min(1.0, (t_sec - active["vis_start"]) / active["lead_in"]))
+            ease = 1.0 - (1.0 - u) ** 3
+            env_a = ease
+            dy = int(round((1.0 - ease) * self.slide_px))
+        elif t_sec > active["end"] and active["tail_out"] > 1e-4:
+            u = max(0.0, min(1.0, (active["vis_end"] - t_sec) / active["tail_out"]))
+            env_a = u * u * (3.0 - 2.0 * u)
+        if env_a <= 0.01:
+            return frame_bgr
+
+        sweep_x = self._compute_sweep_x(active, t_sec)
+        blend_w = np.clip((sweep_x + self.sweep_feather * 0.5 - self._xs) / max(1.0, float(self.sweep_feather)), 0.0, 1.0)
+        inv_w = 1.0 - blend_w
+
+        strip_rgb = active["active_premul"] * blend_w[:, :, None] + active["unsung_premul"] * inv_w[:, :, None]
+        strip_a = (active["active_alpha"] * blend_w + active["unsung_alpha"] * inv_w) * float(env_a)
+
+        H, W = frame_bgr.shape[:2]
+        y_top = self.y_center - self.strip_h // 2 + dy
+        sy0 = max(0, -y_top)
+        dy0 = max(0, y_top)
+        copy_h = min(self.strip_h - sy0, H - dy0)
+        if copy_h <= 0 or W != self.width:
+            return frame_bgr
+
+        out = frame_bgr
+        roi = out[dy0:dy0 + copy_h, :, :].astype(np.float32)
+        sa = strip_a[sy0:sy0 + copy_h, :, None]
+        sc = strip_rgb[sy0:sy0 + copy_h, :, :]
+        out[dy0:dy0 + copy_h, :, :] = np.clip(roi * (1.0 - sa) + sc, 0, 255).astype(np.uint8)
+        return out
+
+
 def render_dance_subject_focus_video(
     source_video: Path,
     audio_wav: Path,
@@ -1285,6 +1561,7 @@ def render_dance_subject_focus_video(
     segments: list[tuple[float, float]] | None = None,
     velocity_windows: list[dict[str, float]] | None = None,
     midground_overlay_mp4: Path | None = None,
+    lyric_cues: list[dict[str, Any]] | None = None,
     audio_polish: str = "studio-loudness",
     progress_cb: Callable[[int, str], None] | None = None,
     ffmpeg_bin: str = "ffmpeg",
@@ -1429,6 +1706,13 @@ def render_dance_subject_focus_video(
     assert enc_proc.stdin is not None
 
     interpolator = OpticalFlowFrameInterpolator(width=width, height=height, flow_w=work_w, flow_h=work_h)
+    karaoke_overlay = (
+        DanceKaraokeLyricOverlay(lyric_cues, width=width, height=height)
+        if (dcfg["danceTextMode"] == "karaoke-bottom" and lyric_cues)
+        else None
+    )
+    if karaoke_overlay is not None:
+        logger.info("[DanceFX] Enabled clean lower-third MV karaoke overlay (%d cues)", len(karaoke_overlay._items))
     ghost_hist: deque[tuple[np.ndarray, np.ndarray]] = deque(maxlen=10)
     full_frame_bytes = width * height * 3
     ov_frame_bytes = (ov_w * 2) * ov_h * 3 if ov_proc is not None else 0
@@ -1563,6 +1847,8 @@ def render_dance_subject_focus_video(
                     whip_dir=whip_dir,
                     slowmo_entry_pulse=float(entry_ps[local_i]),
                 )
+                if karaoke_overlay is not None:
+                    comp = karaoke_overlay.render_onto(comp, t_out)
                 enc_proc.stdin.write(memoryview(comp))
                 out_frame_idx += 1
 

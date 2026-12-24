@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "projectId": "dance-idol-neon-focus",
-  "activeVersion": "v04",
-  "latestVersion": "v04",
+  "activeVersion": "v05",
+  "latestVersion": "v05",
   "versions": [
     {
       "versionId": "v01",
@@ -106,6 +106,32 @@
       "mood": "glitch-cyber",
       "renderEngine": "dance-2.5d-opencv",
       "renderWallMs": 383679,
+      "projectId": "dance-idol-neon-focus"
+    },
+    {
+      "versionId": "v05",
+      "versionNumber": 5,
+      "filename": "dance-idol-neon-focus__v05__dance-kinetic-motion-pro-60fps__v3-clean-lyrics-v5__20261224-0702.mp4",
+      "relPath": "exports/dance-idol-neon-focus__v05__dance-kinetic-motion-pro-60fps__v3-clean-lyrics-v5__20261224-0702.mp4",
+      "snapshotPath": "exports/snapshots/v05_project.json",
+      "createdAt": "2026-12-24T07:08:48+00:00",
+      "tag": "v3-clean-lyrics-v5",
+      "note": "Bản v05: Giữ nguyên 100% hình ảnh & chuyển động sạch của v03 + ghép lời bài hát Thành Đô Remix chuẩn từng chữ (Karaoke MV dưới khung, 0% che mặt/người)",
+      "diffSummary": "Đổi cameraPunch: 0.72 → 0.68 · Đổi danceTextMode: off → karaoke-bottom · Đổi slowMoEmphasis: 0.88 → 0.0 (+2 thay đổi khác)",
+      "sizeBytes": 42302110,
+      "sizeMB": 40.34,
+      "durationMs": 68638,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "jizura-kinetic-hybrid",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "glitch-cyber",
+      "renderEngine": "dance-2.5d-opencv",
+      "renderWallMs": 383792,
       "projectId": "dance-idol-neon-focus"
     }
   ]

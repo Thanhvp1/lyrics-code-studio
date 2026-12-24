@@ -246,7 +246,7 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
     if getattr(args, "dance_text", None):
         tm = str(args.dance_text)
         fx_cfg["danceTextMode"] = tm
-        if tm == "off":
+        if tm in ("off", "karaoke-bottom"):
             fx_cfg["textBehindSubject"] = False
         elif not getattr(args, "no_text_behind_subject", False):
             fx_cfg["textBehindSubject"] = True
@@ -292,11 +292,11 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> P
         tmp_ov_path: Path | None = None
         try:
             dance_text_mode = str(eff_fx.get("danceTextMode") or ("off" if eff_fx.get("danceFxPreset") == "kinetic-motion-pro" and not eff_fx.get("textBehindSubject", True) else "behind"))
-            want_overlay = (dance_text_mode != "off") and bool(eff_fx.get("textBehindSubject", True))
+            want_overlay = (dance_text_mode in ("minimal", "behind")) and bool(eff_fx.get("textBehindSubject", True))
             reuse_silent = getattr(args, "reuse_silent", None)
             if not want_overlay:
                 ov_mp4: Path | None = None
-                print("[DanceFX] Pure Motion mode (danceTextMode=off): skipping JIZURA Stage 1 overlay")
+                print(f"[DanceFX] Clean mode (danceTextMode={dance_text_mode}): skipping JIZURA Stage 1 overlay")
             elif reuse_silent and Path(reuse_silent).is_file():
                 ov_mp4 = Path(reuse_silent).resolve()
             elif (project_dir / "jizura_project.json").is_file():
@@ -346,6 +346,7 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> P
                 segments=segs,
                 velocity_windows=vel_wins,
                 midground_overlay_mp4=ov_mp4,
+                lyric_cues=(eff_meta.get("karaokeCues") or eff_proj.get("lines")),
                 audio_polish=str(eff_fx.get("audioPolish") or "studio-loudness"),
                 ffmpeg_bin=ffmpeg_bin,
             )

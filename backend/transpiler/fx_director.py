@@ -223,7 +223,7 @@ def resolve_fx_config(fx_config: dict[str, Any] | None = None) -> dict[str, Any]
     for k, v in raw.items():
         if k in DEFAULT_FX_CONFIG and v is not None:
             cfg[k] = v
-    if raw.get("danceTextMode") == "off" and "textBehindSubject" not in raw:
+    if raw.get("danceTextMode") in ("off", "karaoke-bottom") and "textBehindSubject" not in raw:
         cfg["textBehindSubject"] = False
     cfg["seed"] = int(cfg.get("seed", DEFAULT_FX_CONFIG["seed"]))
     for num_key in ("cameraMotion", "backdropIntensity", "chromaGhost", "glitchAmount", "particles"):
