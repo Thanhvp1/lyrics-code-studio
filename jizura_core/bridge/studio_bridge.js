@@ -109,6 +109,7 @@
   const LAYOUT_ZONES = [
     ['center-free-tb', 'Né mặt giữa (Trên/Dưới)'],
     ['center-free-lr', 'Né giữa (Trái/Phải)'],
+    ['top-safe', 'Vùng Trên (Né nhân vật phía dưới)'],
     ['full-stage', 'Toàn khung hình'],
   ];
   const AUDIO_POLISH_OPTS = [

@@ -1,0 +1,377 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "google_verified_zing_youtube",
+      "track_name": "Bạc Phận",
+      "artist_name": "Jack & K-ICM",
+      "line_count": 7,
+      "has_synced": true,
+      "duration_sec": 19.18
+    }
+  ],
+  "queries_used": [
+    "\"Không trách người không thương\" \"Mà hương tóc còn vương\"",
+    "Bạc Phận Jack K-ICM lyrics"
+  ],
+  "sources_queried": [
+    "google_search",
+    "zing_mp3",
+    "youtube_official_lyric"
+  ],
+  "overall_confidence": 100.0,
+  "verified_line_count": 7,
+  "total_line_count": 7,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 1740,
+      "end_ms": 5240,
+      "text": "Không trách người không thương",
+      "raw_asr_text": "Không trách người không thương",
+      "words": [
+        {
+          "word": "Không",
+          "start_ms": 1740,
+          "end_ms": 2300,
+          "confidence": 1.0
+        },
+        {
+          "word": "trách",
+          "start_ms": 2300,
+          "end_ms": 2860,
+          "confidence": 1.0
+        },
+        {
+          "word": "người",
+          "start_ms": 2860,
+          "end_ms": 3280,
+          "confidence": 1.0
+        },
+        {
+          "word": "không",
+          "start_ms": 3280,
+          "end_ms": 3960,
+          "confidence": 1.0
+        },
+        {
+          "word": "thương",
+          "start_ms": 3960,
+          "end_ms": 5240,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 5520,
+      "end_ms": 9740,
+      "text": "Mà hương tóc còn vương vương",
+      "raw_asr_text": "Mà hương tóc còn vương vương",
+      "words": [
+        {
+          "word": "Mà",
+          "start_ms": 5520,
+          "end_ms": 5760,
+          "confidence": 1.0
+        },
+        {
+          "word": "hương",
+          "start_ms": 5760,
+          "end_ms": 6600,
+          "confidence": 1.0
+        },
+        {
+          "word": "tóc",
+          "start_ms": 6600,
+          "end_ms": 7640,
+          "confidence": 1.0
+        },
+        {
+          "word": "còn",
+          "start_ms": 7640,
+          "end_ms": 8120,
+          "confidence": 1.0
+        },
+        {
+          "word": "vương",
+          "start_ms": 8120,
+          "end_ms": 9000,
+          "confidence": 1.0
+        },
+        {
+          "word": "vương",
+          "start_ms": 9000,
+          "end_ms": 9740,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 9940,
+      "end_ms": 12080,
+      "text": "Gửi tặng em màu son cỏ dại",
+      "raw_asr_text": "Gửi tặng em màu son cỏ dại",
+      "words": [
+        {
+          "word": "Gửi",
+          "start_ms": 9940,
+          "end_ms": 10240,
+          "confidence": 1.0
+        },
+        {
+          "word": "tặng",
+          "start_ms": 10240,
+          "end_ms": 10500,
+          "confidence": 1.0
+        },
+        {
+          "word": "em",
+          "start_ms": 10500,
+          "end_ms": 10740,
+          "confidence": 1.0
+        },
+        {
+          "word": "màu",
+          "start_ms": 10740,
+          "end_ms": 11120,
+          "confidence": 1.0
+        },
+        {
+          "word": "son",
+          "start_ms": 11120,
+          "end_ms": 11300,
+          "confidence": 1.0
+        },
+        {
+          "word": "cỏ",
+          "start_ms": 11300,
+          "end_ms": 11620,
+          "confidence": 1.0
+        },
+        {
+          "word": "dại",
+          "start_ms": 11620,
+          "end_ms": 12080,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 12360,
+      "end_ms": 14440,
+      "text": "Chút bình yên trên môi bỏ lại",
+      "raw_asr_text": "Chút bình yên trên môi bỏ lại",
+      "words": [
+        {
+          "word": "Chút",
+          "start_ms": 12360,
+          "end_ms": 12560,
+          "confidence": 1.0
+        },
+        {
+          "word": "bình",
+          "start_ms": 12560,
+          "end_ms": 12840,
+          "confidence": 1.0
+        },
+        {
+          "word": "yên",
+          "start_ms": 12840,
+          "end_ms": 13160,
+          "confidence": 1.0
+        },
+        {
+          "word": "trên",
+          "start_ms": 13160,
+          "end_ms": 13500,
+          "confidence": 1.0
+        },
+        {
+          "word": "môi",
+          "start_ms": 13500,
+          "end_ms": 13740,
+          "confidence": 1.0
+        },
+        {
+          "word": "bỏ",
+          "start_ms": 13740,
+          "end_ms": 14120,
+          "confidence": 1.0
+        },
+        {
+          "word": "lại",
+          "start_ms": 14120,
+          "end_ms": 14440,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 14740,
+      "end_ms": 16680,
+      "text": "Nước mắt nào thấm đẫm cả hai vai",
+      "raw_asr_text": "Nước mắt nào thấm đẫm cả hai vai",
+      "words": [
+        {
+          "word": "Nước",
+          "start_ms": 14740,
+          "end_ms": 14940,
+          "confidence": 1.0
+        },
+        {
+          "word": "mắt",
+          "start_ms": 14940,
+          "end_ms": 15240,
+          "confidence": 1.0
+        },
+        {
+          "word": "nào",
+          "start_ms": 15240,
+          "end_ms": 15480,
+          "confidence": 1.0
+        },
+        {
+          "word": "thấm",
+          "start_ms": 15480,
+          "end_ms": 15860,
+          "confidence": 1.0
+        },
+        {
+          "word": "đẫm",
+          "start_ms": 15860,
+          "end_ms": 16020,
+          "confidence": 1.0
+        },
+        {
+          "word": "cả",
+          "start_ms": 16020,
+          "end_ms": 16200,
+          "confidence": 1.0
+        },
+        {
+          "word": "hai",
+          "start_ms": 16200,
+          "end_ms": 16500,
+          "confidence": 1.0
+        },
+        {
+          "word": "vai",
+          "start_ms": 16500,
+          "end_ms": 16680,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 16740,
+      "end_ms": 17860,
+      "text": "Mắt phượng mày ngài",
+      "raw_asr_text": "Mắt phượng mày ngài",
+      "words": [
+        {
+          "word": "Mắt",
+          "start_ms": 16740,
+          "end_ms": 17020,
+          "confidence": 1.0
+        },
+        {
+          "word": "phượng",
+          "start_ms": 17020,
+          "end_ms": 17320,
+          "confidence": 1.0
+        },
+        {
+          "word": "mày",
+          "start_ms": 17320,
+          "end_ms": 17600,
+          "confidence": 1.0
+        },
+        {
+          "word": "ngài",
+          "start_ms": 17600,
+          "end_ms": 17860,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 17900,
+      "end_ms": 19080,
+      "text": "Người phải tìm đến thiên thai",
+      "raw_asr_text": "Người phải tìm đến thiên thai",
+      "words": [
+        {
+          "word": "Người",
+          "start_ms": 17900,
+          "end_ms": 18050,
+          "confidence": 1.0
+        },
+        {
+          "word": "phải",
+          "start_ms": 18050,
+          "end_ms": 18180,
+          "confidence": 1.0
+        },
+        {
+          "word": "tìm",
+          "start_ms": 18180,
+          "end_ms": 18380,
+          "confidence": 1.0
+        },
+        {
+          "word": "đến",
+          "start_ms": 18380,
+          "end_ms": 18500,
+          "confidence": 1.0
+        },
+        {
+          "word": "thiên",
+          "start_ms": 18500,
+          "end_ms": 18900,
+          "confidence": 1.0
+        },
+        {
+          "word": "thai",
+          "start_ms": 18900,
+          "end_ms": 19080,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Bạc Phận - Jack & K-ICM",
+      "is_english": false
+    }
+  ]
+}

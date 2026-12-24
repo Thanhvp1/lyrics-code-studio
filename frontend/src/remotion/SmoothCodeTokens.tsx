@@ -55,6 +55,7 @@ export function renderCleanTokens(params: {
   chromaGhost: number;
   isNeonChrome: boolean;
   isReflection?: boolean;
+  highContrastOverlay?: boolean;
 }): React.ReactNode {
   const {
     tokens,
@@ -69,6 +70,7 @@ export function renderCleanTokens(params: {
     chromaGhost,
     isNeonChrome,
     isReflection = false,
+    highContrastOverlay = false,
   } = params;
 
   const ts = line.charTimestampsMs || [];
@@ -90,6 +92,11 @@ export function renderCleanTokens(params: {
       charWordStart.push(wStart);
     }
   }
+
+  const contrastShadow =
+    highContrastOverlay && !isReflection
+      ? '0 2px 9px rgba(2, 5, 14, 0.94), 0 0 2.5px rgba(2, 5, 14, 0.98)'
+      : '';
 
   let globalCharIdx = 0;
   return tokens.map((tok, ti) => {
@@ -117,7 +124,11 @@ export function renderCleanTokens(params: {
       }
     }
 
-    const textShadow = baseShadow ? `${baseShadow}${fringe}` : fringe ? fringe.slice(2) : undefined;
+    const shadowParts: string[] = [];
+    if (baseShadow) shadowParts.push(baseShadow);
+    if (fringe) shadowParts.push(fringe.slice(2));
+    if (contrastShadow) shadowParts.push(contrastShadow);
+    const textShadow = shadowParts.length ? shadowParts.join(', ') : undefined;
     const commonStyle: React.CSSProperties = {
       color,
       textShadow,
@@ -338,7 +349,8 @@ export const InterludeProgressRow: React.FC<{
   charWidth: number;
   accentColor: string;
   showReflection: boolean;
-}> = ({ interlude, timeMs, topPx, leftPx, indentPx, fontSize, lineHeightPx, charWidth, accentColor, showReflection }) => {
+  highContrastOverlay?: boolean;
+}> = ({ interlude, timeMs, topPx, leftPx, indentPx, fontSize, lineHeightPx, charWidth, accentColor, showReflection, highContrastOverlay = false }) => {
   const dur = Math.max(400, interlude.endMs - interlude.startMs);
   const prog = clamp01((timeMs - interlude.startMs) / dur);
   const totalBlocks = 10;
@@ -346,9 +358,10 @@ export const InterludeProgressRow: React.FC<{
   const fade = Math.min(1, Math.min((timeMs - interlude.startMs) / 220, (interlude.endMs - timeMs) / 220));
   const dotCycle = (Math.floor(Math.max(0, timeMs - interlude.startMs) / 240) % 6) + 1;
   const label = `// loading${'.'.repeat(dotCycle).padEnd(6, ' ')}`;
+  const contrastTs = highContrastOverlay ? '0 2px 9px rgba(2, 5, 14, 0.94), 0 0 2.5px rgba(2, 5, 14, 0.98)' : undefined;
 
   const rowContent = (
-    <div style={{ display: 'inline-flex', alignItems: 'center', fontFamily: FONT_STACK, fontSize, lineHeight: `${lineHeightPx}px`, whiteSpace: 'pre' }}>
+    <div style={{ display: 'inline-flex', alignItems: 'center', fontFamily: FONT_STACK, fontSize, lineHeight: `${lineHeightPx}px`, whiteSpace: 'pre', textShadow: contrastTs }}>
       <span style={{ display: 'inline-block', width: indentPx }} />
       <span style={{ color: '#ff9ee3', fontStyle: 'italic', marginRight: charWidth * 0.6 }}>{label}</span>
       <span style={{ color: '#ff757f', fontWeight: 700 }}>[</span>

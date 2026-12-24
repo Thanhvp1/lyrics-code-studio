@@ -13,7 +13,8 @@ _MULTI_SUBJECTS = [
     "chúng ta", "chúng mình", "sáng nay", "đêm nay", "hôm nay", "ngày mai",
     "giờ đây", "từ nay", "lúc này", "con tim", "trái tim", "đôi ta",
     "bây giờ", "nơi đây", "ngày xưa", "mùa đông", "trời xanh", "kỷ niệm",
-    "nguyệt quang", "no one", "we both",
+    "nguyệt quang", "không trách", "mà hương", "gửi tặng", "chút bình", "mắt phượng",
+    "no one", "we both",
 ]
 _SINGLE_SUBJECTS = {
     "anh", "em", "ta", "mình", "tôi", "bạn", "họ", "ai", "trời", "mưa", "gió",
@@ -34,7 +35,7 @@ _ERROR_TRIGGERS = [
     "vỡ", "tan", "mất", "kết thúc", "buông", "chẳng còn", "không thể",
     "không còn", "vô vọng", "lạc lõng", "tổn thương", "cô đơn", "đắng cay",
     "chết", "hết rồi", "chia ly", "chấm hết", "mệt nhoài", "cồn cào", "phải buồn",
-    "không thể quên", "lẻ loi", "bủa vây",
+    "không thể quên", "lẻ loi", "bủa vây", "nước mắt", "thấm đẫm",
     "hurt", "lie", "broken", "error", "never", "goodbye",
     "cry", "alone", "lost", "end",
 ]
@@ -834,10 +835,10 @@ def build_project_json(
 
     # Close remaining open blocks at end of track
     if lang == "ts":
-        while open_blocks > 0 and prev_end + 250 < meta.duration_ms:
+        while open_blocks > 0 and prev_end + 55 < meta.duration_ms:
             open_blocks -= 1
-            c_start = prev_end + 180
-            c_end = c_start + 120
+            c_start = min(prev_end + 180, max(prev_end + 25, meta.duration_ms - 85))
+            c_end = min(c_start + 120, meta.duration_ms - 15)
             lines.append(
                 _build_line_entry(
                     len(lines), "closer", open_blocks, "}", "", [], [],

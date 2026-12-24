@@ -63,7 +63,44 @@ function sampleEnvelope(env: number[] | undefined, envFps: number, timeMs: numbe
   return (env[idx] * (1 - frac) + env[nxt] * frac) / 100;
 }
 
-export const MacroCodeLyrics: React.FC<CompositionProps> = ({
+export const MacroCodeLyrics: React.FC<CompositionProps> = (props) => {
+  const { width, height } = useVideoConfig();
+  if (props.overlayAlphaPack) {
+    const halfW = Math.max(64, Math.round(width / 2));
+    const paneStyle: React.CSSProperties = {
+      position: 'absolute',
+      top: 0,
+      width: halfW,
+      height,
+      overflow: 'hidden',
+    };
+    return (
+      <AbsoluteFill style={{ overflow: 'hidden', backgroundColor: '#000000' }}>
+        <div style={{ ...paneStyle, left: 0, backgroundColor: '#000000' }}>
+          <MacroCodeLyricsInner
+            {...props}
+            includeAudio={false}
+            overlayAlphaPack={false}
+            transparentBg={true}
+            stageWidthOverride={halfW}
+          />
+        </div>
+        <div style={{ ...paneStyle, left: halfW, backgroundColor: '#FFFFFF' }}>
+          <MacroCodeLyricsInner
+            {...props}
+            includeAudio={false}
+            overlayAlphaPack={false}
+            transparentBg={true}
+            stageWidthOverride={halfW}
+          />
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  return <MacroCodeLyricsInner {...props} />;
+};
+
+const MacroCodeLyricsInner: React.FC<CompositionProps> = ({
   project,
   audioUrl,
   includeAudio = true,
@@ -73,9 +110,11 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
   transparentBg = false,
   visualMode = 'code3d',
   jizuraProject = null,
+  stageWidthOverride,
 }) => {
   const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
+  const { width: canvasW, height, fps } = useVideoConfig();
+  const width = stageWidthOverride && stageWidthOverride > 0 ? stageWidthOverride : canvasW;
 
   const preset = presetOverride || project.meta.preset || 'macro-3d-vscode';
   const isCyber = preset === 'cyberpunk-terminal';
@@ -116,13 +155,19 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
     return map;
   }, [fxPlan]);
 
-  // Adaptive typography scale for 9:16 vs 16:9 vs 1:1
+  const resolvedLayoutZone = fxConfigOverride?.layoutZone || project.meta?.fxConfig?.layoutZone || fxCfg.layoutZone || 'center-free-tb';
+  const resolvedScrim = Number(fxConfigOverride?.scrimAmount ?? project.meta?.fxConfig?.scrimAmount ?? fxCfg.scrimAmount ?? 0.42);
+  const isTopSafe = !isSplit && resolvedLayoutZone === 'top-safe';
+
+  // Adaptive typography scale for 9:16 vs 16:9 vs 1:1 (compact top-safe zone fits full 48-char lines edge-to-edge)
   const isPortrait = height > width;
   const fontSize = isSplit
     ? isPortrait ? 40 : 34
-    : isPortrait ? 72 : 54;
-  const lineHeightPx = Math.round(fontSize * 1.42);
-  const indentSpaces = 2;
+    : isTopSafe
+      ? isPortrait ? 33 : 40
+      : isPortrait ? 72 : 54;
+  const lineHeightPx = Math.round(fontSize * (isTopSafe ? 1.45 : 1.42));
+  const indentSpaces = isTopSafe ? 1 : 2;
   const charWidth = fontSize * 0.602;
 
   // Deterministic multiband beat pulse
@@ -175,14 +220,14 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
   );
 
   const gimbalPose = sampleGimbalAt(gimbalTrack, timeMs);
-  const cam = { x: gimbalPose.camX, y: gimbalPose.camY };
+  const cam = { x: isTopSafe ? 0 : gimbalPose.camX, y: gimbalPose.camY };
   const camPose = {
     rotX: gimbalPose.rotX,
     rotY: gimbalPose.rotY,
-    rotZ: gimbalPose.rotZ,
-    scale: gimbalPose.scale,
-    offX: gimbalPose.offX,
-    offY: gimbalPose.offY,
+    rotZ: isTopSafe ? gimbalPose.rotZ * 0.55 : gimbalPose.rotZ,
+    scale: isTopSafe ? Math.min(1.00, Math.max(0.90, gimbalPose.scale * 0.97)) : gimbalPose.scale,
+    offX: isTopSafe ? Math.max(-8, Math.min(8, gimbalPose.offX * 0.25)) : gimbalPose.offX,
+    offY: isTopSafe ? Math.max(-16, Math.min(12, gimbalPose.offY * 0.28)) : gimbalPose.offY,
     skewX: gimbalPose.skewX,
   };
 
@@ -216,15 +261,22 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
     : 1;
 
   // Center focal anchor so the caret stays smoothly framed from the very first glyph
-  const stagePadLeft = isSplit ? 70 : Math.round(width * 0.30);
-  const activeRowTopPx = isSplit ? Math.round(height * 0.42) : Math.round(height * 0.52);
+  const stagePadLeft = isSplit ? 70 : isTopSafe ? Math.round(width * 0.060) : Math.round(width * 0.30);
+  const activeRowTopPx = isSplit
+    ? Math.round(height * 0.42)
+    : isTopSafe
+      ? Math.round(height * 0.215)
+      : Math.round(height * 0.52);
 
-  const visibleStart = Math.max(0, activeIdx - 5);
+  const visibleStart = Math.max(0, activeIdx - (isTopSafe ? 3 : 5));
   const visibleEnd = Math.min(lines.length - 1, activeIdx + 1);
 
   const activeIndentPx = activeLine ? activeLine.indent * indentSpaces * charWidth : 0;
   const activeCaretLocalX = activeIndentPx + floatChars * charWidth;
-  const caretScreenX = Math.max(80, Math.min(width - 80, stagePadLeft - cam.x + activeCaretLocalX + camPose.offX - width * 0.08));
+  const caretScreenX = Math.max(
+    80,
+    Math.min(width - 80, stagePadLeft - cam.x + activeCaretLocalX + camPose.offX - (isTopSafe ? 0 : width * 0.08)),
+  );
   const caretScreenY = Math.max(120, Math.min(height - 120, activeRowTopPx + lineHeightPx * 0.5 + camPose.offY));
 
   const activeLyricWords = useMemo(
@@ -405,6 +457,7 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
             timeMs,
             chromaGhost: fxCfg.chromaGhost,
             isNeonChrome,
+            highContrastOverlay: clearOwnBg,
           })}
           {squiggleNode}
           {/* JIZURA Rule Slide: animated hairline + tick mark underneath active line */}
@@ -518,6 +571,7 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
           charWidth={charWidth}
           accentColor={isHologram ? '#38f8ff' : '#7ef9ff'}
           showReflection={showReflection && !isSplit}
+          highContrastOverlay={clearOwnBg}
         />,
       );
     }
@@ -654,7 +708,8 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
         ? 'radial-gradient(ellipse 95% 60% at 50% 46%, #1b1236 0%, #090614 56%, #020206 100%)'
         : 'radial-gradient(ellipse 92% 52% at 50% 46%, #0c1326 0%, #050811 54%, #010205 100%)';
 
-  const breadcrumbTopPx = activeRowTopPx - lineHeightPx * 4.55;
+  const breadcrumbTopPx = activeRowTopPx - lineHeightPx * (isTopSafe ? 3.85 : 4.55);
+  const scrimGain = Math.min(1.25, Math.max(0, resolvedScrim) / 0.45);
 
   return (
     <AbsoluteFill
@@ -676,6 +731,22 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
         />
       ) : null}
       {includeAudio && audioUrl ? <Audio src={audioUrl} /> : null}
+
+      {/* Upper-only feathered glass readability scrim for top-safe video overlay (0% scrim below y=34.5%) */}
+      {clearOwnBg && isTopSafe && resolvedScrim > 0.02 && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '34.5%',
+            background: `linear-gradient(to bottom, rgba(6, 10, 22, ${(0.58 * scrimGain).toFixed(3)}) 0%, rgba(8, 13, 28, ${(0.52 * scrimGain).toFixed(3)}) 58%, rgba(8, 13, 28, ${(0.18 * scrimGain).toFixed(3)}) 84%, rgba(8, 13, 28, 0) 100%)`,
+            pointerEvents: 'none',
+            zIndex: 2,
+          }}
+        />
+      )}
 
       {/* Layer 1: Optional Dynamic Canvas 2D Backdrop (skipped on pure-macro-code fast path & Hybrid/transparent modes!) */}
       {!clearOwnBg && fxCfg.backdropIntensity > 0.06 && (lyricStageMode !== 'pure-macro-code' || isCyber || isHologram || isKinetic) && (
@@ -740,22 +811,23 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
           position: 'absolute',
           inset: 0,
           perspective: '1150px',
-          perspectiveOrigin: '50% 48%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          perspectiveOrigin: isTopSafe ? '50% 22%' : '50% 48%',
+          display: isTopSafe ? 'block' : 'flex',
+          alignItems: isTopSafe ? undefined : 'center',
+          justifyContent: isTopSafe ? undefined : 'center',
           zIndex: 4,
         }}
       >
         <div
           style={{
-            position: 'relative',
-            width: '128%',
-            height: '128%',
-            left: '-8%',
+            position: isTopSafe ? 'absolute' : 'relative',
+            inset: isTopSafe ? 0 : undefined,
+            width: isTopSafe ? '100%' : '128%',
+            height: isTopSafe ? '100%' : '128%',
+            left: isTopSafe ? 0 : '-8%',
             transformStyle: 'preserve-3d',
             transform: `translate3d(${camPose.offX.toFixed(2)}px, ${camPose.offY.toFixed(2)}px, 0) rotateZ(${camPose.rotZ.toFixed(3)}deg) rotateX(${camPose.rotX.toFixed(3)}deg) rotateY(${camPose.rotY.toFixed(3)}deg) skewX(${camPose.skewX.toFixed(3)}deg) scale(${camPose.scale.toFixed(4)})`,
-            transformOrigin: '50% 52%',
+            transformOrigin: isTopSafe ? '50% 22%' : '50% 52%',
           }}
         >
           {/* Blurred VS Code Breadcrumb Bar in Upper Focal Plane */}
@@ -767,11 +839,16 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: 18,
-              color: isHologram ? 'rgba(56, 248, 255, 0.65)' : 'rgba(180, 196, 235, 0.56)',
+              color: isHologram
+                ? 'rgba(56, 248, 255, 0.72)'
+                : clearOwnBg
+                  ? 'rgba(220, 232, 255, 0.76)'
+                  : 'rgba(180, 196, 235, 0.56)',
               fontSize: Math.round(fontSize * 0.62),
               fontWeight: 500,
-              filter: 'blur(4.2px)',
-              opacity: 0.52,
+              filter: isTopSafe ? 'blur(2.0px)' : 'blur(4.2px)',
+              opacity: isTopSafe ? 0.62 : 0.52,
+              textShadow: clearOwnBg ? '0 2px 8px rgba(2,5,14,0.88)' : undefined,
               whiteSpace: 'nowrap',
               pointerEvents: 'none',
             }}
@@ -797,27 +874,31 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
                 : isHologram
                   ? `linear-gradient(90deg, rgba(56,248,255,${0.09 + bass * 0.08}), rgba(8,46,66,${0.62 + bass * 0.12}), rgba(255,107,74,0.08))`
                   : isKime
-                    ? `linear-gradient(90deg, rgba(64,18,38,${0.54 + bass * 0.12}), rgba(42,24,62,${0.60 + bass * 0.12}), rgba(26,18,38,0.44))`
-                    : `linear-gradient(90deg, rgba(26, 36, 68, ${0.46 + bass * 0.10}) 0%, rgba(40, 52, 92, ${0.56 + bass * 0.10}) 58%, rgba(24, 33, 62, 0.40) 100%)`,
+                    ? `linear-gradient(90deg, rgba(64,18,38,${(clearOwnBg ? 0.72 : 0.54) + bass * 0.10}), rgba(42,24,62,${(clearOwnBg ? 0.78 : 0.60) + bass * 0.10}), rgba(26,18,38,${clearOwnBg ? 0.66 : 0.44}))`
+                    : `linear-gradient(90deg, rgba(16, 24, 48, ${(clearOwnBg ? 0.70 : 0.46) + bass * 0.08}) 0%, rgba(28, 40, 74, ${(clearOwnBg ? 0.78 : 0.56) + bass * 0.08}) 58%, rgba(16, 24, 48, ${clearOwnBg ? 0.66 : 0.40}) 100%)`,
               borderTop: isCyber
                 ? '2px solid rgba(0,246,255,0.45)'
                 : isHologram
                   ? '1.5px solid rgba(56,248,255,0.52)'
                   : isKime
-                    ? '1.5px solid rgba(255,77,109,0.48)'
-                    : '1.5px solid rgba(160, 185, 255, 0.28)',
+                    ? '1.5px solid rgba(255,77,109,0.58)'
+                    : clearOwnBg
+                      ? '1.5px solid rgba(160, 195, 255, 0.42)'
+                      : '1.5px solid rgba(160, 185, 255, 0.28)',
               borderBottom: isCyber
                 ? '2px solid rgba(255,46,151,0.45)'
                 : isHologram
                   ? '1.5px solid rgba(56,248,255,0.42)'
                   : isKime
-                    ? '1.5px solid rgba(255,77,109,0.42)'
-                    : '1.5px solid rgba(160, 185, 255, 0.24)',
+                    ? '1.5px solid rgba(255,77,109,0.52)'
+                    : clearOwnBg
+                      ? '1.5px solid rgba(160, 195, 255, 0.36)'
+                      : '1.5px solid rgba(160, 185, 255, 0.24)',
               boxShadow: isCyber
                 ? 'inset 0 0 24px rgba(0,246,255,0.12)'
                 : isHologram
                   ? '0 0 32px rgba(56,248,255,0.14), inset 0 0 18px rgba(56,248,255,0.10)'
-                  : '0 0 28px rgba(4, 7, 16, 0.85), inset 0 1px 0 rgba(255,255,255,0.06)',
+                  : '0 0 28px rgba(4, 7, 16, 0.72), inset 0 1px 0 rgba(255,255,255,0.10)',
               pointerEvents: 'none',
             }}
           />
@@ -830,47 +911,53 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = ({
         </div>
       </div>
 
-      {/* Heavy Radial Top/Bottom Macro Vignette */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: isKinetic || isHologram
-            ? 'linear-gradient(to bottom, rgba(1,2,5,0.82) 0%, rgba(1,2,5,0.28) 14%, rgba(1,2,5,0.0) 30%, rgba(1,2,5,0.0) 70%, rgba(1,2,5,0.36) 82%, rgba(1,2,5,0.88) 94%, #000000 100%)'
-            : 'linear-gradient(to bottom, rgba(1,2,5,0.88) 0%, rgba(1,2,5,0.44) 14%, rgba(1,2,5,0.0) 30%, rgba(1,2,5,0.0) 68%, rgba(1,2,5,0.30) 80%, rgba(1,2,5,0.86) 93%, #000000 100%)',
-          pointerEvents: 'none',
-          zIndex: 10,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background:
-            'radial-gradient(ellipse 94% 76% at 50% 48%, transparent 56%, rgba(1,2,5,0.76) 100%)',
-          pointerEvents: 'none',
-          zIndex: 11,
-        }}
-      />
+      {/* Heavy Radial Top/Bottom Macro Vignette (skipped when transparentBg/clearOwnBg so background video stays bright) */}
+      {!clearOwnBg && (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: isKinetic || isHologram
+                ? 'linear-gradient(to bottom, rgba(1,2,5,0.82) 0%, rgba(1,2,5,0.28) 14%, rgba(1,2,5,0.0) 30%, rgba(1,2,5,0.0) 70%, rgba(1,2,5,0.36) 82%, rgba(1,2,5,0.88) 94%, #000000 100%)'
+                : 'linear-gradient(to bottom, rgba(1,2,5,0.88) 0%, rgba(1,2,5,0.44) 14%, rgba(1,2,5,0.0) 30%, rgba(1,2,5,0.0) 68%, rgba(1,2,5,0.30) 80%, rgba(1,2,5,0.86) 93%, #000000 100%)',
+              pointerEvents: 'none',
+              zIndex: 10,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background:
+                'radial-gradient(ellipse 94% 76% at 50% 48%, transparent 56%, rgba(1,2,5,0.76) 100%)',
+              pointerEvents: 'none',
+              zIndex: 11,
+            }}
+          />
+        </>
+      )}
 
-      {/* Crisp JIZURA Karaoke Sweep Pill rendered above vignette */}
-      <JizuraLyricStage
-        layer="pill"
-        mode={lyricStageMode}
-        width={width}
-        height={height}
-        timeMs={timeMs}
-        bass={bass}
-        activeLine={activeLine}
-        activeChoreo={activeChoreo}
-        activeIdx={activeIdx}
-        totalLines={lines.length}
-        accentColor={activeAccent}
-        isKime={Boolean(isKime)}
-      />
+      {/* Crisp JIZURA Karaoke Sweep Pill rendered above vignette (hidden in top-safe to keep lower subjects 100% clear) */}
+      {!isTopSafe && (
+        <JizuraLyricStage
+          layer="pill"
+          mode={lyricStageMode}
+          width={width}
+          height={height}
+          timeMs={timeMs}
+          bass={bass}
+          activeLine={activeLine}
+          activeChoreo={activeChoreo}
+          activeIdx={activeIdx}
+          totalLines={lines.length}
+          accentColor={activeAccent}
+          isKime={Boolean(isKime)}
+        />
+      )}
 
       {/* Layer 5: Optional Foreground Post-FX, Sparks, Safe-Zone HUD & Liquid Glass Lyric Pill */}
-      {(fxCfg.hudMode !== 'off' || fxCfg.particles > 0.06 || fxCfg.glitchAmount > 0.05 || fxCfg.lyricPill) && (
+      {!isTopSafe && (fxCfg.hudMode !== 'off' || fxCfg.particles > 0.06 || fxCfg.glitchAmount > 0.05 || fxCfg.lyricPill) && (
         <ForegroundFxCanvas
           width={width}
           height={height}

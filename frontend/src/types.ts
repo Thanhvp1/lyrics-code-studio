@@ -64,7 +64,7 @@ export type VisualModeId = 'jizura' | 'code3d' | 'hybrid';
 
 export type VideoFxPresetId = 'neon-ktv' | 'cinematic-mv' | 'dreamy-glow' | 'cyber-club' | 'natural-clean';
 
-export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage';
+export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage' | 'top-safe';
 
 export type AudioPolishId = 'off' | 'live-karaoke' | 'studio-loudness';
 
@@ -263,6 +263,8 @@ export interface CompositionProps {
   transparentBg?: boolean;
   visualMode?: VisualModeId;
   jizuraProject?: Record<string, unknown> | null;
+  overlayAlphaPack?: boolean;
+  stageWidthOverride?: number;
 }
 
 export interface VerificationReport {

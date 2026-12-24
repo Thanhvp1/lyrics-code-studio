@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 import cv2
 import numpy as np
+from scipy.ndimage import binary_fill_holes
 from scipy.signal import savgol_filter
 
 logger = logging.getLogger(__name__)
@@ -2428,3 +2429,104 @@ def render_dance_subject_focus_video(
         "preset": dcfg["danceFxPreset"],
         "slowMoMode": dcfg["slowMoMode"],
     }
+
+
+def extract_dual_back_foreground_mask(bgr: np.ndarray) -> np.ndarray:
+    """Extract a pixel-accurate uint8 matte `(H, W)` for 2 lower back-facing sticker-outlined characters.
+
+    Strictly guarantees `0` across the upper code-lyrics zone (`y < 0.356 * H`) and solid `255`
+    inside both lower characters plus their cream-white sticker outline halo.
+    """
+    if bgr.ndim != 3 or bgr.shape[2] != 3:
+        raise ValueError(f"Expected BGR image (H, W, 3), got shape {bgr.shape}")
+    H, W = bgr.shape[:2]
+    gw = max(64, W // 2)
+    gh = max(64, H // 2)
+    small = cv2.resize(bgr, (gw, gh), interpolation=cv2.INTER_AREA)
+
+    b_ch = small[:, :, 0].astype(np.int16)
+    g_ch = small[:, :, 1].astype(np.int16)
+    r_ch = small[:, :, 2].astype(np.int16)
+
+    y_border_min = int(0.358 * gh)
+    cream = (
+        (r_ch >= 214)
+        & (g_ch >= 198)
+        & (b_ch >= 158)
+        & ((r_ch - b_ch) <= 58)
+        & (r_ch >= g_ch - 6)
+    ).astype(np.uint8)
+    cream[:y_border_min, :] = 0
+
+    min_border_area = max(24, int(150 * (gw / 540.0) * (gh / 960.0)))
+    num_l, labels, stats, _ = cv2.connectedComponentsWithStats(cream, connectivity=8)
+    border_clean = np.zeros((gh, gw), dtype=np.uint8)
+    for lbl in range(1, num_l):
+        if int(stats[lbl, cv2.CC_STAT_AREA]) >= min_border_area:
+            border_clean[labels == lbl] = 1
+
+    # GrabCut seed map isolating both lower back-facing characters while excluding upper scene & center V-gap
+    gc = np.full((gh, gw), cv2.GC_PR_BGD, dtype=np.uint8)
+    gc[: int(0.354 * gh), :] = cv2.GC_BGD
+    gc[int(0.354 * gh) : int(0.625 * gh), int(0.39 * gw) : int(0.585 * gw)] = cv2.GC_BGD
+    gc[int(0.354 * gh) : int(0.410 * gh), : int(0.42 * gw)] = cv2.GC_BGD
+
+    mat_roi_y0, mat_roi_y1 = int(0.50 * gh), int(0.64 * gh)
+    mat_roi_x0, mat_roi_x1 = int(0.50 * gw), int(0.66 * gw)
+    blue_mat = (b_ch[mat_roi_y0:mat_roi_y1, mat_roi_x0:mat_roi_x1] - r_ch[mat_roi_y0:mat_roi_y1, mat_roi_x0:mat_roi_x1]) >= 18
+    gc[mat_roi_y0:mat_roi_y1, mat_roi_x0:mat_roi_x1][blue_mat] = cv2.GC_BGD
+
+    # Explicit foreground cores for left man & right woman + cream sticker outline
+    gc[int(0.45 * gh) : int(0.99 * gh), int(0.05 * gw) : int(0.32 * gw)] = cv2.GC_FGD
+    gc[int(0.68 * gh) : int(0.99 * gh), int(0.02 * gw) : int(0.50 * gw)] = cv2.GC_FGD
+    gc[int(0.42 * gh) : int(0.62 * gh), int(0.73 * gw) : int(0.94 * gw)] = cv2.GC_FGD
+    gc[int(0.64 * gh) : int(0.99 * gh), int(0.62 * gw) : int(0.97 * gw)] = cv2.GC_FGD
+    gc[border_clean > 0] = cv2.GC_FGD
+
+    # Keep top safe margin strictly background even if a bright artifact touches the line
+    gc[: int(0.354 * gh), :] = cv2.GC_BGD
+
+    try:
+        bgd_model = np.zeros((1, 65), dtype=np.float64)
+        fgd_model = np.zeros((1, 65), dtype=np.float64)
+        cv2.grabCut(small, gc, None, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_MASK)
+        fg_small = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD) | (border_clean > 0)).astype(np.uint8)
+    except cv2.error:
+        fg_small = ((gc == cv2.GC_FGD) | (border_clean > 0)).astype(np.uint8)
+
+    fg_small[: int(0.356 * gh), :] = 0
+    fg_small = binary_fill_holes(fg_small > 0).astype(np.uint8)
+
+    # Keep the largest 1-2 lower connected components (merged or individual left/right characters)
+    n_cc, cc_labels, cc_stats, _ = cv2.connectedComponentsWithStats(fg_small, connectivity=8)
+    min_cc_area = int(0.02 * gw * gh)
+    kept: list[tuple[int, int]] = []
+    for lbl in range(1, n_cc):
+        area = int(cc_stats[lbl, cv2.CC_STAT_AREA])
+        if area >= min_cc_area:
+            kept.append((area, lbl))
+    kept.sort(reverse=True)
+    cleaned_small = np.zeros_like(fg_small)
+    for _, lbl in kept[:2]:
+        cleaned_small[cc_labels == lbl] = 255
+    if not np.any(cleaned_small):
+        cleaned_small = fg_small * 255
+
+    # Upsample to full resolution, fill any tiny holes, dilate 3px to protect the full cream halo, feather outer edge
+    mask_full = cv2.resize(cleaned_small, (W, H), interpolation=cv2.INTER_LINEAR)
+    bin_full = (mask_full >= 128).astype(np.uint8)
+    bin_full = binary_fill_holes(bin_full > 0).astype(np.uint8)
+    bin_full[: int(0.356 * H), :] = 0
+
+    dil_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    dilated = cv2.dilate(bin_full, dil_k, iterations=1)
+    core_u8 = (dilated * 255).astype(np.uint8)
+    feathered = cv2.GaussianBlur(core_u8, (5, 5), 1.1)
+
+    # Guarantee solid 255 inside original binary character area and strict 0 above y = 0.356 * H
+    out = np.maximum(feathered, (bin_full * 255).astype(np.uint8))
+    out[core_u8 >= 250] = np.maximum(out[core_u8 >= 250], 228)
+    out[bin_full > 0] = 255
+    out[: int(0.356 * H), :] = 0
+    return out
+

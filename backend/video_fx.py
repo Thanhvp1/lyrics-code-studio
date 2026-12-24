@@ -11,7 +11,7 @@ VIDEO_FX_PRESETS: tuple[str, ...] = (
     "cyber-club",
     "natural-clean",
 )
-LAYOUT_ZONES: tuple[str, ...] = ("center-free-tb", "center-free-lr", "full-stage")
+LAYOUT_ZONES: tuple[str, ...] = ("center-free-tb", "center-free-lr", "full-stage", "top-safe")
 AUDIO_POLISH_MODES: tuple[str, ...] = ("off", "live-karaoke", "studio-loudness")
 
 VIDEO_FX_PRESET_LABELS: dict[str, str] = {

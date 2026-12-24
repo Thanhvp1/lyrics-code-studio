@@ -121,7 +121,8 @@ export const RemotionRoot: React.FC = () => {
         const cp = props as unknown as CompositionProps;
         const p = cp.project || DEFAULT_PROJECT;
         const fps = p.meta.fps || 30;
-        const width = p.meta.width || 1080;
+        const baseWidth = p.meta.width || 1080;
+        const width = cp.overlayAlphaPack ? baseWidth * 2 : baseWidth;
         const height = p.meta.height || 1920;
         const fullFrames = Math.max(30, Math.ceil((p.meta.durationMs / 1000) * fps));
         const durationFrames =

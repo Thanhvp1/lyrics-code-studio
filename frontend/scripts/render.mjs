@@ -245,9 +245,11 @@ function buildVideoFxFiltergraph({ width, height, fps, presetId, beatZoom, beatF
   preFpsTail.push(`fps=${fps}`);
 
   const postFps = [];
+  const zoomFilters = [];
   if (zoomAmp > 0.01) {
-    postFps.push(`scale=w='trunc(${width}*(${zoomExpr})/4)*4':h='trunc(${height}*(${zoomExpr})/4)*4':eval=frame:flags=fast_bilinear`);
-    postFps.push(`crop=${width}:${height}:'(iw-${width})/2':'(ih-${height})/2'`);
+    zoomFilters.push(`scale=w='trunc(${width}*(${zoomExpr})/4)*4':h='trunc(${height}*(${zoomExpr})/4)*4':eval=frame:flags=fast_bilinear`);
+    zoomFilters.push(`crop=${width}:${height}:'(iw-${width})/2':'(ih-${height})/2'`);
+    postFps.push(...zoomFilters);
   }
   const brightExpr = flashExpr !== '0' ? `${p.brightness.toFixed(4)}+${flashExpr}` : p.brightness.toFixed(4);
   const evalPart = flashExpr !== '0' ? ':eval=frame' : '';
@@ -258,11 +260,15 @@ function buildVideoFxFiltergraph({ width, height, fps, presetId, beatZoom, beatF
   postFps.push('format=rgba');
 
   const tailStr = [...preFpsTail, ...postFps].join(',');
+  const zoomChain = zoomFilters.join(',');
   if (p.bloomOpacity > 0.005) {
     const qSigma = Math.max(0.5, p.bloomSigma / 4).toFixed(2);
-    return `${basePrefix},split=2[bg_base][bg_hi];[bg_hi]scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=fast_bilinear,eq=brightness=-0.24:contrast=1.48,gblur=sigma=${qSigma},scale=${width}:${height}:flags=bilinear[bg_bloom];[bg_base][bg_bloom]blend=all_mode=screen:all_opacity=${p.bloomOpacity.toFixed(3)},${tailStr}[bg_fx]`;
+    return {
+      graph: `${basePrefix},split=2[bg_base][bg_hi];[bg_hi]scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=fast_bilinear,eq=brightness=-0.24:contrast=1.48,gblur=sigma=${qSigma},scale=${width}:${height}:flags=bilinear[bg_bloom];[bg_base][bg_bloom]blend=all_mode=screen:all_opacity=${p.bloomOpacity.toFixed(3)},${tailStr}[bg_fx]`,
+      zoomChain,
+    };
   }
-  return `${basePrefix},${tailStr}[bg_fx]`;
+  return { graph: `${basePrefix},${tailStr}[bg_fx]`, zoomChain };
 }
 
 function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec, overlayOpts = null) {
@@ -651,6 +657,7 @@ async function main() {
     }
   }
 
+  const codeOverlayPackMode = (useBgVideo || overlayPackOnly) && visualMode !== 'jizura';
   const startOffsetMs = Math.round(startSec * 1000);
   const inputProps = {
     project,
@@ -662,7 +669,8 @@ async function main() {
     renderDurationFrames: totalFrames,
     visualMode,
     jizuraProject,
-    transparentBg: useBgVideo && visualMode !== 'jizura',
+    transparentBg: codeOverlayPackMode,
+    overlayAlphaPack: codeOverlayPackMode,
   };
 
   const tBundle0 = performance.now();
@@ -805,14 +813,18 @@ async function main() {
     } else {
       // SECURITY: Only pass our locally built Remotion bundle entry to seek2mp4.
       const bundleEntry = path.join(BUNDLE_CACHE, 'index.html');
+      const renderW = codeOverlayPackMode ? targetWidth * 2 : targetWidth;
+      const renderCrf = codeOverlayPackMode ? Math.min(crf, 18) : crf;
+      const renderPreset = codeOverlayPackMode ? 'fast' : 'balanced';
+      const useCompositeTransforms = (visualMode === 'hybrid' || codeOverlayPackMode) ? false : compositeTransforms;
       console.log(
-        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()}${useBgVideo ? ' VIDEO-OVERLAY' : ''} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${targetWidth}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${compositeTransforms}, crf=${crf}, shm=${Boolean(shmScratchDir)})...`,
+        `[SEEK2MP4] Rendering ${visualMode.toUpperCase()}${codeOverlayPackMode ? ' RGBA-DUALBG-OVERLAY' : ''} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${renderW}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${useCompositeTransforms}, crf=${renderCrf}, shm=${Boolean(shmScratchDir)})...`,
       );
       let lastLoggedPct = -10;
       seekRes = await seekRender({
         entry: bundleEntry,
         output: silentMp4,
-        width: targetWidth,
+        width: renderW,
         height: targetHeight,
         fps: targetFps,
         duration: exactDurationSec,
@@ -825,8 +837,9 @@ async function main() {
         segmentSeconds: 'auto',
         subframes,
         shutter,
-        crf,
-        compositeTransforms: visualMode === 'hybrid' ? false : compositeTransforms,
+        preset: renderPreset,
+        crf: renderCrf,
+        compositeTransforms: useCompositeTransforms,
         ...(ffmpegBin !== 'ffmpeg' ? { ffmpegPath: ffmpegBin } : {}),
         onProgress: (done, total) => {
           const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
@@ -916,8 +929,12 @@ async function main() {
       }
     }
   } else if (useBgVideo) {
+    const fgMaskPath = args['fg-mask']
+      ? path.resolve(String(args['fg-mask']))
+      : path.join(projectDir, project.meta?.foregroundMaskFile || 'foreground_mask.png');
+    const useFgMask = fs.existsSync(fgMaskPath) && (fxConfigOverride.textBehindSubject ?? baseFxCfg.textBehindSubject ?? true) !== false;
     console.log(
-      `[FFmpeg] Compositing ${visualMode.toUpperCase()} overlay onto source video (${videoFxCfg.presetId}, zone=${videoFxCfg.layoutZone}, zoom=${videoFxCfg.beatZoom}, flash=${videoFxCfg.beatFlash}, audioPolish=${videoFxCfg.audioPolish}) -> ${outMp4}`,
+      `[FFmpeg] Compositing ${visualMode.toUpperCase()}${codeOverlayPackMode ? ' RGBA-DUALBG' : ''}${useFgMask ? ' +2.5D-FG-MASK' : ''} overlay onto source video (${videoFxCfg.presetId}, zone=${videoFxCfg.layoutZone}, zoom=${videoFxCfg.beatZoom}, flash=${videoFxCfg.beatFlash}, audioPolish=${videoFxCfg.audioPolish}) -> ${outMp4}`,
     );
     const hasAudioFile = fs.existsSync(masterWav);
     const ffArgs = [
@@ -927,18 +944,24 @@ async function main() {
       '-i', sourceVideoPath,
       '-i', activeSilentMp4,
     ];
+    let nextInputIdx = 2;
     let audioIdx = -1;
     let foleyIdx = -1;
+    let maskIdx = -1;
     if (hasAudioFile) {
-      audioIdx = 2;
+      audioIdx = nextInputIdx++;
       ffArgs.push('-ss', String(startSec), '-t', String(durSec.toFixed(3)), '-i', masterWav);
     }
     if (hasFoley) {
-      foleyIdx = audioIdx >= 0 ? audioIdx + 1 : 2;
+      foleyIdx = nextInputIdx++;
       ffArgs.push('-ss', String(startSec), '-t', String(durSec.toFixed(3)), '-i', foleyPath);
     }
+    if (useFgMask) {
+      maskIdx = nextInputIdx++;
+      ffArgs.push('-loop', '1', '-t', String(durSec.toFixed(3)), '-i', fgMaskPath);
+    }
 
-    const bgGraph = buildVideoFxFiltergraph({
+    const { graph: bgGraph, zoomChain } = buildVideoFxFiltergraph({
       width: targetWidth,
       height: targetHeight,
       fps: targetFps,
@@ -951,9 +974,26 @@ async function main() {
       extraGrain: wantGrain,
     });
     const fadeOutSt = Math.max(0, durSec - 1.10).toFixed(3);
-    const videoComp = jizuraOverlayMode
-      ? `${bgGraph};[1:v]fps=${targetFps},split=2[ov_l][ov_r];[ov_l]crop=${targetWidth}:${targetHeight}:0:0,format=rgba[fg_rgb];[ov_r]crop=${targetWidth}:${targetHeight}:${targetWidth}:0,format=gray[fg_a];[fg_rgb][fg_a]alphamerge[fg_rgba];[bg_fx][fg_rgba]overlay=0:0:format=rgb:alpha=premultiplied,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`
-      : `${bgGraph};[1:v]fps=${targetFps},scale=${targetWidth}:${targetHeight},format=rgba[fg_sc];[bg_fx][fg_sc]blend=all_mode=screen:all_opacity=0.95,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`;
+    let fgExtractGraph = '';
+    if (jizuraOverlayMode) {
+      fgExtractGraph = `[1:v]fps=${targetFps},split=2[ov_l][ov_r];[ov_l]crop=${targetWidth}:${targetHeight}:0:0,format=rgba[fg_rgb];[ov_r]crop=${targetWidth}:${targetHeight}:${targetWidth}:0,format=gray[fg_a];[fg_rgb][fg_a]alphamerge[fg_rgba]`;
+    } else if (codeOverlayPackMode) {
+      fgExtractGraph = `[1:v]fps=${targetFps},split=2[ov_b][ov_w];[ov_b]crop=${targetWidth}:${targetHeight}:0:0,format=gbrp,lutrgb=r='if(lt(val,3),0,val)':g='if(lt(val,3),0,val)':b='if(lt(val,3),0,val)',split=2[b_rgb][b_ref];[ov_w]crop=${targetWidth}:${targetHeight}:${targetWidth}:0,format=gbrp[w_ref];[w_ref][b_ref]blend=all_mode=difference,negate,format=gray,lut=y='if(lt(val,4),0,if(gt(val,252),255,val))'[fg_a];[b_rgb]format=rgba[fg_rgb];[fg_rgb][fg_a]alphamerge[fg_rgba]`;
+    } else {
+      fgExtractGraph = `[1:v]fps=${targetFps},scale=${targetWidth}:${targetHeight},format=rgba[fg_sc]`;
+    }
+
+    let videoComp = '';
+    if (jizuraOverlayMode || codeOverlayPackMode) {
+      if (useFgMask && maskIdx >= 0) {
+        const matteZoom = zoomChain ? `,${zoomChain}` : '';
+        videoComp = `${bgGraph};${fgExtractGraph};[bg_fx]split=2[bg_under][bg_fg_src];[bg_under][fg_rgba]overlay=0:0:format=rgb:alpha=premultiplied[mid_comp];[${maskIdx}:v]scale=${targetWidth}:${targetHeight}:flags=bicubic,fps=${targetFps}${matteZoom},format=gray[fg_matte];[bg_fg_src]format=rgba[fg_src_rgba];[fg_src_rgba][fg_matte]alphamerge[fg_cutout];[mid_comp][fg_cutout]overlay=0:0:format=rgb,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`;
+      } else {
+        videoComp = `${bgGraph};${fgExtractGraph};[bg_fx][fg_rgba]overlay=0:0:format=rgb:alpha=premultiplied,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`;
+      }
+    } else {
+      videoComp = `${bgGraph};${fgExtractGraph};[bg_fx][fg_sc]blend=all_mode=screen:all_opacity=0.95,fade=t=in:st=0:d=0.30,fade=t=out:st=${fadeOutSt}:d=1.10,format=yuv420p[vout]`;
+    }
 
     const filters = [videoComp];
     const afOutSt = Math.max(0, durSec - 1.20).toFixed(3);
