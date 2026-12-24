@@ -236,6 +236,12 @@ def project_json_to_jizura(
             lay_map[lk] = False
         en_map["layout"] = lay_map
         jz["enabled"] = en_map
+        if str(fx_cfg.get("danceTextMode") or "") == "minimal":
+            jz["extra"] = False
+            jz["extra2"] = False
+            jz_fx = dict(jz.get("fx") or {}) if isinstance(jz.get("fx"), dict) else {}
+            jz_fx.update({"hud": "off", "chroma": 0, "trans": 0})
+            jz["fx"] = jz_fx
         video_overlay = {
             "bgVideo": bool(fx_cfg.get("bgVideo", True)),
             "videoFxPreset": str(fx_cfg.get("videoFxPreset") or "neon-ktv"),
@@ -255,6 +261,9 @@ def project_json_to_jizura(
             "slowMoMode": str(fx_cfg.get("slowMoMode") or "off"),
             "textBehindSubject": bool(fx_cfg.get("textBehindSubject", True)),
             "danceCutMode": str(fx_cfg.get("danceCutMode") or "highlight"),
+            "motionBlur": float(fx_cfg.get("motionBlur", 0.0)),
+            "cameraPunch": float(fx_cfg.get("cameraPunch", 0.55)),
+            "danceTextMode": str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" and not fx_cfg.get("textBehindSubject", True) else "behind")),
         }
 
     studio_meta_out: dict[str, Any] = {
@@ -596,6 +605,7 @@ def jizura_to_project_json(
             "bgVideo", "videoFxPreset", "beatZoom", "beatFlash", "scrimAmount", "overlayGlow", "layoutZone", "audioPolish",
             "subjectFocusMode", "danceFxPreset", "neonAura", "ghostTrail", "subjectSpotlight", "bgBokeh",
             "autoTrackCam", "slowMoMode", "textBehindSubject", "danceCutMode",
+            "motionBlur", "cameraPunch", "danceTextMode",
         ):
             if k in vo and vo[k] is not None:
                 fx_cfg[k] = vo[k]

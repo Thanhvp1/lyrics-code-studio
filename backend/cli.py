@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .dance_fx import DANCE_CUT_MODES, DANCE_FX_PRESETS, SLOWMO_MODES, render_dance_subject_focus_video
+from .dance_fx import DANCE_CUT_MODES, DANCE_FX_PRESETS, DANCE_TEXT_MODES, SLOWMO_MODES, render_dance_subject_focus_video
 from .packager import build_release_packages
 from .pipeline.foley_sfx import render_project_foley
 from .pipeline.orchestrator import run_analyze_pipeline
@@ -71,6 +71,9 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--text-behind-subject", action="store_true", help="Composite JIZURA kinetic text behind the dancer mask")
     parser.add_argument("--no-text-behind-subject", action="store_true", help="Composite JIZURA text in front of the subject")
     parser.add_argument("--dance-cut", choices=list(DANCE_CUT_MODES), default=None, help="Dance cut mode (highlight|full)")
+    parser.add_argument("--motion-blur", type=float, default=None, help="Directional shutter motion blur intensity (0.0-1.0)")
+    parser.add_argument("--camera-punch", type=float, default=None, help="Kick micro-punch, Dolly-In, and 3-DOF gimbal intensity (0.0-1.0)")
+    parser.add_argument("--dance-text", choices=list(DANCE_TEXT_MODES), default=None, help="Dance text overlay mode (off|minimal|behind)")
     parser.add_argument("--music-source", default=None, help="Optional music track path/URL for dance edit audio")
     parser.add_argument("--reuse-silent", type=str, default=None, help="Reuse a pre-rendered silent overlay MP4")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
@@ -233,6 +236,17 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
         fx_cfg["textBehindSubject"] = False
     if getattr(args, "dance_cut", None):
         fx_cfg["danceCutMode"] = str(args.dance_cut)
+    if getattr(args, "motion_blur", None) is not None:
+        fx_cfg["motionBlur"] = float(args.motion_blur)
+    if getattr(args, "camera_punch", None) is not None:
+        fx_cfg["cameraPunch"] = float(args.camera_punch)
+    if getattr(args, "dance_text", None):
+        tm = str(args.dance_text)
+        fx_cfg["danceTextMode"] = tm
+        if tm == "off":
+            fx_cfg["textBehindSubject"] = False
+        elif not getattr(args, "no_text_behind_subject", False):
+            fx_cfg["textBehindSubject"] = True
     meta["fxConfig"] = fx_cfg
     return proj_data
 
@@ -268,10 +282,15 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> P
         t0 = _time.perf_counter()
         tmp_ov_path: Path | None = None
         try:
+            dance_text_mode = str(eff_fx.get("danceTextMode") or ("off" if eff_fx.get("danceFxPreset") == "kinetic-motion-pro" and not eff_fx.get("textBehindSubject", True) else "behind"))
+            want_overlay = (dance_text_mode != "off") and bool(eff_fx.get("textBehindSubject", True))
             reuse_silent = getattr(args, "reuse_silent", None)
-            if reuse_silent and Path(reuse_silent).is_file():
-                ov_mp4: Path | None = Path(reuse_silent).resolve()
-            elif eff_fx.get("textBehindSubject", True) and (project_dir / "jizura_project.json").is_file():
+            if not want_overlay:
+                ov_mp4: Path | None = None
+                print("[DanceFX] Pure Motion mode (danceTextMode=off): skipping JIZURA Stage 1 overlay")
+            elif reuse_silent and Path(reuse_silent).is_file():
+                ov_mp4 = Path(reuse_silent).resolve()
+            elif (project_dir / "jizura_project.json").is_file():
                 ov_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else render_target.parent
                 tmp_ov_path = ov_base / f".dance_midground_{_os.getpid()}.mp4"
                 ov_cmd = [

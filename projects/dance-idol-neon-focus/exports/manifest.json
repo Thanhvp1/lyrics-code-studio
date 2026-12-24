@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "projectId": "dance-idol-neon-focus",
-  "activeVersion": "v02",
-  "latestVersion": "v02",
+  "activeVersion": "v03",
+  "latestVersion": "v03",
   "versions": [
     {
       "versionId": "v01",
@@ -54,6 +54,32 @@
       "mood": "glitch-cyber",
       "renderEngine": "dance-2.5d-opencv",
       "renderWallMs": 497310,
+      "projectId": "dance-idol-neon-focus"
+    },
+    {
+      "versionId": "v03",
+      "versionNumber": 3,
+      "filename": "dance-idol-neon-focus__v03__dance-kinetic-motion-pro-60fps__clean-kinetic-motion-v3__20261224-0438.mp4",
+      "relPath": "exports/dance-idol-neon-focus__v03__dance-kinetic-motion-pro-60fps__clean-kinetic-motion-v3__20261224-0438.mp4",
+      "snapshotPath": "exports/snapshots/v03_project.json",
+      "createdAt": "2026-12-24T04:45:10+00:00",
+      "tag": "clean-kinetic-motion-v3",
+      "note": "Bản v03: Clean Kinetic Motion — tắt toàn bộ viền neon/đom đóm/chữ rối, tập trung Speed-Ramp 10 điểm 60fps + 3-DOF Gimbal + Dolly-In + Whip-Zoom",
+      "diffSummary": "Đổi danceFxPreset: idol-neon-focus → kinetic-motion-pro · Đổi neonAura: 0.82 → 0.0 · Đổi ghostTrail: 0.58 → 0.0 (+4 thay đổi khác)",
+      "sizeBytes": 42303462,
+      "sizeMB": 40.34,
+      "durationMs": 68638,
+      "visualMode": "jizura",
+      "language": "ts",
+      "fps": 60,
+      "preset": "jizura-kinetic-hybrid",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "glitch-cyber",
+      "renderEngine": "dance-2.5d-opencv",
+      "renderWallMs": 395809,
       "projectId": "dance-idol-neon-focus"
     }
   ]

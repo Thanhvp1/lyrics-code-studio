@@ -44,6 +44,9 @@ _DIFF_FX_KEYS = (
     "ghostTrail",
     "textBehindSubject",
     "danceCutMode",
+    "motionBlur",
+    "cameraPunch",
+    "danceTextMode",
 )
 
 
@@ -188,6 +191,9 @@ def _extract_spec_dict(project_data: dict[str, Any]) -> dict[str, Any]:
         "ghostTrail": round(float(fx.get("ghostTrail", 0.55) if fx.get("ghostTrail") is not None else 0.55), 2),
         "textBehindSubject": bool(fx.get("textBehindSubject", True)),
         "danceCutMode": str(fx.get("danceCutMode") or "highlight"),
+        "motionBlur": round(float(fx.get("motionBlur", 0.0) if fx.get("motionBlur") is not None else 0.0), 2),
+        "cameraPunch": round(float(fx.get("cameraPunch", 0.55) if fx.get("cameraPunch") is not None else 0.55), 2),
+        "danceTextMode": str(fx.get("danceTextMode") or ("off" if fx.get("danceFxPreset") == "kinetic-motion-pro" and not fx.get("textBehindSubject", True) else "behind")),
     }
 
 
@@ -272,6 +278,12 @@ def compute_project_diff_summary(
                 tags.append("slowmo" if c_spec[key] != "off" else "normal-spd")
             elif key == "danceCutMode":
                 tags.append(str(c_spec[key]))
+            elif key == "danceTextMode":
+                tags.append(f"txt-{c_spec[key]}")
+            elif key == "motionBlur":
+                tags.append("mblur")
+            elif key == "cameraPunch":
+                tags.append("cam-punch")
 
     line_diffs = _count_line_diffs(prev_proj.get("lines") or [], cur_proj.get("lines") or [])
     if line_diffs > 0:

@@ -168,3 +168,89 @@ def test_dance_fx_roundtrip_and_versioning():
     tag, summary = compute_project_diff_summary(proj, p2)
     assert tag == "dreamy-spotlight-slowmo"
     assert "danceFxPreset" in summary
+
+    # Round-trip kinetic-motion-pro clean defaults + danceTextMode='off'
+    km_cfg = {
+        "visualMode": "jizura",
+        "bgVideo": True,
+        "subjectFocusMode": True,
+        "danceFxPreset": "kinetic-motion-pro",
+        "motionBlur": 0.55,
+        "cameraPunch": 0.68,
+        "danceTextMode": "off",
+        "slowMoMode": "optical-flow-60fps",
+    }
+    km_res = resolve_fx_config(km_cfg)
+    assert km_res["danceFxPreset"] == "kinetic-motion-pro"
+    assert km_res["neonAura"] == 0.0
+    assert km_res["ghostTrail"] == 0.0
+    assert km_res["motionBlur"] == 0.55
+    assert km_res["cameraPunch"] == 0.68
+    assert km_res["danceTextMode"] == "off"
+    assert km_res["textBehindSubject"] is False
+
+    km_proj = {**proj, "meta": {**proj["meta"], "fxConfig": km_cfg}}
+    km_jz = project_json_to_jizura(km_proj, refresh_lyrics=True)
+    km_back = jizura_to_project_json(km_jz, existing_project=km_proj, project_id="dance-demo")
+    km_fc = km_back["meta"]["fxConfig"]
+    assert km_fc["danceFxPreset"] == "kinetic-motion-pro"
+    assert km_fc["motionBlur"] == 0.55
+    assert km_fc["cameraPunch"] == 0.68
+    assert km_fc["danceTextMode"] == "off"
+    assert "dance-kinetic-motion-pro-60fps" in build_export_filename("dance-demo", 3, km_proj, tag="clean-v3", ts_str="20261224-0430")
+
+
+def test_kinetic_motion_pro_zero_visual_clutter_and_smooth_motion():
+    h, w = 320, 180
+    # Uniform dark background outside dancer mask -> proves 0 sparks, 0 shockwave rings, 0 neon aura, 0 ghost clones
+    fg = np.full((h, w, 3), 18, dtype=np.uint8)
+    fg[70:250, 62:118] = (50, 60, 180)
+    # Bright horizontal stripe across room to verify directional blur + zoom/roll motion
+    fg[40:48, :] = (210, 210, 210)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    mask[70:250, 62:118] = 255
+
+    cfg = normalize_dance_fx({
+        "subjectFocusMode": True,
+        "danceFxPreset": "kinetic-motion-pro",
+        "neonAura": 0.0,
+        "ghostTrail": 0.0,
+        "subjectSpotlight": 0.0,
+        "bgBokeh": 0.0,
+        "autoTrackCam": False,
+        "motionBlur": 0.55,
+        "cameraPunch": 0.68,
+        "danceTextMode": "off",
+    })
+    hist = deque(maxlen=8)
+    # 1. Neutral frame with high beat/drop pulse must stay free of sparks, rings, aura, and ghost clones
+    clean_out = composite_subject_focus_frame(
+        fg, mask, 0.5, 0.5, preset_id="kinetic-motion-pro", cfg=cfg,
+        beat_pulse=0.95, drop_pulse=0.95, time_sec=1.2,
+        ghost_history=hist, preserve_exact_fg_core=True,
+    )
+    far_bg = clean_out[160:240, 5:45]
+    # Only uniform bg brightness/gamma lift; zero bright spark dots (>40) or neon cyan/magenta rim spikes
+    assert int(far_bg.max()) <= 35, f"Unexpected spark/aura/ring clutter on static bg: max={far_bg.max()}"
+    assert len(hist) == 0, "ghost_history should stay untouched when ghost_mult == 0"
+
+    # 2. Slow-Mo Dolly-In + 3-DOF Gimbal Roll must produce finite non-empty output with no black borders
+    slow_out = composite_subject_focus_frame(
+        fg, mask, 0.5, 0.5, preset_id="kinetic-motion-pro", cfg=cfg,
+        beat_pulse=0.8, drop_pulse=0.4, time_sec=2.0,
+        inst_speed=0.44, vx_norm=0.35, kick_pulse=0.85, whip_dir=1.0,
+    )
+    assert slow_out.shape == (h, w, 3) and slow_out.dtype == np.uint8
+    assert int(slow_out[0, 0].sum()) > 10 and int(slow_out[-1, -1].sum()) > 10, "Gimbal roll guard left black corner"
+
+    # 3. Pre-hit speed ramp + Whip-Zoom seam must NOT inject white flash wash or RGB split
+    whip_out = composite_subject_focus_frame(
+        fg, mask, 0.5, 0.5, preset_id="kinetic-motion-pro", cfg=cfg,
+        beat_pulse=0.2, drop_pulse=0.0, time_sec=3.0,
+        inst_speed=1.28, vx_norm=0.25, kick_pulse=0.2, whip_dir=-1.0, transition_whip=0.8,
+    )
+    # Dark uniform zone stays dark (zero +75 white flash) and neutral gray stripe keeps R == B (zero RGB split)
+    assert float(whip_out[160:220, 5:40].mean()) < 36.0, "Whip-Zoom injected unwanted white flash"
+    gray_band = whip_out[0:60, 0:45, :]
+    assert abs(float(gray_band[:, :, 2].mean()) - float(gray_band[:, :, 0].mean())) < 1.0
+

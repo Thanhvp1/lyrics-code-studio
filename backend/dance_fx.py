@@ -15,6 +15,7 @@ from scipy.signal import savgol_filter
 logger = logging.getLogger(__name__)
 
 DANCE_FX_PRESETS: tuple[str, ...] = (
+    "kinetic-motion-pro",
     "idol-neon-focus",
     "cyber-saber-club",
     "dreamy-spotlight-slowmo",
@@ -22,8 +23,10 @@ DANCE_FX_PRESETS: tuple[str, ...] = (
 )
 DANCE_CUT_MODES: tuple[str, ...] = ("highlight", "full")
 SLOWMO_MODES: tuple[str, ...] = ("off", "optical-flow-60fps")
+DANCE_TEXT_MODES: tuple[str, ...] = ("off", "minimal", "behind")
 
 DANCE_FX_PRESET_LABELS: dict[str, str] = {
+    "kinetic-motion-pro": "Kinetic Motion Pro (Chuyển Động Sạch — Không Nhiễu)",
     "idol-neon-focus": "Idol Neon Focus (Tách Nền + Aura)",
     "cyber-saber-club": "Cyber Saber Club (Dual Rim + Shockwave)",
     "dreamy-spotlight-slowmo": "Dreamy Spotlight (Vàng Ấm + Slow-Mo)",
@@ -32,17 +35,23 @@ DANCE_FX_PRESET_LABELS: dict[str, str] = {
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / ".cache" / "models" / "selfie_segmenter.tflite"
 
-# Default highlight cuts & slow-motion pose/spin anchors for vertical KTV solo dance clips
+# Default highlight cuts & 10 beat-locked choreography speed-ramp anchors for vertical KTV solo dance clips
 DEFAULT_DANCE_SEGMENTS: list[tuple[float, float]] = [
     (32.5, 61.8),   # Act 1: Bunny-ear pose + front combo + 360° "Acme de la vie" spin
     (83.2, 97.1),   # Act 2a: Solo laser groove (before bystander crosses at 97.7s)
     (99.0, 122.2),  # Act 2b: Laser climax combo + final spin
 ]
 DEFAULT_VELOCITY_WINDOWS: list[dict[str, float]] = [
-    {"center_sec": 33.0, "half_width_sec": 0.72, "min_speed": 0.45, "pre_boost": 1.16},
-    {"center_sec": 43.4, "half_width_sec": 0.78, "min_speed": 0.45, "pre_boost": 1.16},
-    {"center_sec": 55.6, "half_width_sec": 0.90, "min_speed": 0.45, "pre_boost": 1.18},
-    {"center_sec": 114.0, "half_width_sec": 0.90, "min_speed": 0.45, "pre_boost": 1.18},
+    {"center_sec": 33.2, "half_width_sec": 0.68, "min_speed": 0.44, "pre_boost": 1.30},
+    {"center_sec": 37.2, "half_width_sec": 0.62, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 43.4, "half_width_sec": 0.72, "min_speed": 0.44, "pre_boost": 1.30},
+    {"center_sec": 49.4, "half_width_sec": 0.64, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 55.6, "half_width_sec": 0.85, "min_speed": 0.42, "pre_boost": 1.32},
+    {"center_sec": 60.2, "half_width_sec": 0.62, "min_speed": 0.48, "pre_boost": 1.28},
+    {"center_sec": 86.8, "half_width_sec": 0.68, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 93.4, "half_width_sec": 0.70, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 105.6, "half_width_sec": 0.70, "min_speed": 0.45, "pre_boost": 1.30},
+    {"center_sec": 114.0, "half_width_sec": 0.88, "min_speed": 0.42, "pre_boost": 1.32},
 ]
 
 
@@ -63,9 +72,41 @@ class DancePresetStyle:
     rgb_whip_scale: float
     aura_mult: float
     ghost_mult: float
+    spark_mult: float = 1.0
+    shockwave_mult: float = 1.0
+    whip_flash_scale: float = 1.0
+    whip_zoom_scale: float = 1.0
+    gimbal_roll_deg: float = 0.0
+    slowmo_dolly: float = 0.0
+    kick_punch_scale: float = 1.0
+    fg_sharpen: float = 0.0
 
 
 DANCE_PRESET_STYLES: dict[str, DancePresetStyle] = {
+    "kinetic-motion-pro": DancePresetStyle(
+        aura_top_bgr=(240, 240, 240),
+        aura_bot_bgr=(240, 240, 240),
+        ghost_a_bgr=(220, 220, 220),
+        ghost_b_bgr=(220, 220, 220),
+        spark_bgr=(240, 245, 255),
+        bg_brightness=0.015,
+        bg_gamma=1.06,
+        bg_sat=0.96,
+        fg_brightness=0.025,
+        fg_gamma=1.09,
+        fg_sat=1.07,
+        rgb_whip_scale=0.0,
+        aura_mult=0.0,
+        ghost_mult=0.0,
+        spark_mult=0.0,
+        shockwave_mult=0.0,
+        whip_flash_scale=0.0,
+        whip_zoom_scale=1.25,
+        gimbal_roll_deg=1.35,
+        slowmo_dolly=0.068,
+        kick_punch_scale=1.15,
+        fg_sharpen=0.16,
+    ),
     "idol-neon-focus": DancePresetStyle(
         aura_top_bgr=(212, 245, 0),    # #00F5D4 Cyan
         aura_bot_bgr=(147, 46, 255),   # #FF2E93 Magenta
@@ -126,9 +167,12 @@ DANCE_PRESET_STYLES: dict[str, DancePresetStyle] = {
         fg_brightness=0.04,
         fg_gamma=1.12,
         fg_sat=1.10,
-        rgb_whip_scale=0.45,
+        rgb_whip_scale=0.0,
         aura_mult=0.0,
         ghost_mult=0.0,
+        spark_mult=0.0,
+        shockwave_mult=0.0,
+        whip_flash_scale=0.20,
     ),
 }
 
@@ -149,6 +193,7 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     preset = str(raw.get("danceFxPreset") or "idol-neon-focus")
     if preset not in DANCE_FX_PRESETS:
         preset = "idol-neon-focus"
+    is_kinetic = preset == "kinetic-motion-pro"
     slowmo = str(raw.get("slowMoMode") or "off")
     if slowmo not in SLOWMO_MODES:
         slowmo = "off"
@@ -156,17 +201,33 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     if cut_mode not in DANCE_CUT_MODES:
         cut_mode = "highlight"
 
+    raw_tm = str(raw.get("danceTextMode") or "")
+    if raw_tm in DANCE_TEXT_MODES:
+        text_mode = raw_tm
+    elif is_kinetic and "textBehindSubject" not in raw:
+        text_mode = "off"
+    else:
+        text_mode = "behind" if bool(raw.get("textBehindSubject", True)) else "off"
+    text_behind = bool(raw.get("textBehindSubject", text_mode != "off"))
+    if raw_tm == "off":
+        text_behind = False
+    elif raw_tm in ("minimal", "behind"):
+        text_behind = True
+
     return {
         "subjectFocusMode": bool(raw.get("subjectFocusMode", False)),
         "danceFxPreset": preset,
-        "neonAura": round(_clamp01(raw.get("neonAura"), 0.78), 3),
-        "ghostTrail": round(_clamp01(raw.get("ghostTrail"), 0.55), 3),
-        "subjectSpotlight": round(_clamp01(raw.get("subjectSpotlight"), 0.65), 3),
-        "bgBokeh": round(_clamp01(raw.get("bgBokeh"), 0.55), 3),
+        "neonAura": round(_clamp01(raw.get("neonAura"), 0.0 if is_kinetic else 0.78), 3),
+        "ghostTrail": round(_clamp01(raw.get("ghostTrail"), 0.0 if is_kinetic else 0.55), 3),
+        "subjectSpotlight": round(_clamp01(raw.get("subjectSpotlight"), 0.28 if is_kinetic else 0.65), 3),
+        "bgBokeh": round(_clamp01(raw.get("bgBokeh"), 0.26 if is_kinetic else 0.55), 3),
         "autoTrackCam": bool(raw.get("autoTrackCam", True)),
         "slowMoMode": slowmo,
-        "textBehindSubject": bool(raw.get("textBehindSubject", True)),
+        "textBehindSubject": text_behind,
         "danceCutMode": cut_mode,
+        "motionBlur": round(_clamp01(raw.get("motionBlur"), 0.55 if is_kinetic else 0.0), 3),
+        "cameraPunch": round(_clamp01(raw.get("cameraPunch"), 0.68 if is_kinetic else 0.45), 3),
+        "danceTextMode": text_mode,
     }
 
 
@@ -650,11 +711,58 @@ def smooth_trajectory(tracks: list[tuple[float, float, float, float]]) -> np.nda
     n = len(arr)
     if n < 7:
         return arr
-    win = min(31, n if n % 2 == 1 else n - 1)
+    win = min(41, n if n % 2 == 1 else n - 1)
     if win >= 5:
         for col in range(arr.shape[1]):
             arr[:, col] = savgol_filter(arr[:, col], window_length=win, polyorder=2)
     return np.clip(arr, 0.02, 0.98)
+
+
+def compute_horizontal_velocity(tracks: np.ndarray, fps: float) -> np.ndarray:
+    """Return smoothed normalized horizontal velocity `d(cx)/dt` clamped to `[-1.2, 1.2]`."""
+    n = len(tracks)
+    if n < 3:
+        return np.zeros((n,), dtype=np.float32)
+    vx = np.gradient(tracks[:, 0].astype(np.float32)) * max(1.0, float(fps))
+    win = min(15, n if n % 2 == 1 else n - 1)
+    if win >= 5:
+        vx = savgol_filter(vx, window_length=win, polyorder=2)
+    elif n >= 3:
+        kernel = np.ones(3, dtype=np.float32) / 3.0
+        vx = np.convolve(vx, kernel, mode="same")
+    return np.clip(vx.astype(np.float32), -1.2, 1.2)
+
+
+_MOTION_KERNEL_CACHE: dict[tuple[int, int], np.ndarray] = {}
+
+
+def _apply_directional_motion_blur(bgr: np.ndarray, dx: float, dy: float, strength: float, max_ksize: int = 19) -> np.ndarray:
+    """Apply fast cached 1D directional shutter motion blur aligned with `(dx, dy)`."""
+    s = max(0.0, min(1.0, float(strength)))
+    ksize = int(round(1 + s * (max_ksize - 1))) | 1
+    if ksize < 3:
+        return bgr
+    ang_q = int(round(math.degrees(math.atan2(dy, dx)) / 5.0)) * 5
+    key = (ksize, ang_q)
+    kern = _MOTION_KERNEL_CACHE.get(key)
+    if kern is None:
+        k = np.zeros((ksize, ksize), dtype=np.float32)
+        c = ksize // 2
+        rad = math.radians(ang_q)
+        ca, sa = math.cos(rad), math.sin(rad)
+        half = ksize * 0.5
+        cv2.line(
+            k,
+            (int(round(c - ca * half)), int(round(c - sa * half))),
+            (int(round(c + ca * half)), int(round(c + sa * half))),
+            1.0,
+            1,
+            cv2.LINE_AA,
+        )
+        ks = float(k.sum())
+        kern = (k / ks) if ks > 1e-5 else np.eye(ksize, dtype=np.float32) / ksize
+        _MOTION_KERNEL_CACHE[key] = kern
+    return cv2.filter2D(bgr, -1, kern, borderType=cv2.BORDER_REPLICATE)
 
 
 def _compute_spotlight_gain(w: int, h: int, cx_n: float, cy_n: float, amount: float) -> np.ndarray:
@@ -685,22 +793,27 @@ def _draw_shockwave_and_sparks(
     beat_pulse: float,
     drop_pulse: float,
     time_sec: float,
+    spark_mult: float = 1.0,
+    shockwave_mult: float = 1.0,
 ) -> None:
     """Draw expanding beat shockwave rings & rising bokeh sparks on quarter-res glow buffer."""
     gh, gw = glow_q.shape[:2]
     cx = int(cx_n * gw)
     cy = int(cy_n * gh)
-    if drop_pulse > 0.08:
+    if shockwave_mult > 0.01 and drop_pulse > 0.08:
         prog = 1.0 - drop_pulse
         radius = int(gw * (0.14 + 0.58 * prog))
         thickness = max(2, int(round(2 + 8 * drop_pulse)))
-        col = tuple(int(c * min(1.0, drop_pulse * 1.15)) for c in spark_bgr)
+        col = tuple(int(c * min(1.0, drop_pulse * 1.15 * shockwave_mult)) for c in spark_bgr)
         cv2.circle(glow_q, (cx, cy), radius, col, thickness, cv2.LINE_AA)
         cv2.circle(glow_q, (cx, cy), max(8, radius - 14), tuple(int(c * 0.45) for c in col), max(1, thickness // 2), cv2.LINE_AA)
 
+    if spark_mult <= 0.01:
+        return
+
     # 18 deterministic rising neon sparks drifting around the dancer perimeter
     n_sparks = 18
-    intensity = 0.38 + 0.62 * max(beat_pulse, drop_pulse)
+    intensity = (0.38 + 0.62 * max(beat_pulse, drop_pulse)) * spark_mult
     for k in range(n_sparks):
         seed = (k * 2654435761) & 0xFFFFFFFF
         px_base = ((seed & 0xFF) / 255.0) * 0.88 + 0.06
@@ -743,11 +856,15 @@ def composite_subject_focus_frame(
     ghost_history: deque[tuple[np.ndarray, np.ndarray]] | None = None,
     transition_whip: float = 0.0,
     preserve_exact_fg_core: bool = False,
+    inst_speed: float = 1.0,
+    vx_norm: float = 0.0,
+    kick_pulse: float = 0.0,
+    whip_dir: float = 1.0,
 ) -> np.ndarray:
     """Composite the 3-layer 2.5D Depth Sandwich guaranteeing 0% occlusion inside `mask >= 210`.
 
-    Layer 0: Auto-reframed bokeh background + dynamic tracking spotlight.
-    Layer 1: Ghost trail clones + beat shockwave/sparks + behind-subject JIZURA RGBA + dual-tone neon saber aura.
+    Layer 0: Auto-reframed bokeh background + dynamic tracking spotlight + velocity shutter blur.
+    Layer 1: Optional ghost trail clones + shockwave/sparks + behind-subject JIZURA RGBA + neon rim aura.
     Layer 2: Razor-sharp foreground dancer cutout (`mask >= 210` forced strictly opaque `255`).
     """
     H, W = frame_bgr.shape[:2]
@@ -765,28 +882,41 @@ def composite_subject_focus_frame(
         mask_full = mask_u8
     mask_q = cv2.resize(mask_full, (qw, qh), interpolation=cv2.INTER_AREA)
 
-    # Auto-reframe gimbal + beat zoom (disabled when preserve_exact_fg_core=True for deterministic pixel invariance tests)
+    # 3-DOF Gimbal follow + Slow-Mo Dolly-In + Kick Micro-Punch + Whip-Zoom
     src_bgr = frame_bgr
     eff_cx, eff_cy = float(cx_norm), float(cy_norm)
-    if not preserve_exact_fg_core and (dcfg["autoTrackCam"] or bp > 0.01 or whip > 0.01):
-        z = 1.0 + (0.032 if dcfg["autoTrackCam"] else 0.0) + 0.042 * bp + 0.13 * whip
-        if z > 1.005:
-            half_span = 0.5 / z
-            target_x = 0.5 + 0.52 * (eff_cx - 0.5)
+    punch_amt = float(dcfg["cameraPunch"])
+    slowmo_factor = max(0.0, min(1.0, (0.90 - float(inst_speed)) / 0.46))
+    dolly_z = style.slowmo_dolly * (0.5 * (1.0 - math.cos(math.pi * slowmo_factor))) * (0.45 + 0.55 * punch_amt)
+    kick_eff = float(kick_pulse) if float(kick_pulse) > 0.0 else bp
+    kick_z = 0.044 * style.kick_punch_scale * punch_amt * kick_eff
+    whip_z = 0.13 * style.whip_zoom_scale * (whip * whip)
+    roll_deg = (
+        max(-1.0, min(1.0, float(vx_norm) * 2.4)) * style.gimbal_roll_deg * punch_amt
+        + (1.6 * float(whip_dir) * (whip * whip) if style.gimbal_roll_deg > 0.01 else 0.0)
+    )
+    rot_guard = abs(math.sin(math.radians(roll_deg))) * 1.85 if abs(roll_deg) > 0.04 else 0.0
+    if not preserve_exact_fg_core and (dcfg["autoTrackCam"] or kick_z > 0.004 or dolly_z > 0.004 or whip > 0.01):
+        z = 1.0 + (0.032 if dcfg["autoTrackCam"] else 0.0) + dolly_z + kick_z + whip_z + rot_guard
+        if z > 1.005 or abs(roll_deg) > 0.04:
+            half_span = 0.5 / max(1.0, z)
+            pan_whip = (0.045 * float(whip_dir) * (whip * whip)) if (style.whip_flash_scale == 0.0 and whip > 0.02) else 0.0
+            target_x = 0.5 + 0.52 * (eff_cx - 0.5) + pan_whip
             target_x = max(half_span, min(1.0 - half_span, target_x))
             # Keep vertical framing protective of both head & feet
             target_y = 0.5 + 0.15 * (0.5 * (y_top_norm + y_bot_norm) - 0.5)
             target_y = max(half_span, min(1.0 - half_span, target_y))
-            tx = W * 0.5 - target_x * W * z
-            ty = H * 0.5 - target_y * H * z
-            M = np.array([[z, 0.0, tx], [0.0, z, ty]], dtype=np.float32)
+            M = cv2.getRotationMatrix2D((target_x * W, target_y * H), roll_deg, z)
+            M[0, 2] += W * 0.5 - target_x * W
+            M[1, 2] += H * 0.5 - target_y * H
             src_bgr = cv2.warpAffine(frame_bgr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             mask_full = cv2.warpAffine(mask_full, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
             mask_q = cv2.resize(mask_full, (qw, qh), interpolation=cv2.INTER_AREA)
-            eff_cx = max(0.08, min(0.92, (eff_cx * W * z + tx) / float(W)))
-            eff_cy = max(0.12, min(0.88, (eff_cy * H * z + ty) / float(H)))
+            old_px, old_py = eff_cx * W, eff_cy * H
+            eff_cx = max(0.08, min(0.92, float(M[0, 0] * old_px + M[0, 1] * old_py + M[0, 2]) / float(W)))
+            eff_cy = max(0.12, min(0.88, float(M[1, 0] * old_px + M[1, 1] * old_py + M[1, 2]) / float(H)))
 
-    # === LAYER 0: Background Bokeh + Tracking Spotlight ===
+    # === LAYER 0: Background Bokeh + Tracking Spotlight + Shutter Motion Blur ===
     bg_q = cv2.resize(src_bgr, (qw, qh), interpolation=cv2.INTER_AREA)
     bg_lut = _build_color_lut(style.bg_brightness, style.bg_gamma)
     bg_q = _apply_sat_and_lut(bg_q, bg_lut, style.bg_sat)
@@ -794,6 +924,16 @@ def composite_subject_focus_frame(
     if bokeh_amt > 0.02:
         k = max(3, int(round(3 + 18 * bokeh_amt)) | 1)
         bg_q = cv2.GaussianBlur(bg_q, (k, k), 0)
+    mblur_amt = float(dcfg["motionBlur"])
+    if not preserve_exact_fg_core and mblur_amt > 0.02 and float(inst_speed) > 1.08:
+        ramp_s = max(0.0, min(1.0, (float(inst_speed) - 1.08) / 0.26)) * mblur_amt
+        bg_q = _apply_directional_motion_blur(
+            bg_q,
+            dx=(float(vx_norm) if abs(float(vx_norm)) > 0.03 else 1.0),
+            dy=0.12,
+            strength=ramp_s,
+            max_ksize=15,
+        )
     spot_gain = _compute_spotlight_gain(qw, qh, eff_cx, eff_cy, float(dcfg["subjectSpotlight"]))
     bg_q = np.clip(bg_q.astype(np.float32) * spot_gain, 0, 255).astype(np.uint8)
 
@@ -819,14 +959,25 @@ def composite_subject_focus_frame(
                 echo = (g_bgr.astype(np.float32) * (0.45 + 0.55 * tint)) * gm_f * (ghost_strength * mult)
                 layer1_q += echo
         ghost_history.append((fg_q.copy(), mask_q.copy()))
-    elif ghost_history is not None:
+    elif ghost_history is not None and style.ghost_mult > 0.02:
         ghost_history.append((fg_q.copy(), mask_q.copy()))
 
-    glow_buf = np.zeros_like(bg_q)
-    _draw_shockwave_and_sparks(glow_buf, eff_cx, eff_cy, style.spark_bgr, bp, dp, time_sec)
-    if np.any(glow_buf):
-        glow_blur = cv2.GaussianBlur(glow_buf, (9, 9), 0)
-        layer1_q += glow_blur.astype(np.float32) * 0.90 + glow_buf.astype(np.float32) * 0.65
+    if style.spark_mult > 0.01 or style.shockwave_mult > 0.01:
+        glow_buf = np.zeros_like(bg_q)
+        _draw_shockwave_and_sparks(
+            glow_buf,
+            eff_cx,
+            eff_cy,
+            style.spark_bgr,
+            bp,
+            dp,
+            time_sec,
+            spark_mult=style.spark_mult,
+            shockwave_mult=style.shockwave_mult,
+        )
+        if np.any(glow_buf):
+            glow_blur = cv2.GaussianBlur(glow_buf, (9, 9), 0)
+            layer1_q += glow_blur.astype(np.float32) * 0.90 + glow_buf.astype(np.float32) * 0.65
 
     aura_strength = float(dcfg["neonAura"]) * style.aura_mult
     if aura_strength > 0.02:
@@ -843,7 +994,10 @@ def composite_subject_focus_frame(
         grad_bgr = (top_c[None, None, :] * (1.0 - grad_t[:, :, None]) + bot_c[None, None, :] * grad_t[:, :, None])
         layer1_q += grad_bgr * (rim_soft[:, :, None] * (aura_strength * (1.05 + 0.55 * bp)))
 
-    bg_plus_l1_q = np.clip(bg_q.astype(np.float32) + layer1_q, 0, 255).astype(np.uint8)
+    if np.any(layer1_q):
+        bg_plus_l1_q = np.clip(bg_q.astype(np.float32) + layer1_q, 0, 255).astype(np.uint8)
+    else:
+        bg_plus_l1_q = bg_q
 
     # Layer 1c: Behind-subject JIZURA kinetic typography (blended at native overlay resolution BEFORE upscale & Layer 2!)
     has_mid_text = midground_bgr_premul is not None and midground_alpha_u8 is not None
@@ -869,13 +1023,16 @@ def composite_subject_focus_frame(
     else:
         fg_lut = _build_color_lut(style.fg_brightness, style.fg_gamma)
         fg_sharp = _apply_sat_and_lut(src_bgr, fg_lut, style.fg_sat)
+        if style.fg_sharpen > 0.01:
+            fg_blur = cv2.GaussianBlur(fg_sharp, (0, 0), 1.15)
+            fg_sharp = cv2.addWeighted(fg_sharp, 1.0 + style.fg_sharpen, fg_blur, -style.fg_sharpen, 0)
 
     # Map mask >= 210 strictly to 1.000 opaque and <= 25 to 0.0, smooth feather in between
     w1 = cv2.LUT(mask_full, _ALPHA_W1_LUT)
     w2 = cv2.LUT(mask_full, _ALPHA_W2_LUT)
     out = cv2.blendLinear(fg_sharp, canvas_bgr, w1, w2)
 
-    if has_mid_text and not dcfg["textBehindSubject"]:
+    if has_mid_text and not dcfg["textBehindSubject"] and dcfg["danceTextMode"] != "off":
         mid_rgb = midground_bgr_premul
         mid_a = midground_alpha_u8
         if mid_rgb.shape[:2] != (H, W):
@@ -884,14 +1041,28 @@ def composite_subject_focus_frame(
             mid_a = cv2.resize(mid_a, (W, H), interpolation=cv2.INTER_LINEAR)
         out = _blend_premul_rgba(out, mid_rgb, mid_a)
 
-    # Brief Beat-Whip transition flash + RGB split right at clip seams
-    if whip > 0.05 and not preserve_exact_fg_core:
-        shift = max(1, int(round(14 * whip * style.rgb_whip_scale)))
-        whipped = out.copy()
-        whipped[:, shift:, 2] = out[:, :-shift, 2]
-        whipped[:, :-shift, 0] = out[:, shift:, 0]
-        flash = int(round(75 * whip))
-        out = np.clip(whipped.astype(np.int16) + flash, 0, 255).astype(np.uint8)
+    # Seamless Whip-Zoom directional pan blur (kinetic-motion-pro) or legacy RGB/flash whip
+    if whip > 0.04 and not preserve_exact_fg_core:
+        if style.rgb_whip_scale > 0.01 or style.whip_flash_scale > 0.01:
+            whipped = out
+            if style.rgb_whip_scale > 0.01:
+                shift = max(1, int(round(14 * whip * style.rgb_whip_scale)))
+                whipped = out.copy()
+                whipped[:, shift:, 2] = out[:, :-shift, 2]
+                whipped[:, :-shift, 0] = out[:, shift:, 0]
+            flash = int(round(75 * whip * style.whip_flash_scale))
+            if flash > 0:
+                out = np.clip(whipped.astype(np.int16) + flash, 0, 255).astype(np.uint8)
+            else:
+                out = whipped
+        elif mblur_amt > 0.02:
+            out = _apply_directional_motion_blur(
+                out,
+                dx=float(whip_dir),
+                dy=0.08,
+                strength=min(1.0, whip * (0.65 + 0.55 * mblur_amt)),
+                max_ksize=23,
+            )
 
     return out
 
@@ -965,6 +1136,19 @@ def _compute_pulse(t_sec: float, beats_sec: np.ndarray, drops_sec: np.ndarray) -
                 if -0.04 <= dt <= 0.65:
                     dp = max(dp, math.exp(-5.0 * max(0.0, dt)))
     return min(1.0, bp), min(1.0, dp)
+
+
+def _compute_kick_pulse(t_sec: float, beats_sec: np.ndarray) -> float:
+    """Crisp asymmetric kick-drum punch envelope decaying fast after each beat."""
+    if not len(beats_sec):
+        return 0.0
+    idx = int(np.searchsorted(beats_sec, t_sec, side="right")) - 1
+    if idx < 0:
+        return 0.0
+    dt = t_sec - float(beats_sec[idx])
+    if 0.0 <= dt <= 0.30:
+        return float(math.exp(-14.5 * dt))
+    return 0.0
 
 
 def _read_exact(stream: Any, n_bytes: int) -> bytes | None:
@@ -1089,6 +1273,7 @@ def render_dance_subject_focus_video(
             proc_q.wait()
             seg_masks.append(masks_clip)
             seg_tracks.append(smooth_trajectory(tracks_clip))
+    seg_vx: list[np.ndarray] = [compute_horizontal_velocity(tr, decode_fps) for tr in seg_tracks]
 
     # Optional midground JIZURA side-by-side overlay decoder
     ov_proc: subprocess.Popen[bytes] | None = None
@@ -1138,6 +1323,8 @@ def render_dance_subject_focus_video(
         for idx_s, (a, b, src_ts, inst_vs) in enumerate(seg_timelines):
             masks_clip = seg_masks[idx_s]
             tracks_clip = seg_tracks[idx_s]
+            vx_clip = seg_vx[idx_s]
+            whip_dir = 1.0 if (idx_s % 2 == 0) else -1.0
             n_src = len(masks_clip)
             if n_src == 0:
                 continue
@@ -1221,13 +1408,15 @@ def render_dance_subject_focus_video(
 
                 t_out = out_frame_idx / float(fps)
                 bp, dp = _compute_pulse(t_out, beats_sec, drops_sec)
+                kp = _compute_kick_pulse(t_out, beats_sec)
+                vx_n = float(vx_clip[i0] * (1.0 - alpha) + vx_clip[i1] * alpha) if len(vx_clip) else 0.0
 
-                # Beat-Whip transition at start/end seams of highlight cuts
+                # Kinetic Whip-Zoom transition at start/end seams of highlight cuts
                 whip = 0.0
-                if idx_s > 0 and local_i < 10:
-                    whip = max(whip, (10 - local_i) / 10.0)
-                if idx_s + 1 < len(seg_timelines) and local_i >= seg_out_len - 8:
-                    whip = max(whip, (local_i - (seg_out_len - 8) + 1) / 8.0)
+                if idx_s > 0 and local_i < 8:
+                    whip = max(whip, (8 - local_i) / 8.0)
+                if idx_s + 1 < len(seg_timelines) and local_i >= seg_out_len - 7:
+                    whip = max(whip, (local_i - (seg_out_len - 7) + 1) / 7.0)
 
                 mid_rgb = mid_a = None
                 if ov_proc is not None and ov_proc.stdout is not None:
@@ -1253,6 +1442,10 @@ def render_dance_subject_focus_video(
                     midground_alpha_u8=mid_a,
                     ghost_history=ghost_hist,
                     transition_whip=whip,
+                    inst_speed=inst_v,
+                    vx_norm=vx_n,
+                    kick_pulse=kp,
+                    whip_dir=whip_dir,
                 )
                 enc_proc.stdin.write(memoryview(comp))
                 out_frame_idx += 1

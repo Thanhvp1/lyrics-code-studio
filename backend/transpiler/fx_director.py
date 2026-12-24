@@ -47,6 +47,9 @@ DEFAULT_FX_CONFIG: dict[str, Any] = {
     "slowMoMode": "off",
     "textBehindSubject": True,
     "danceCutMode": "highlight",
+    "motionBlur": 0.0,
+    "cameraPunch": 0.55,
+    "danceTextMode": "behind",
 }
 
 # Ported & adapted from 852wa/JIZURA/src/08b_omakase.js MOODS table
@@ -210,9 +213,14 @@ def resolve_fx_config(fx_config: dict[str, Any] | None = None) -> dict[str, Any]
     ):
         cfg[key] = preset_defaults[key]
     cfg["mood"] = mood
+    if raw.get("danceFxPreset") == "kinetic-motion-pro" or raw.get("danceTextMode") is not None:
+        from ..dance_fx import normalize_dance_fx
+        cfg.update(normalize_dance_fx(raw))
     for k, v in raw.items():
         if k in DEFAULT_FX_CONFIG and v is not None:
             cfg[k] = v
+    if raw.get("danceTextMode") == "off" and "textBehindSubject" not in raw:
+        cfg["textBehindSubject"] = False
     cfg["seed"] = int(cfg.get("seed", DEFAULT_FX_CONFIG["seed"]))
     for num_key in ("cameraMotion", "backdropIntensity", "chromaGhost", "glitchAmount", "particles"):
         cfg[num_key] = round(max(0.0, min(1.0, float(cfg[num_key]))), 3)

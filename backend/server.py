@@ -877,6 +877,9 @@ class RenderBody(BaseModel):
     slowMoMode: str | None = None
     textBehindSubject: bool | None = None
     danceCutMode: str | None = None
+    motionBlur: float | None = None
+    cameraPunch: float | None = None
+    danceTextMode: str | None = None
     versionTag: str | None = None
     versionNote: str = ""
 
@@ -943,11 +946,20 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "slowMoMode",
                 "textBehindSubject",
                 "danceCutMode",
+                "motionBlur",
+                "cameraPunch",
+                "danceTextMode",
             ):
                 val = getattr(body, field)
                 if val is not None:
                     fx_cfg[field] = val
                     dirty = True
+            if body.danceTextMode == "off":
+                fx_cfg["textBehindSubject"] = False
+                dirty = True
+            elif body.danceTextMode in ("minimal", "behind") and body.textBehindSubject is None:
+                fx_cfg["textBehindSubject"] = True
+                dirty = True
             if dirty:
                 meta["fxConfig"] = fx_cfg
                 if isinstance(proj_data.get("fxPlan"), dict):
@@ -980,7 +992,8 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 t0 = _time.perf_counter()
                 tmp_ov: Path | None = None
                 try:
-                    want_text_behind = bool(fx_cfg.get("textBehindSubject", True))
+                    dance_text_mode = str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" and not fx_cfg.get("textBehindSubject", True) else "behind"))
+                    want_text_behind = (dance_text_mode != "off") and bool(fx_cfg.get("textBehindSubject", True))
                     if want_text_behind and (pdir / "jizura_project.json").is_file():
                         _set_job(job_id, stage="rendering", progress=10, message=f"[DanceFX · {ver_id}] Đang dựng lớp chữ JIZURA phía sau nhân vật…")
                         ov_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else ver_mp4.parent

@@ -68,11 +68,18 @@ export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage';
 
 export type AudioPolishId = 'off' | 'live-karaoke' | 'studio-loudness';
 
-export type DanceFxPresetId = 'idol-neon-focus' | 'cyber-saber-club' | 'dreamy-spotlight-slowmo' | 'clean-focus-pro';
+export type DanceFxPresetId =
+  | 'kinetic-motion-pro'
+  | 'idol-neon-focus'
+  | 'cyber-saber-club'
+  | 'dreamy-spotlight-slowmo'
+  | 'clean-focus-pro';
 
 export type DanceCutModeId = 'highlight' | 'full';
 
 export type SlowMoModeId = 'off' | 'optical-flow-60fps';
+
+export type DanceTextModeId = 'off' | 'minimal' | 'behind';
 
 export type LineRole = 'intro' | 'narrative' | 'branch' | 'accent' | 'kime' | 'outro';
 
@@ -124,6 +131,9 @@ export interface FxConfig {
   slowMoMode?: SlowMoModeId;
   textBehindSubject?: boolean;
   danceCutMode?: DanceCutModeId;
+  motionBlur?: number;
+  cameraPunch?: number;
+  danceTextMode?: DanceTextModeId;
 }
 
 export interface LineChoreography {
