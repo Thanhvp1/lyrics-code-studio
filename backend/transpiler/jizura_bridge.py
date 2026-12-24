@@ -263,9 +263,12 @@ def project_json_to_jizura(
             "danceCutMode": str(fx_cfg.get("danceCutMode") or "highlight"),
             "motionBlur": float(fx_cfg.get("motionBlur", 0.0)),
             "cameraPunch": float(fx_cfg.get("cameraPunch", 0.55)),
-            "danceTextMode": str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" and not fx_cfg.get("textBehindSubject", True) else "behind")),
-            "slowMoEmphasis": float(fx_cfg.get("slowMoEmphasis", 0.85 if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" else 0.65)),
-            "slowMoLetterbox": bool(fx_cfg.get("slowMoLetterbox", fx_cfg.get("danceFxPreset") == "kinetic-motion-pro")),
+            "danceTextMode": str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") and not fx_cfg.get("textBehindSubject", True) else "behind")),
+            "slowMoEmphasis": float(fx_cfg.get("slowMoEmphasis", 0.0 if fx_cfg.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") else 0.65)),
+            "slowMoLetterbox": bool(fx_cfg.get("slowMoLetterbox", False)),
+            "waterRipple": float(fx_cfg.get("waterRipple", 0.74 if fx_cfg.get("danceFxPreset") == "capcut-dreamy-slowmo" else 0.0)),
+            "snowfall": float(fx_cfg.get("snowfall", 0.80 if fx_cfg.get("danceFxPreset") == "capcut-dreamy-slowmo" else 0.0)),
+            "dreamyBloom": float(fx_cfg.get("dreamyBloom", 0.76 if fx_cfg.get("danceFxPreset") == "capcut-dreamy-slowmo" else 0.0)),
         }
 
     studio_meta_out: dict[str, Any] = {
@@ -609,6 +612,7 @@ def jizura_to_project_json(
             "autoTrackCam", "slowMoMode", "textBehindSubject", "danceCutMode",
             "motionBlur", "cameraPunch", "danceTextMode",
             "slowMoEmphasis", "slowMoLetterbox",
+            "waterRipple", "snowfall", "dreamyBloom",
         ):
             if k in vo and vo[k] is not None:
                 fx_cfg[k] = vo[k]

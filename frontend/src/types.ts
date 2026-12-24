@@ -69,6 +69,7 @@ export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage';
 export type AudioPolishId = 'off' | 'live-karaoke' | 'studio-loudness';
 
 export type DanceFxPresetId =
+  | 'capcut-dreamy-slowmo'
   | 'kinetic-motion-pro'
   | 'idol-neon-focus'
   | 'cyber-saber-club'
@@ -136,6 +137,9 @@ export interface FxConfig {
   danceTextMode?: DanceTextModeId;
   slowMoEmphasis?: number;
   slowMoLetterbox?: boolean;
+  waterRipple?: number;
+  snowfall?: number;
+  dreamyBloom?: number;
 }
 
 export interface LineChoreography {

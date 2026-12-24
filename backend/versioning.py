@@ -49,6 +49,9 @@ _DIFF_FX_KEYS = (
     "danceTextMode",
     "slowMoEmphasis",
     "slowMoLetterbox",
+    "waterRipple",
+    "snowfall",
+    "dreamyBloom",
 )
 
 
@@ -195,9 +198,12 @@ def _extract_spec_dict(project_data: dict[str, Any]) -> dict[str, Any]:
         "danceCutMode": str(fx.get("danceCutMode") or "highlight"),
         "motionBlur": round(float(fx.get("motionBlur", 0.0) if fx.get("motionBlur") is not None else 0.0), 2),
         "cameraPunch": round(float(fx.get("cameraPunch", 0.55) if fx.get("cameraPunch") is not None else 0.55), 2),
-        "danceTextMode": str(fx.get("danceTextMode") or ("off" if fx.get("danceFxPreset") == "kinetic-motion-pro" and not fx.get("textBehindSubject", True) else "behind")),
+        "danceTextMode": str(fx.get("danceTextMode") or ("off" if fx.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") and not fx.get("textBehindSubject", True) else "behind")),
         "slowMoEmphasis": round(float(fx.get("slowMoEmphasis", 0.0) if fx.get("slowMoEmphasis") is not None else 0.0), 2),
         "slowMoLetterbox": bool(fx.get("slowMoLetterbox", False)),
+        "waterRipple": round(float(fx.get("waterRipple", 0.0) if fx.get("waterRipple") is not None else 0.0), 2),
+        "snowfall": round(float(fx.get("snowfall", 0.0) if fx.get("snowfall") is not None else 0.0), 2),
+        "dreamyBloom": round(float(fx.get("dreamyBloom", 0.0) if fx.get("dreamyBloom") is not None else 0.0), 2),
     }
 
 
@@ -292,6 +298,12 @@ def compute_project_diff_summary(
                 tags.append("slowmo-focus")
             elif key == "slowMoLetterbox":
                 tags.append("letterbox" if c_spec[key] else "no-letterbox")
+            elif key == "waterRipple":
+                tags.append("water-ripple")
+            elif key == "snowfall":
+                tags.append("snowfall")
+            elif key == "dreamyBloom":
+                tags.append("dreamy-bloom")
 
     line_diffs = _count_line_diffs(prev_proj.get("lines") or [], cur_proj.get("lines") or [])
     if line_diffs > 0:

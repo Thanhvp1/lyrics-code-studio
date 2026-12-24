@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "projectId": "dance-idol-neon-focus",
-  "activeVersion": "v05",
-  "latestVersion": "v05",
+  "activeVersion": "v06",
+  "latestVersion": "v06",
   "versions": [
     {
       "versionId": "v01",
@@ -132,6 +132,32 @@
       "mood": "glitch-cyber",
       "renderEngine": "dance-2.5d-opencv",
       "renderWallMs": 383792,
+      "projectId": "dance-idol-neon-focus"
+    },
+    {
+      "versionId": "v06",
+      "versionNumber": 6,
+      "filename": "dance-idol-neon-focus__v06__dance-capcut-dreamy-slowmo-60fps__capcut-dreamy-slowmo-v6__20261224-0757.mp4",
+      "relPath": "exports/dance-idol-neon-focus__v06__dance-capcut-dreamy-slowmo-60fps__capcut-dreamy-slowmo-v6__20261224-0757.mp4",
+      "snapshotPath": "exports/snapshots/v06_project.json",
+      "createdAt": "2026-12-24T08:04:51+00:00",
+      "tag": "capcut-dreamy-slowmo-v6",
+      "note": "Bản v06: Phong cách CapCut Dreamy Slow-Mo thơ mộng (6 chương Slow-Mo sâu 0.27x dài 3.2-4.3s + Gợn sóng nước + Bông tuyết rơi chậm theo nhịp + Sunset Light-Leak & Màu phim thơ mộng + Lyrics Karaoke sạch)",
+      "diffSummary": "Đổi danceFxPreset: kinetic-motion-pro → capcut-dreamy-slowmo · Đổi motionBlur: 0.55 → 0.45 · Đổi cameraPunch: 0.68 → 0.62 (+3 thay đổi khác)",
+      "sizeBytes": 42295183,
+      "sizeMB": 40.34,
+      "durationMs": 68638,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "jizura-kinetic-hybrid",
+      "aspect": "9:16",
+      "cameraMode": "congabuon-gimbal",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "glitch-cyber",
+      "renderEngine": "dance-2.5d-opencv",
+      "renderWallMs": 449464,
       "projectId": "dance-idol-neon-focus"
     }
   ]

@@ -52,6 +52,9 @@ DEFAULT_FX_CONFIG: dict[str, Any] = {
     "danceTextMode": "behind",
     "slowMoEmphasis": 0.75,
     "slowMoLetterbox": False,
+    "waterRipple": 0.0,
+    "snowfall": 0.0,
+    "dreamyBloom": 0.0,
 }
 
 # Ported & adapted from 852wa/JIZURA/src/08b_omakase.js MOODS table
@@ -215,8 +218,8 @@ def resolve_fx_config(fx_config: dict[str, Any] | None = None) -> dict[str, Any]
     ):
         cfg[key] = preset_defaults[key]
     cfg["mood"] = mood
-    if raw.get("danceFxPreset") == "kinetic-motion-pro" or any(
-        k in raw for k in ("danceTextMode", "slowMoEmphasis", "slowMoLetterbox")
+    if raw.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") or any(
+        k in raw for k in ("danceTextMode", "slowMoEmphasis", "slowMoLetterbox", "waterRipple", "snowfall", "dreamyBloom")
     ):
         from ..dance_fx import normalize_dance_fx
         cfg.update(normalize_dance_fx(raw))

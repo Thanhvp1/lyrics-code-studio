@@ -62573,6 +62573,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     danceTextMode: 'off',
     slowMoEmphasis: 0,
     slowMoLetterbox: false,
+    waterRipple: 0,
+    snowfall: 0,
+    dreamyBloom: 0,
     bgVideoEl: null,
     bgFgCanvas: null,
     bgFgCtx: null,
@@ -62587,6 +62590,7 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
     ['natural-clean', 'Màu Gốc Tự Nhiên'],
   ];
   const DANCE_FX_PRESETS = [
+    ['capcut-dreamy-slowmo', 'CapCut Dreamy Slow-Mo (Thơ mộng · Gợn sóng · Tuyết rơi)'],
     ['kinetic-motion-pro', 'Kinetic Motion Pro (Chuyển động sạch — Không nhiễu)'],
     ['idol-neon-focus', 'Idol Neon Focus (Tách nền + Aura)'],
     ['cyber-saber-club', 'Cyber Saber Club (Dual Rim)'],
@@ -63368,6 +63372,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
       ['lcsMotionBlurRange', 'lcsMotionBlurVal', ST.motionBlur],
       ['lcsCameraPunchRange', 'lcsCameraPunchVal', ST.cameraPunch],
       ['lcsSlowMoEmphasisRange', 'lcsSlowMoEmphasisVal', ST.slowMoEmphasis],
+      ['lcsWaterRippleRange', 'lcsWaterRippleVal', ST.waterRipple],
+      ['lcsSnowfallRange', 'lcsSnowfallVal', ST.snowfall],
+      ['lcsDreamyBloomRange', 'lcsDreamyBloomVal', ST.dreamyBloom],
     ];
     pairs.forEach(([rId, vId, val]) => {
       const pct = Math.round(Math.max(0, Math.min(1, Number(val || 0))) * 100);
@@ -63462,11 +63469,16 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         ST.textBehindSubject = fc.textBehindSubject !== false;
         ST.danceCutMode = fc.danceCutMode || 'highlight';
         const isKinetic = ST.danceFxPreset === 'kinetic-motion-pro';
-        ST.motionBlur = fc.motionBlur != null ? Number(fc.motionBlur) : (isKinetic ? 0.55 : 0.0);
-        ST.cameraPunch = fc.cameraPunch != null ? Number(fc.cameraPunch) : (isKinetic ? 0.68 : 0.45);
-        ST.danceTextMode = fc.danceTextMode || (isKinetic && !ST.textBehindSubject ? 'off' : 'behind');
+        const isDreamy = ST.danceFxPreset === 'capcut-dreamy-slowmo';
+        const isClean = isKinetic || isDreamy;
+        ST.motionBlur = fc.motionBlur != null ? Number(fc.motionBlur) : (isDreamy ? 0.45 : (isKinetic ? 0.55 : 0.0));
+        ST.cameraPunch = fc.cameraPunch != null ? Number(fc.cameraPunch) : (isDreamy ? 0.62 : (isKinetic ? 0.68 : 0.45));
+        ST.danceTextMode = fc.danceTextMode || (isClean && !ST.textBehindSubject ? 'off' : 'behind');
         ST.slowMoEmphasis = fc.slowMoEmphasis != null ? Number(fc.slowMoEmphasis) : 0;
         ST.slowMoLetterbox = fc.slowMoLetterbox != null ? Boolean(fc.slowMoLetterbox) : false;
+        ST.waterRipple = fc.waterRipple != null ? Number(fc.waterRipple) : (isDreamy ? 0.74 : 0);
+        ST.snowfall = fc.snowfall != null ? Number(fc.snowfall) : (isDreamy ? 0.80 : 0);
+        ST.dreamyBloom = fc.dreamyBloom != null ? Number(fc.dreamyBloom) : (isDreamy ? 0.76 : 0);
         syncCodeControlsUI();
       } else {
         ST.bgVideo = false;
@@ -63567,6 +63579,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
                 danceTextMode: ST.danceTextMode,
                 slowMoEmphasis: Number(ST.slowMoEmphasis),
                 slowMoLetterbox: Boolean(ST.slowMoLetterbox),
+                waterRipple: Number(ST.waterRipple),
+                snowfall: Number(ST.snowfall),
+                dreamyBloom: Number(ST.dreamyBloom),
               }
             : undefined,
         }),
@@ -63865,6 +63880,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         danceTextMode: ST.danceTextMode,
         slowMoEmphasis: Number(ST.slowMoEmphasis),
         slowMoLetterbox: Boolean(ST.slowMoLetterbox),
+        waterRipple: Number(ST.waterRipple),
+        snowfall: Number(ST.snowfall),
+        dreamyBloom: Number(ST.dreamyBloom),
         versionTag: ST.versionTag.trim() || null,
         versionNote: ST.versionNote.trim() || '',
       };
@@ -64026,6 +64044,40 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
             ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
           }
 
+          if (ST.subjectFocusMode && ST.dreamyBloom > 0.02) {
+            ctx.save();
+            const bloomA = (0.14 * ST.dreamyBloom).toFixed(3);
+            ctx.fillStyle = `rgba(255,214,205,${bloomA})`;
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillRect(0, 0, cw, ch);
+            const gLeak = ctx.createRadialGradient(cw * 0.15, ch * 0.12, 0, cw * 0.15, ch * 0.12, Math.max(cw, ch) * 0.72);
+            gLeak.addColorStop(0, `rgba(255,176,120,${(0.22 * ST.dreamyBloom).toFixed(3)})`);
+            gLeak.addColorStop(1, 'rgba(255,176,120,0)');
+            ctx.fillStyle = gLeak;
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+          }
+
+          if (ST.subjectFocusMode && ST.snowfall > 0.02) {
+            ctx.save();
+            const sAmt = Math.max(0, Math.min(1, ST.snowfall));
+            for (let k = 0; k < 34; k++) {
+              const seed = (k * 2654435761) >>> 0;
+              const bx = ((seed & 0xFF) / 255);
+              const by = (((seed >>> 8) & 0xFF) / 255);
+              const spd = 0.045 + (((seed >>> 16) & 0xFF) / 255) * 0.075;
+              const px = ((bx + 0.018 * Math.sin(t * 0.9 + k * 1.7)) % 1 + 1) % 1;
+              const py = ((by + t * spd) % 1.06) - 0.03;
+              const r = (k % 5 === 0) ? Math.max(2.0, cw * 0.0055) : Math.max(1.1, cw * 0.0028);
+              const alpha = ((k % 5 === 0) ? 0.58 : 0.72) * sAmt;
+              ctx.fillStyle = `rgba(255,250,252,${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px * cw, py * ch, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
           if (isKaraokeBottom) {
             const kLines = (ST.codeProject && ST.codeProject.meta && Array.isArray(ST.codeProject.meta.karaokeCues))
               ? ST.codeProject.meta.karaokeCues
@@ -64064,8 +64116,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
                 ctx.beginPath();
                 ctx.rect(tx - tw * 0.5 - 4, ty - px, (tw + 8) * prog, px * 2);
                 ctx.clip();
-                ctx.shadowColor = 'rgba(255,215,110,0.45)';
-                ctx.fillStyle = '#FFE68C';
+                const isRose = ST.danceFxPreset === 'capcut-dreamy-slowmo';
+                ctx.shadowColor = isRose ? 'rgba(255,192,182,0.48)' : 'rgba(255,215,110,0.45)';
+                ctx.fillStyle = isRose ? '#FFE4CD' : '#FFE68C';
                 ctx.fillText(txt, tx, ty);
                 ctx.restore();
               }
@@ -64378,13 +64431,16 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
               '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsSlowMoLetterboxChk" checked /> Thanh Cinema Slow-Mo</label>' +
             '</div>' +
             '<div class="lcs-vfx-sliders">' +
-              '<label><span><b>Nhấn Mạnh Slow-Mo</b><i id="lcsSlowMoEmphasisVal">85%</i></span><input type="range" id="lcsSlowMoEmphasisRange" min="0" max="100" value="85" /></label>' +
-              '<label><span><b>Motion Blur</b><i id="lcsMotionBlurVal">55%</i></span><input type="range" id="lcsMotionBlurRange" min="0" max="100" value="55" /></label>' +
-              '<label><span><b>Camera Punch</b><i id="lcsCameraPunchVal">68%</i></span><input type="range" id="lcsCameraPunchRange" min="0" max="100" value="68" /></label>' +
-              '<label><span><b>Neon Aura</b><i id="lcsNeonAuraVal">78%</i></span><input type="range" id="lcsNeonAuraRange" min="0" max="100" value="78" /></label>' +
-              '<label><span><b>Ghost Trail</b><i id="lcsGhostTrailVal">55%</i></span><input type="range" id="lcsGhostTrailRange" min="0" max="100" value="55" /></label>' +
-              '<label><span><b>Spotlight</b><i id="lcsSpotlightVal">65%</i></span><input type="range" id="lcsSpotlightRange" min="0" max="100" value="65" /></label>' +
-              '<label><span><b>BG Bokeh</b><i id="lcsBgBokehVal">55%</i></span><input type="range" id="lcsBgBokehRange" min="0" max="100" value="55" /></label>' +
+              '<label><span><b>Gợn Sóng (Ripple)</b><i id="lcsWaterRippleVal">74%</i></span><input type="range" id="lcsWaterRippleRange" min="0" max="100" value="74" /></label>' +
+              '<label><span><b>Tuyết Rơi (Snow)</b><i id="lcsSnowfallVal">80%</i></span><input type="range" id="lcsSnowfallRange" min="0" max="100" value="80" /></label>' +
+              '<label><span><b>Màu Thơ Mộng (Bloom)</b><i id="lcsDreamyBloomVal">76%</i></span><input type="range" id="lcsDreamyBloomRange" min="0" max="100" value="76" /></label>' +
+              '<label><span><b>Nhấn Mạnh Slow-Mo</b><i id="lcsSlowMoEmphasisVal">0%</i></span><input type="range" id="lcsSlowMoEmphasisRange" min="0" max="100" value="0" /></label>' +
+              '<label><span><b>Motion Blur</b><i id="lcsMotionBlurVal">45%</i></span><input type="range" id="lcsMotionBlurRange" min="0" max="100" value="45" /></label>' +
+              '<label><span><b>Camera Punch</b><i id="lcsCameraPunchVal">62%</i></span><input type="range" id="lcsCameraPunchRange" min="0" max="100" value="62" /></label>' +
+              '<label><span><b>Neon Aura</b><i id="lcsNeonAuraVal">0%</i></span><input type="range" id="lcsNeonAuraRange" min="0" max="100" value="0" /></label>' +
+              '<label><span><b>Ghost Trail</b><i id="lcsGhostTrailVal">0%</i></span><input type="range" id="lcsGhostTrailRange" min="0" max="100" value="0" /></label>' +
+              '<label><span><b>Spotlight</b><i id="lcsSpotlightVal">24%</i></span><input type="range" id="lcsSpotlightRange" min="0" max="100" value="24" /></label>' +
+              '<label><span><b>BG Bokeh</b><i id="lcsBgBokehVal">28%</i></span><input type="range" id="lcsBgBokehRange" min="0" max="100" value="28" /></label>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -64419,7 +64475,28 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
       });
       $('lcsDancePresetSel').addEventListener('change', (e) => {
         ST.danceFxPreset = e.target.value;
-        if (ST.danceFxPreset === 'kinetic-motion-pro') {
+        if (ST.danceFxPreset === 'capcut-dreamy-slowmo') {
+          ST.neonAura = 0;
+          ST.ghostTrail = 0;
+          ST.subjectSpotlight = 0.24;
+          ST.bgBokeh = 0.28;
+          ST.motionBlur = 0.45;
+          ST.cameraPunch = 0.62;
+          ST.slowMoMode = 'optical-flow-60fps';
+          ST.slowMoEmphasis = 0;
+          ST.slowMoLetterbox = false;
+          ST.waterRipple = 0.74;
+          ST.snowfall = 0.80;
+          ST.dreamyBloom = 0.76;
+          const hasLyrics = Boolean(ST.codeProject && ST.codeProject.meta && Array.isArray(ST.codeProject.meta.karaokeCues) && ST.codeProject.meta.karaokeCues.length > 0);
+          if (hasLyrics) {
+            ST.danceTextMode = 'karaoke-bottom';
+            ST.textBehindSubject = false;
+          } else if (ST.danceTextMode !== 'karaoke-bottom') {
+            ST.danceTextMode = 'off';
+            ST.textBehindSubject = false;
+          }
+        } else if (ST.danceFxPreset === 'kinetic-motion-pro') {
           ST.neonAura = 0;
           ST.ghostTrail = 0;
           ST.subjectSpotlight = 0.28;
@@ -64431,6 +64508,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
           ST.slowMoMode = 'optical-flow-60fps';
           ST.slowMoEmphasis = 0;
           ST.slowMoLetterbox = false;
+          ST.waterRipple = 0;
+          ST.snowfall = 0;
+          ST.dreamyBloom = 0;
         }
         triggerVfxRedraw(false);
       });
@@ -64467,6 +64547,9 @@ J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restar
         ['lcsBeatFlashRange', 'beatFlash'],
         ['lcsOverlayGlowRange', 'overlayGlow'],
         ['lcsScrimRange', 'scrimAmount'],
+        ['lcsWaterRippleRange', 'waterRipple'],
+        ['lcsSnowfallRange', 'snowfall'],
+        ['lcsDreamyBloomRange', 'dreamyBloom'],
         ['lcsSlowMoEmphasisRange', 'slowMoEmphasis'],
         ['lcsMotionBlurRange', 'motionBlur'],
         ['lcsCameraPunchRange', 'cameraPunch'],

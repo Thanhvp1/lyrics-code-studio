@@ -882,6 +882,9 @@ class RenderBody(BaseModel):
     danceTextMode: str | None = None
     slowMoEmphasis: float | None = None
     slowMoLetterbox: bool | None = None
+    waterRipple: float | None = None
+    snowfall: float | None = None
+    dreamyBloom: float | None = None
     versionTag: str | None = None
     versionNote: str = ""
 
@@ -953,6 +956,9 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "danceTextMode",
                 "slowMoEmphasis",
                 "slowMoLetterbox",
+                "waterRipple",
+                "snowfall",
+                "dreamyBloom",
             ):
                 val = getattr(body, field)
                 if val is not None:
@@ -996,7 +1002,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 t0 = _time.perf_counter()
                 tmp_ov: Path | None = None
                 try:
-                    dance_text_mode = str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") == "kinetic-motion-pro" and not fx_cfg.get("textBehindSubject", True) else "behind"))
+                    dance_text_mode = str(fx_cfg.get("danceTextMode") or ("off" if fx_cfg.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") and not fx_cfg.get("textBehindSubject", True) else "behind"))
                     want_text_behind = (dance_text_mode in ("minimal", "behind")) and bool(fx_cfg.get("textBehindSubject", True))
                     if want_text_behind and (pdir / "jizura_project.json").is_file():
                         _set_job(job_id, stage="rendering", progress=10, message=f"[DanceFX · {ver_id}] Đang dựng lớp chữ JIZURA phía sau nhân vật…")

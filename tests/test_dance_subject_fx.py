@@ -522,4 +522,122 @@ def test_karaoke_bottom_clean_lyrics_overlay_on_v3():
     assert back["meta"]["fxConfig"]["textBehindSubject"] is False
 
 
+def test_capcut_dreamy_slowmo_ripple_snow_and_poetic_grade():
+    import cv2
+    from backend.dance_fx import (
+        DreamySnowfallOverlay,
+        _apply_poetic_dreamy_grade,
+        _apply_water_ripple,
+        compute_slowmo_entry_waves_and_swells,
+    )
 
+    # 1. Normalization, bridge round-trip, and versioning diff tags
+    raw_cfg = {
+        "visualMode": "jizura",
+        "bgVideo": True,
+        "subjectFocusMode": True,
+        "danceFxPreset": "capcut-dreamy-slowmo",
+        "slowMoMode": "optical-flow-60fps",
+        "danceTextMode": "karaoke-bottom",
+    }
+    res = resolve_fx_config(raw_cfg)
+    assert res["danceFxPreset"] == "capcut-dreamy-slowmo"
+    assert res["waterRipple"] == 0.74
+    assert res["snowfall"] == 0.80
+    assert res["dreamyBloom"] == 0.76
+    assert res["neonAura"] == 0.0
+    assert res["ghostTrail"] == 0.0
+    assert res["slowMoEmphasis"] == 0.0
+    assert res["slowMoLetterbox"] is False
+    assert res["textBehindSubject"] is False
+
+    base_proj = {
+        "projectId": "dance-dreamy",
+        "meta": {
+            "title": "Dance Dreamy",
+            "artist": "DJ",
+            "language": "ts",
+            "preset": "jizura-kinetic-hybrid",
+            "aspect": "9:16",
+            "fps": 60,
+            "durationMs": 10000,
+            "bpm": 134.4,
+            "hasSourceVideo": True,
+            "sourceVideoFile": "source_video.mp4",
+            "fxConfig": raw_cfg,
+        },
+        "beats": {"bpm": 134.4, "beatsMs": [0, 446, 892], "fps": 30, "bassEnvelope": [50, 90, 40]},
+        "lines": [{"lineIndex": 0, "kind": "statement", "lyricSource": "Ngày nào mà còn", "startMs": 460, "endMs": 1370}],
+    }
+    jz = project_json_to_jizura(base_proj, refresh_lyrics=True)
+    vo = jz["_studioMeta"]["videoOverlay"]
+    assert vo["danceFxPreset"] == "capcut-dreamy-slowmo"
+    assert vo["waterRipple"] == 0.74
+    assert vo["snowfall"] == 0.80
+    assert vo["dreamyBloom"] == 0.76
+
+    back = jizura_to_project_json(jz, existing_project=base_proj, project_id="dance-dreamy")
+    fc = back["meta"]["fxConfig"]
+    assert fc["waterRipple"] == 0.74
+    assert fc["snowfall"] == 0.80
+    assert fc["dreamyBloom"] == 0.76
+
+    p_no_fx = {**base_proj, "meta": {**base_proj["meta"], "fxConfig": {**res, "waterRipple": 0.0, "snowfall": 0.0, "dreamyBloom": 0.0}}}
+    tag, summary = compute_project_diff_summary(p_no_fx, {**base_proj, "meta": {**base_proj["meta"], "fxConfig": res}})
+    assert tag in ("water-ripple", "snowfall", "dreamy-bloom")
+    assert "waterRipple" in summary and "snowfall" in summary and "dreamyBloom" in summary
+
+    # 2. Entry ripple waves & sunset light-leak swells trigger cleanly on slow-mo entry
+    vs = np.concatenate([
+        np.full(30, 1.15, dtype=np.float64),
+        np.linspace(1.15, 0.27, 24, dtype=np.float64),
+        np.full(120, 0.27, dtype=np.float64),
+    ])
+    wave_progs, swells = compute_slowmo_entry_waves_and_swells(vs, fps=60)
+    assert float(wave_progs.max()) >= 0.99
+    assert float(swells.max()) >= 0.95
+    assert float(wave_progs[:20].max()) == 0.0
+
+    # 3. Poetic milky-matte film grade lifts black 0 -> >= 9, warms highlights (R > B), swells brighter on entry
+    h, w = 320, 180
+    synth = np.zeros((h, w, 3), dtype=np.uint8)
+    synth[120:220, 40:140] = (200, 200, 200)
+    graded_base = _apply_poetic_dreamy_grade(synth, bloom_amt=0.78, sf_curve=1.0, entry_swell=0.0, leak_side=0)
+    graded_swell = _apply_poetic_dreamy_grade(synth, bloom_amt=0.78, sf_curve=1.0, entry_swell=0.90, leak_side=0)
+    assert int(graded_base[20, 20].min()) >= 9, f"Expected milky-matte shadow lift >= 9, got {graded_base[20, 20]}"
+    assert float(graded_base[150:190, 60:120, 2].mean()) > float(graded_base[150:190, 60:120, 0].mean()), "Expected warm rosy-peach highlight shift"
+    assert float(graded_swell[:80, :80].mean()) > float(graded_base[:80, :80].mean()) + 12.0, "Expected warm sunset light-leak swell on entry"
+
+    # 4. Liquid water-wave ripple: no-op when amount=0, refracts ring pixels when active
+    grid = np.zeros((h, w, 3), dtype=np.uint8)
+    grid[::16, :, :] = 220
+    grid[:, ::16, :] = 220
+    mask = np.zeros((h, w), dtype=np.uint8)
+    mask[80:250, 65:115] = 255
+    rip_off = _apply_water_ripple(grid, mask, 0.5, 0.5, 0.25, ripple_amt=0.0, entry_wave_prog=0.35, sf_curve=1.0, time_sec=1.0)
+    rip_on = _apply_water_ripple(grid, mask, 0.5, 0.5, 0.25, ripple_amt=0.74, entry_wave_prog=0.35, sf_curve=1.0, time_sec=1.0)
+    assert np.array_equal(rip_off, grid)
+    assert float(np.abs(rip_on.astype(np.float32) - grid.astype(np.float32)).mean()) > 1.0
+
+    # 5. Velocity-coupled DreamySnowfallOverlay renders visible snowflakes AND slows > 2.3x in slow-mo
+    dark_bg = np.full((h, w, 3), 18, dtype=np.uint8)
+    snow_slow = DreamySnowfallOverlay(width=w, height=h, seed=20261224)
+    snow_fast = DreamySnowfallOverlay(width=w, height=h, seed=20261224)
+    out_snow = snow_slow.advance_and_render(dark_bg.copy(), dt=1.0 / 60.0, inst_speed=0.27, sf_curve=1.0, amount=0.82)
+    assert int((out_snow.max(axis=2) > 40).sum()) >= 20, "Expected visible falling snowflakes on dark background"
+    for _ in range(59):
+        snow_slow.advance_and_render(dark_bg.copy(), dt=1.0 / 60.0, inst_speed=0.27, sf_curve=1.0, amount=0.82)
+    for _ in range(60):
+        snow_fast.advance_and_render(dark_bg.copy(), dt=1.0 / 60.0, inst_speed=1.15, sf_curve=0.0, amount=0.82)
+    assert snow_fast.phase > snow_slow.phase * 2.3, f"Expected snowfall >2.3x slower in slow-mo: fast={snow_fast.phase:.3f}, slow={snow_slow.phase:.3f}"
+
+    # 6. Full non-core composite check runs cleanly with capcut-dreamy-slowmo
+    cv2.setNumThreads(1)
+    comp = composite_subject_focus_frame(
+        grid, mask, 0.5, 0.5, 0.25, 0.85,
+        preset_id="capcut-dreamy-slowmo",
+        cfg=res,
+        beat_pulse=0.5, drop_pulse=0.2, time_sec=2.0,
+        inst_speed=0.27, entry_wave_prog=0.35, slowmo_entry_swell=0.65,
+    )
+    assert comp.shape == (h, w, 3) and comp.dtype == np.uint8

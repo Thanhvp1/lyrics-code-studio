@@ -73,10 +73,13 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--dance-cut", choices=list(DANCE_CUT_MODES), default=None, help="Dance cut mode (highlight|full)")
     parser.add_argument("--motion-blur", type=float, default=None, help="Directional shutter motion blur intensity (0.0-1.0)")
     parser.add_argument("--camera-punch", type=float, default=None, help="Kick micro-punch, Dolly-In, and 3-DOF gimbal intensity (0.0-1.0)")
-    parser.add_argument("--dance-text", choices=list(DANCE_TEXT_MODES), default=None, help="Dance text overlay mode (off|minimal|behind)")
+    parser.add_argument("--dance-text", choices=list(DANCE_TEXT_MODES), default=None, help="Dance text overlay mode (off|karaoke-bottom|minimal|behind)")
     parser.add_argument("--slowmo-emphasis", type=float, default=None, help="Bullet-Time slow-mo focus pull emphasis intensity (0.0-1.0)")
     parser.add_argument("--slowmo-letterbox", action="store_true", help="Enable animated 2.39:1 cinema letterbox bars during slow-motion")
     parser.add_argument("--no-slowmo-letterbox", action="store_true", help="Disable animated cinema letterbox bars during slow-motion")
+    parser.add_argument("--water-ripple", type=float, default=None, help="Liquid water-wave ripple refraction intensity (0.0-1.0)")
+    parser.add_argument("--snowfall", type=float, default=None, help="Velocity-coupled falling snowflakes intensity (0.0-1.0)")
+    parser.add_argument("--dreamy-bloom", type=float, default=None, help="Poetic milky-peach film grade + Pro-Mist halation + sunset light-leak intensity (0.0-1.0)")
     parser.add_argument("--music-source", default=None, help="Optional music track path/URL for dance edit audio")
     parser.add_argument("--reuse-silent", type=str, default=None, help="Reuse a pre-rendered silent overlay MP4")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
@@ -256,6 +259,12 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
         fx_cfg["slowMoLetterbox"] = True
     if getattr(args, "no_slowmo_letterbox", False):
         fx_cfg["slowMoLetterbox"] = False
+    if getattr(args, "water_ripple", None) is not None:
+        fx_cfg["waterRipple"] = float(args.water_ripple)
+    if getattr(args, "snowfall", None) is not None:
+        fx_cfg["snowfall"] = float(args.snowfall)
+    if getattr(args, "dreamy_bloom", None) is not None:
+        fx_cfg["dreamyBloom"] = float(args.dreamy_bloom)
     meta["fxConfig"] = fx_cfg
     return proj_data
 
@@ -291,7 +300,7 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> P
         t0 = _time.perf_counter()
         tmp_ov_path: Path | None = None
         try:
-            dance_text_mode = str(eff_fx.get("danceTextMode") or ("off" if eff_fx.get("danceFxPreset") == "kinetic-motion-pro" and not eff_fx.get("textBehindSubject", True) else "behind"))
+            dance_text_mode = str(eff_fx.get("danceTextMode") or ("off" if eff_fx.get("danceFxPreset") in ("kinetic-motion-pro", "capcut-dreamy-slowmo") and not eff_fx.get("textBehindSubject", True) else "behind"))
             want_overlay = (dance_text_mode in ("minimal", "behind")) and bool(eff_fx.get("textBehindSubject", True))
             reuse_silent = getattr(args, "reuse_silent", None)
             if not want_overlay:

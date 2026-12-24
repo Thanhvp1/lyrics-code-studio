@@ -15,6 +15,7 @@ from scipy.signal import savgol_filter
 logger = logging.getLogger(__name__)
 
 DANCE_FX_PRESETS: tuple[str, ...] = (
+    "capcut-dreamy-slowmo",
     "kinetic-motion-pro",
     "idol-neon-focus",
     "cyber-saber-club",
@@ -26,6 +27,7 @@ SLOWMO_MODES: tuple[str, ...] = ("off", "optical-flow-60fps")
 DANCE_TEXT_MODES: tuple[str, ...] = ("off", "karaoke-bottom", "minimal", "behind")
 
 DANCE_FX_PRESET_LABELS: dict[str, str] = {
+    "capcut-dreamy-slowmo": "CapCut Dreamy Slow-Mo (Thơ Mộng · Gợn Sóng · Tuyết Rơi)",
     "kinetic-motion-pro": "Kinetic Motion Pro (Chuyển Động Sạch — Không Nhiễu)",
     "idol-neon-focus": "Idol Neon Focus (Tách Nền + Aura)",
     "cyber-saber-club": "Cyber Saber Club (Dual Rim + Shockwave)",
@@ -83,6 +85,30 @@ class DancePresetStyle:
 
 
 DANCE_PRESET_STYLES: dict[str, DancePresetStyle] = {
+    "capcut-dreamy-slowmo": DancePresetStyle(
+        aura_top_bgr=(215, 225, 255),
+        aura_bot_bgr=(195, 175, 255),
+        ghost_a_bgr=(220, 225, 250),
+        ghost_b_bgr=(205, 190, 255),
+        spark_bgr=(245, 248, 255),
+        bg_brightness=0.020,
+        bg_gamma=1.07,
+        bg_sat=0.90,
+        fg_brightness=0.026,
+        fg_gamma=1.09,
+        fg_sat=0.98,
+        rgb_whip_scale=0.0,
+        aura_mult=0.0,
+        ghost_mult=0.0,
+        spark_mult=0.0,
+        shockwave_mult=0.0,
+        whip_flash_scale=0.0,
+        whip_zoom_scale=0.85,
+        gimbal_roll_deg=1.10,
+        slowmo_dolly=0.088,
+        kick_punch_scale=0.72,
+        fg_sharpen=0.12,
+    ),
     "kinetic-motion-pro": DancePresetStyle(
         aura_top_bgr=(240, 240, 240),
         aura_bot_bgr=(240, 240, 240),
@@ -194,6 +220,8 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     if preset not in DANCE_FX_PRESETS:
         preset = "idol-neon-focus"
     is_kinetic = preset == "kinetic-motion-pro"
+    is_capcut_dreamy = preset == "capcut-dreamy-slowmo"
+    is_clean_preset = preset in ("kinetic-motion-pro", "capcut-dreamy-slowmo")
     slowmo = str(raw.get("slowMoMode") or "off")
     if slowmo not in SLOWMO_MODES:
         slowmo = "off"
@@ -204,7 +232,7 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     raw_tm = str(raw.get("danceTextMode") or "")
     if raw_tm in DANCE_TEXT_MODES:
         text_mode = raw_tm
-    elif is_kinetic and "textBehindSubject" not in raw:
+    elif is_clean_preset and "textBehindSubject" not in raw:
         text_mode = "off"
     else:
         text_mode = "behind" if bool(raw.get("textBehindSubject", True)) else "off"
@@ -214,22 +242,30 @@ def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     elif raw_tm in ("minimal", "behind"):
         text_behind = True
 
+    default_spot = 0.24 if is_capcut_dreamy else (0.28 if is_kinetic else 0.65)
+    default_bokeh = 0.28 if is_capcut_dreamy else (0.26 if is_kinetic else 0.55)
+    default_mblur = 0.45 if is_capcut_dreamy else (0.55 if is_kinetic else 0.0)
+    default_punch = 0.62 if is_capcut_dreamy else (0.68 if is_kinetic else 0.45)
+
     return {
         "subjectFocusMode": bool(raw.get("subjectFocusMode", False)),
         "danceFxPreset": preset,
-        "neonAura": round(_clamp01(raw.get("neonAura"), 0.0 if is_kinetic else 0.78), 3),
-        "ghostTrail": round(_clamp01(raw.get("ghostTrail"), 0.0 if is_kinetic else 0.55), 3),
-        "subjectSpotlight": round(_clamp01(raw.get("subjectSpotlight"), 0.28 if is_kinetic else 0.65), 3),
-        "bgBokeh": round(_clamp01(raw.get("bgBokeh"), 0.26 if is_kinetic else 0.55), 3),
+        "neonAura": round(_clamp01(raw.get("neonAura"), 0.0 if is_clean_preset else 0.78), 3),
+        "ghostTrail": round(_clamp01(raw.get("ghostTrail"), 0.0 if is_clean_preset else 0.55), 3),
+        "subjectSpotlight": round(_clamp01(raw.get("subjectSpotlight"), default_spot), 3),
+        "bgBokeh": round(_clamp01(raw.get("bgBokeh"), default_bokeh), 3),
         "autoTrackCam": bool(raw.get("autoTrackCam", True)),
         "slowMoMode": slowmo,
         "textBehindSubject": text_behind,
         "danceCutMode": cut_mode,
-        "motionBlur": round(_clamp01(raw.get("motionBlur"), 0.55 if is_kinetic else 0.0), 3),
-        "cameraPunch": round(_clamp01(raw.get("cameraPunch"), 0.68 if is_kinetic else 0.45), 3),
+        "motionBlur": round(_clamp01(raw.get("motionBlur"), default_mblur), 3),
+        "cameraPunch": round(_clamp01(raw.get("cameraPunch"), default_punch), 3),
         "danceTextMode": text_mode,
-        "slowMoEmphasis": round(_clamp01(raw.get("slowMoEmphasis"), 0.0 if is_kinetic else (0.72 if preset == "dreamy-spotlight-slowmo" else 0.0)), 3),
+        "slowMoEmphasis": round(_clamp01(raw.get("slowMoEmphasis"), 0.0 if is_clean_preset else (0.72 if preset == "dreamy-spotlight-slowmo" else 0.0)), 3),
         "slowMoLetterbox": bool(raw.get("slowMoLetterbox", False)),
+        "waterRipple": round(_clamp01(raw.get("waterRipple"), 0.74 if is_capcut_dreamy else 0.0), 3),
+        "snowfall": round(_clamp01(raw.get("snowfall"), 0.80 if is_capcut_dreamy else 0.0), 3),
+        "dreamyBloom": round(_clamp01(raw.get("dreamyBloom"), 0.76 if is_capcut_dreamy else (0.42 if preset == "dreamy-spotlight-slowmo" else 0.0)), 3),
     }
 
 
@@ -353,6 +389,47 @@ def compute_slowmo_entry_pulses(inst_vs: np.ndarray, fps: int = 60) -> np.ndarra
     return pulses
 
 
+def compute_slowmo_entry_waves_and_swells(inst_vs: np.ndarray, fps: int = 60) -> tuple[np.ndarray, np.ndarray]:
+    """Return `(wave_progs, swells)` arrays driving expanding water-drop ripples and light-leak/Pro-Mist swells."""
+    n = len(inst_vs)
+    wave_progs = np.zeros((n,), dtype=np.float32)
+    swells = np.zeros((n,), dtype=np.float32)
+    if n < 3:
+        return wave_progs, swells
+    f = max(1.0, float(fps))
+    wave_len = max(12, int(round(1.25 * f)))
+    swell_attack = max(4, int(round(0.28 * f)))
+    swell_decay = max(10, int(round(0.77 * f)))
+    cooldown = max(20, int(round(1.6 * f)))
+
+    last_trig = -cooldown - 1
+    for i in range(1, n):
+        v_prev = float(inst_vs[i - 1])
+        v_cur = float(inst_vs[i])
+        decel = (v_prev - v_cur) * f
+        crossed_entry = v_prev > 0.84 and v_cur <= 0.84
+        brisk_entry = v_cur < 0.90 and decel > 0.65
+        if (crossed_entry or brisk_entry) and (i - last_trig >= cooldown):
+            last_trig = i
+            # Expanding radial water-drop ripple progress (0.02 -> 1.0 over 1.25s)
+            w_end = min(n, i + wave_len)
+            for k in range(i, w_end):
+                u = (k - i) / max(1.0, float(wave_len - 1))
+                wave_progs[k] = max(wave_progs[k], float(0.02 + 0.98 * u))
+            # Smooth raised-bell + decay swell over 1.05s for sunset light-leak & Pro-Mist bloom
+            s_end = min(n, i + swell_attack + swell_decay)
+            for k in range(i, s_end):
+                d = k - i
+                if d < swell_attack:
+                    u = d / max(1.0, float(swell_attack))
+                    val = 0.5 * (1.0 - math.cos(math.pi * u))
+                else:
+                    u = (d - swell_attack) / max(1.0, float(swell_decay))
+                    val = (1.0 - u) ** 1.65
+                swells[k] = max(swells[k], float(val))
+    return wave_progs, swells
+
+
 def _make_alpha_weight_luts() -> tuple[np.ndarray, np.ndarray]:
     idx = np.arange(256, dtype=np.float32)
     w1 = np.clip((idx - 35.0) / (210.0 - 35.0), 0.0, 1.0).astype(np.float32)
@@ -422,11 +499,15 @@ class OpticalFlowFrameInterpolator:
         self._cached_pair: tuple[int, int] | None = None
         self._f01_q: np.ndarray | None = None
         self._f10_q: np.ndarray | None = None
-        self._f01_full: np.ndarray | None = None
-        self._f10_full: np.ndarray | None = None
+        self._neg_f01_qx: np.ndarray | None = None
+        self._neg_f01_qy: np.ndarray | None = None
+        self._neg_f10_qx: np.ndarray | None = None
+        self._neg_f10_qy: np.ndarray | None = None
         gy_f, gx_f = np.mgrid[0:self.height, 0:self.width].astype(np.float32)
         self._gx_full = gx_f
         self._gy_full = gy_f
+        self._map_x = np.empty((self.height, self.width), dtype=np.float32)
+        self._map_y = np.empty((self.height, self.width), dtype=np.float32)
         gy_q, gx_q = np.mgrid[0:self.flow_h, 0:self.flow_w].astype(np.float32)
         self._gx_q = gx_q
         self._gy_q = gy_q
@@ -442,14 +523,10 @@ class OpticalFlowFrameInterpolator:
         f10 = self._dis.calc(g1_q, g0_q, None)
         self._f01_q = f01
         self._f10_q = f10
-        f01_up = cv2.resize(f01, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
-        f10_up = cv2.resize(f10, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
-        f01_up[:, :, 0] *= self.sx
-        f01_up[:, :, 1] *= self.sy
-        f10_up[:, :, 0] *= self.sx
-        f10_up[:, :, 1] *= self.sy
-        self._f01_full = f01_up
-        self._f10_full = f10_up
+        self._neg_f01_qx = np.ascontiguousarray(f01[:, :, 0] * (-self.sx), dtype=np.float32)
+        self._neg_f01_qy = np.ascontiguousarray(f01[:, :, 1] * (-self.sy), dtype=np.float32)
+        self._neg_f10_qx = np.ascontiguousarray(f10[:, :, 0] * (-self.sx), dtype=np.float32)
+        self._neg_f10_qy = np.ascontiguousarray(f10[:, :, 1] * (-self.sy), dtype=np.float32)
         self._cached_pair = pair_key
 
     def interpolate(
@@ -478,24 +555,35 @@ class OpticalFlowFrameInterpolator:
             g1_q = cv2.cvtColor(cv2.resize(f1_bgr, (self.flow_w, self.flow_h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
 
         self._ensure_flow(pair_key, g0_q, g1_q)
-        assert self._f01_full is not None and self._f10_full is not None
+        assert self._neg_f01_qx is not None and self._neg_f01_qy is not None
+        assert self._neg_f10_qx is not None and self._neg_f10_qy is not None
         assert self._f01_q is not None and self._f10_q is not None
 
+        dx0 = cv2.resize(self._neg_f01_qx * a, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        dy0 = cv2.resize(self._neg_f01_qy * a, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        cv2.add(self._gx_full, dx0, dst=self._map_x)
+        cv2.add(self._gy_full, dy0, dst=self._map_y)
         w0 = cv2.remap(
             f0_bgr,
-            self._gx_full - a * self._f01_full[:, :, 0],
-            self._gy_full - a * self._f01_full[:, :, 1],
+            self._map_x,
+            self._map_y,
             interpolation=cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_REPLICATE,
         )
+
+        b1 = 1.0 - a
+        dx1 = cv2.resize(self._neg_f10_qx * b1, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        dy1 = cv2.resize(self._neg_f10_qy * b1, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        cv2.add(self._gx_full, dx1, dst=self._map_x)
+        cv2.add(self._gy_full, dy1, dst=self._map_y)
         w1 = cv2.remap(
             f1_bgr,
-            self._gx_full - (1.0 - a) * self._f10_full[:, :, 0],
-            self._gy_full - (1.0 - a) * self._f10_full[:, :, 1],
+            self._map_x,
+            self._map_y,
             interpolation=cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_REPLICATE,
         )
-        frame_out = cv2.addWeighted(w0, 1.0 - a, w1, a, 0.0)
+        frame_out = cv2.addWeighted(w0, b1, w1, a, 0.0)
 
         mask_out = None
         if m0_q is not None and m1_q is not None:
@@ -886,6 +974,196 @@ def _blend_premul_rgba(canvas_bgr: np.ndarray, rgb_bgr: np.ndarray, alpha_u8: np
     return np.clip(base + rgb_bgr.astype(np.uint16), 0, 255).astype(np.uint8)
 
 
+_RIPPLE_GRID_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+_DREAMY_LUT_CACHE: dict[tuple[float, float], np.ndarray] = {}
+_LEAK_GRAD_CACHE: dict[tuple[int, int, int], np.ndarray] = {}
+
+
+def _build_poetic_dreamy_lut(bloom_amt: float, sf_curve: float) -> np.ndarray:
+    """Cached 3-channel (256, 1, 3) BGR LUT for milky-matte twilight shadows & rosy-peach highlights."""
+    key = (round(float(bloom_amt), 2), round(float(sf_curve), 2))
+    cached = _DREAMY_LUT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    k = max(0.0, min(1.0, float(bloom_amt))) * (0.60 + 0.40 * max(0.0, min(1.0, float(sf_curve))))
+    x = np.linspace(0.0, 1.0, 256, dtype=np.float32)
+    # Soft matte shadow lift + gentle highlight film roll-off (harmonious whole-frame grade)
+    base = x * (1.0 - 0.050 * k) + 0.050 * k
+    # Gentle S-curve keeping midtones creamy without crushing blacks
+    scurve = base + (0.040 * k) * np.sin(2.0 * math.pi * (x - 0.30)) * (1.0 - x) * x * 4.0
+    shadow_w = np.clip(1.0 - x * 1.6, 0.0, 1.0)
+    high_w = np.clip((x - 0.25) / 0.75, 0.0, 1.0) * (1.0 - 0.25 * x)
+    # Cool winter lavender-slate shadow lift (ref3) + warm rosy-peach skin/highlights (ref1)
+    ch_b = scurve + (0.030 * k) * shadow_w - (0.015 * k) * high_w
+    ch_g = scurve + (0.007 * k) * shadow_w + (0.007 * k) * high_w
+    ch_r = scurve + (0.004 * k) * shadow_w + (0.038 * k) * high_w
+    lut = np.empty((256, 1, 3), dtype=np.uint8)
+    lut[:, 0, 0] = np.clip(ch_b * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    lut[:, 0, 1] = np.clip(ch_g * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    lut[:, 0, 2] = np.clip(ch_r * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    _DREAMY_LUT_CACHE[key] = lut
+    return lut
+
+
+def _get_leak_grad(qw: int, qh: int, leak_side: int) -> np.ndarray:
+    side = int(leak_side) % 2
+    key = (int(qw), int(qh), side)
+    cached = _LEAK_GRAD_CACHE.get(key)
+    if cached is not None:
+        return cached
+    yy, xx = np.mgrid[0:qh, 0:qw].astype(np.float32)
+    xn = xx / max(1.0, float(qw - 1))
+    yn = yy / max(1.0, float(qh - 1))
+    if side == 0:
+        d = (xn * 0.75 + yn * 0.65)
+    else:
+        d = ((1.0 - xn) * 0.75 + yn * 0.65)
+    fall = np.exp(-3.1 * d * d)[:, :, None]
+    # Warm amber-peach-rose sunset film-burn leak (BGR)
+    leak_col = np.array([92.0, 166.0, 255.0], dtype=np.float32)[None, None, :]
+    # Subtle soft secondary rose bloom band from opposite lower edge
+    opp = ((1.0 - xn) if side == 0 else xn) * 0.55 + (1.0 - yn) * 0.75
+    rose_fall = np.exp(-4.8 * opp * opp)[:, :, None] * 0.38
+    rose_col = np.array([150.0, 128.0, 255.0], dtype=np.float32)[None, None, :]
+    grad = (fall * leak_col + rose_fall * rose_col).astype(np.float32)
+    _LEAK_GRAD_CACHE[key] = grad
+    return grad
+
+
+def _apply_water_ripple(
+    frame_bgr: np.ndarray,
+    mask_full: np.ndarray | None,
+    cx_n: float,
+    cy_n: float,
+    y_top_n: float,
+    ripple_amt: float,
+    entry_wave_prog: float,
+    sf_curve: float,
+    time_sec: float,
+) -> np.ndarray:
+    """Apply fast low-res displacement liquid water-drop ring & ambient peripheral shimmer (0% face warp)."""
+    amt = max(0.0, min(1.0, float(ripple_amt)))
+    prog = float(entry_wave_prog)
+    sf = max(0.0, min(1.0, float(sf_curve)))
+    has_ring = 0.001 < prog < 0.999
+    if amt <= 0.015 or (not has_ring and sf <= 0.05):
+        return frame_bgr
+
+    H, W = frame_bgr.shape[:2]
+    key = (W, H)
+    cached = _RIPPLE_GRID_CACHE.get(key)
+    if cached is None:
+        rw = max(60, W // 6)
+        rh = max(106, H // 6)
+        ly, lx = np.mgrid[0:rh, 0:rw].astype(np.float32)
+        gx_low = lx / max(1.0, float(rw - 1))
+        gy_low = ly / max(1.0, float(rh - 1))
+        by_f, bx_f = np.mgrid[0:H, 0:W].astype(np.float32)
+        map_x_buf = np.empty((H, W), dtype=np.float32)
+        map_y_buf = np.empty((H, W), dtype=np.float32)
+        cached = (gx_low, gy_low, bx_f, by_f, map_x_buf, map_y_buf)
+        _RIPPLE_GRID_CACHE[key] = cached
+    gx_low, gy_low, base_x_full, base_y_full, map_x_buf, map_y_buf = cached
+    rh, rw = gx_low.shape
+
+    aspect = W / max(1.0, float(H))
+    rx = (gx_low - float(cx_n)) * aspect
+    ry = gy_low - float(cy_n)
+    r = np.sqrt(rx * rx + ry * ry + 1e-6)
+
+    # Protect dancer's face/head from noticeable refraction warp
+    face_cy = max(0.10, float(y_top_n) + 0.10)
+    face_d2 = ((gx_low - float(cx_n)) / 0.14) ** 2 + ((gy_low - face_cy) / 0.12) ** 2
+    face_shield = 1.0 - 0.85 * np.exp(-face_d2)
+
+    dx_low = np.zeros((rh, rw), dtype=np.float32)
+    dy_low = np.zeros((rh, rw), dtype=np.float32)
+    crest_low: np.ndarray | None = None
+
+    if has_ring:
+        r_front = 0.04 + 0.62 * prog
+        ring_env = np.exp(-((r - r_front) / 0.058) ** 2) * ((1.0 - prog) ** 1.22)
+        wave = np.sin(66.0 * (r - r_front)) * ring_env * face_shield
+        amp_px = (W * 0.016) * amt
+        inv_r = 1.0 / r
+        dx_low += (rx * inv_r) * wave * amp_px
+        dy_low += (ry * inv_r) * wave * amp_px
+        crest_low = np.clip(wave, 0.0, 1.0) * (20.0 * amt)
+
+    if sf > 0.05:
+        if mask_full is not None:
+            mask_low = cv2.resize(mask_full, (rw, rh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+            bg_w = np.clip(1.0 - 0.90 * mask_low, 0.0, 1.0)
+        else:
+            bg_w = face_shield
+        amp_bg = (W * 0.0034) * amt * sf
+        dx_low += amp_bg * bg_w * np.sin(gy_low * 15.0 + float(time_sec) * 2.4)
+        dy_low += amp_bg * bg_w * np.cos(gx_low * 13.0 + float(time_sec) * 2.0) * 0.75
+
+    dx_full = cv2.resize(dx_low, (W, H), interpolation=cv2.INTER_LINEAR)
+    dy_full = cv2.resize(dy_low, (W, H), interpolation=cv2.INTER_LINEAR)
+    cv2.add(base_x_full, dx_full, dst=map_x_buf)
+    cv2.add(base_y_full, dy_full, dst=map_y_buf)
+    out = cv2.remap(
+        frame_bgr,
+        map_x_buf,
+        map_y_buf,
+        interpolation=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_REFLECT_101,
+    )
+    if crest_low is not None and float(crest_low.max()) > 0.5:
+        crest_3_low = np.clip(
+            crest_low[:, :, None] * np.array([1.0, 0.96, 0.90], dtype=np.float32)[None, None, :] + 0.5,
+            0.0,
+            255.0,
+        ).astype(np.uint8)
+        crest_bgr_full = cv2.resize(crest_3_low, (W, H), interpolation=cv2.INTER_LINEAR)
+        out = cv2.add(out, crest_bgr_full)
+    return out
+
+
+def _apply_poetic_dreamy_grade(
+    frame_bgr: np.ndarray,
+    bloom_amt: float,
+    sf_curve: float,
+    entry_swell: float,
+    leak_side: int = 0,
+) -> np.ndarray:
+    """Whole-frame milky-peach poetic film LUT + 1/4 Black Pro-Mist halation + sunset light-leak swell."""
+    amt = max(0.0, min(1.0, float(bloom_amt)))
+    if amt <= 0.015:
+        return frame_bgr
+    sf = max(0.0, min(1.0, float(sf_curve)))
+    swell = max(0.0, min(1.0, float(entry_swell)))
+
+    H, W = frame_bgr.shape[:2]
+    lut = _build_poetic_dreamy_lut(amt, sf)
+    graded = cv2.LUT(frame_bgr, lut)
+
+    qw, qh = max(90, W // 4), max(160, H // 4)
+    q_f = cv2.resize(graded, (qw, qh), interpolation=cv2.INTER_AREA).astype(np.float32)
+    hi_q = np.clip((q_f - 146.0) * (255.0 / 109.0), 0.0, 255.0)
+    hi_q *= np.array([0.88, 0.95, 1.10], dtype=np.float32)[None, None, :]
+    halo_scale = amt * (0.17 + 0.19 * sf + 0.15 * swell)
+    glow_q = cv2.GaussianBlur(hi_q, (21, 21), 0) * halo_scale
+
+    mist_w = 0.0
+    if swell > 0.015:
+        glow_q += _get_leak_grad(qw, qh, leak_side) * (0.34 * amt * swell)
+        mist_w = min(0.28, 0.23 * amt * swell)
+
+    delta_q = glow_q * (1.0 - (0.5 / 255.0) * q_f)
+    delta_u8_q = np.clip(delta_q + 0.5, 0.0, 255.0).astype(np.uint8)
+    delta_full = cv2.resize(delta_u8_q, (W, H), interpolation=cv2.INTER_LINEAR)
+    screened = cv2.add(graded, delta_full)
+
+    if mist_w > 0.01:
+        mist_q = cv2.GaussianBlur(q_f, (17, 17), 0)
+        mist_full = cv2.resize(np.clip(mist_q, 0.0, 255.0).astype(np.uint8), (W, H), interpolation=cv2.INTER_LINEAR)
+        screened = cv2.addWeighted(screened, 1.0 - mist_w, mist_full, mist_w, 0)
+    return screened
+
+
 def composite_subject_focus_frame(
     frame_bgr: np.ndarray,
     mask_u8: np.ndarray,
@@ -908,6 +1186,8 @@ def composite_subject_focus_frame(
     kick_pulse: float = 0.0,
     whip_dir: float = 1.0,
     slowmo_entry_pulse: float = 0.0,
+    entry_wave_prog: float = 0.0,
+    slowmo_entry_swell: float = 0.0,
 ) -> np.ndarray:
     """Composite the 3-layer 2.5D Depth Sandwich guaranteeing 0% occlusion inside `mask >= 210`.
 
@@ -1163,6 +1443,31 @@ def composite_subject_focus_frame(
                 max_ksize=23,
             )
 
+    # Whole-frame poetic optical lens FX (water-wave ripple + milky-peach film LUT + Pro-Mist halation + sunset light-leak)
+    if not preserve_exact_fg_core:
+        ripple_amt = float(dcfg["waterRipple"])
+        if ripple_amt > 0.015:
+            out = _apply_water_ripple(
+                out,
+                mask_full=mask_full,
+                cx_n=eff_cx,
+                cy_n=eff_cy,
+                y_top_n=float(y_top_norm),
+                ripple_amt=ripple_amt,
+                entry_wave_prog=float(entry_wave_prog),
+                sf_curve=sf_curve,
+                time_sec=float(time_sec),
+            )
+        bloom_amt = float(dcfg["dreamyBloom"])
+        if bloom_amt > 0.015:
+            out = _apply_poetic_dreamy_grade(
+                out,
+                bloom_amt=bloom_amt,
+                sf_curve=sf_curve,
+                entry_swell=float(slowmo_entry_swell),
+                leak_side=(0 if float(whip_dir) >= 0.0 else 1),
+            )
+
     # Animated Anamorphic 2.39:1 Cinema Letterbox Bars (glides open exclusively during slow-mo)
     if bar_h >= 2:
         matte = np.array([12.0, 9.0, 7.0], dtype=np.float32)
@@ -1340,11 +1645,18 @@ def build_karaoke_cues_from_lines(lines_or_cues: list[dict[str, Any]] | None) ->
 class DanceKaraokeLyricOverlay:
     """Fast pre-rendered 60fps lower-third MV karaoke subtitle renderer (0% upper-body occlusion)."""
 
-    def __init__(self, cues: list[dict[str, Any]], width: int = 1080, height: int = 1920) -> None:
+    def __init__(
+        self,
+        cues: list[dict[str, Any]],
+        width: int = 1080,
+        height: int = 1920,
+        palette: str = "champagne",
+    ) -> None:
         from PIL import Image, ImageDraw
 
         self.width = int(width)
         self.height = int(height)
+        self.palette = str(palette or "champagne")
         self.strip_h = max(44, int(round(self.height * 0.11)))
         self.y_center = int(round(self.height * 0.862))
         self.slide_px = max(2, int(round(self.height * 0.007)))
@@ -1417,21 +1729,31 @@ class DanceKaraokeLyricOverlay:
             unsung_a = fg_u_a + sh_a_f * (1.0 - fg_u_a)
             unsung_premul = fg_u_bgr + sh_premul * (1.0 - fg_u_a[:, :, None])
 
-            # 2) Active warm champagne-gold layer + subtle warm outer glow
+            # 2) Active highlight layer + subtle warm outer glow
+            if self.palette == "rose-champagne":
+                gl_rgba = (255, 200, 185, 220)
+                gl_stroke_rgba = (255, 185, 175, 180)
+                gl_bgr_vec = [185.0, 200.0, 255.0]
+                fg_rgba = (255, 228, 205, 255)
+            else:
+                gl_rgba = (255, 215, 110, 220)
+                gl_stroke_rgba = (255, 215, 110, 180)
+                gl_bgr_vec = [110.0, 215.0, 255.0]
+                fg_rgba = (255, 230, 140, 255)
             gl_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
             gl_draw = ImageDraw.Draw(gl_img)
             gl_draw.text(
                 (x0, y0),
                 text,
                 font=font,
-                fill=(255, 215, 110, 220),
+                fill=gl_rgba,
                 stroke_width=stroke_w,
-                stroke_fill=(255, 215, 110, 180),
+                stroke_fill=gl_stroke_rgba,
             )
             gl_arr = np.asarray(gl_img, dtype=np.float32)
             gl_a = cv2.GaussianBlur(gl_arr[:, :, 3], (0, 0), glow_sigma) * 0.42
             gl_a_f = gl_a / 255.0
-            gl_bgr = np.array([110.0, 215.0, 255.0], dtype=np.float32)[None, None, :] * gl_a_f[:, :, None]
+            gl_bgr = np.array(gl_bgr_vec, dtype=np.float32)[None, None, :] * gl_a_f[:, :, None]
 
             fg_a_img = Image.new("RGBA", (self.width, self.strip_h), (0, 0, 0, 0))
             fg_a_draw = ImageDraw.Draw(fg_a_img)
@@ -1439,7 +1761,7 @@ class DanceKaraokeLyricOverlay:
                 (x0, y0),
                 text,
                 font=font,
-                fill=(255, 230, 140, 255),
+                fill=fg_rgba,
                 stroke_width=stroke_w,
                 stroke_fill=(12, 14, 20, 236),
             )
@@ -1549,6 +1871,201 @@ class DanceKaraokeLyricOverlay:
         return out
 
 
+def _make_snow_fleck_sprite(size_px: int, tint_bgr: tuple[float, float, float]) -> tuple[np.ndarray, np.ndarray]:
+    s = max(4, int(size_px))
+    ss = s * 2
+    yy, xx = np.mgrid[0:ss, 0:ss].astype(np.float32)
+    c = (ss - 1) * 0.5
+    r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / max(1.0, c)
+    # Crisp bright core + delicate frost halo
+    core = np.clip(1.0 - r * 1.45, 0.0, 1.0) ** 1.6
+    halo = np.exp(-3.4 * r * r) * 0.55
+    a_ss = np.clip(core + halo, 0.0, 1.0)
+    a = cv2.resize(a_ss, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32)
+    col = np.array(tint_bgr, dtype=np.float32)[None, None, :]
+    premul = col * a[:, :, None]
+    return premul, a
+
+
+def _make_bokeh_orb_sprite(size_px: int, tint_bgr: tuple[float, float, float]) -> tuple[np.ndarray, np.ndarray]:
+    s = max(12, int(size_px))
+    ss = s * 2
+    yy, xx = np.mgrid[0:ss, 0:ss].astype(np.float32)
+    c = (ss - 1) * 0.5
+    r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / max(1.0, c)
+    # Soft out-of-focus lens bokeh disc with very slight luminous rim
+    disc = np.clip((1.0 - r) / 0.22, 0.0, 1.0)
+    rim = np.exp(-((r - 0.80) / 0.14) ** 2) * 0.18
+    a_ss = np.clip(disc * (0.78 + rim), 0.0, 1.0)
+    a_ss = cv2.GaussianBlur(a_ss, (0, 0), max(1.0, ss * 0.055))
+    a = cv2.resize(a_ss, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32)
+    col = np.array(tint_bgr, dtype=np.float32)[None, None, :]
+    return col * a[:, :, None], a
+
+
+def _make_crystal_sprite(size_px: int, angle_deg: float, tint_bgr: tuple[float, float, float]) -> tuple[np.ndarray, np.ndarray]:
+    s = max(10, int(size_px))
+    ss = s * 2
+    canvas = np.zeros((ss, ss), dtype=np.float32)
+    c = (ss - 1) * 0.5
+    arm_len = c * 0.86
+    thick_main = max(1, int(round(ss * 0.032)))
+    thick_barb = max(1, int(round(ss * 0.024)))
+    for k in range(6):
+        ang = math.radians(angle_deg + k * 60.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        ex = int(round(c + ca * arm_len))
+        ey = int(round(c + sa * arm_len))
+        cv2.line(canvas, (int(round(c)), int(round(c))), (ex, ey), 1.0, thick_main, cv2.LINE_AA)
+        for frac, b_len_f in ((0.46, 0.28), (0.72, 0.22)):
+            bx = c + ca * (arm_len * frac)
+            by = c + sa * (arm_len * frac)
+            blen = arm_len * b_len_f
+            for sign in (-1.0, 1.0):
+                bang = ang + sign * math.radians(48.0)
+                cv2.line(
+                    canvas,
+                    (int(round(bx)), int(round(by))),
+                    (int(round(bx + math.cos(bang) * blen)), int(round(by + math.sin(bang) * blen))),
+                    0.92,
+                    thick_barb,
+                    cv2.LINE_AA,
+                )
+    cv2.circle(canvas, (int(round(c)), int(round(c))), max(1, int(round(ss * 0.07))), 1.0, -1, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(canvas, (0, 0), max(1.0, ss * 0.07)) * 0.55
+    a_ss = np.clip(canvas + glow, 0.0, 1.0)
+    a = cv2.resize(a_ss, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32)
+    col = np.array(tint_bgr, dtype=np.float32)[None, None, :]
+    return col * a[:, :, None], a
+
+
+class DreamySnowfallOverlay:
+    """Velocity-coupled 3-layer poetic falling snow & winter bokeh renderer."""
+
+    def __init__(self, width: int = 1080, height: int = 1920, seed: int = 20261224) -> None:
+        self.width = max(16, int(width))
+        self.height = max(16, int(height))
+        self.phase = 0.0
+        scale = self.width / 1080.0
+        rng = np.random.default_rng(int(seed))
+
+        tint_frost = (255.0, 250.0, 248.0)
+        tint_warm = (232.0, 242.0, 255.0)
+        fleck_sprites = [_make_snow_fleck_sprite(max(3, int(round(sz * scale))), tint_frost) for sz in (4, 6, 8, 10)]
+        crystal_sprites = [
+            _make_crystal_sprite(max(10, int(round(sz * scale))), ang, tint_frost if idx % 2 == 0 else tint_warm)
+            for idx, (sz, ang) in enumerate(((16, 0.0), (20, 15.0), (24, 30.0), (28, 45.0)))
+        ]
+        bokeh_sprites = [_make_bokeh_orb_sprite(max(14, int(round(sz * scale))), tint_warm) for sz in (38, 48, 58)]
+
+        self._particles: list[dict[str, Any]] = []
+        # Layer A: 48 crisp fine winter snow flecks
+        for i in range(48):
+            sp_i = int(rng.integers(0, len(fleck_sprites)))
+            self._particles.append({
+                "x0": float(rng.uniform(0.01, 0.99)),
+                "y0": float(rng.uniform(0.0, 1.0)),
+                "speed_y": float(rng.uniform(0.055, 0.135)),
+                "drift_x": float(rng.uniform(-0.018, 0.022)),
+                "sway_amp": float(rng.uniform(0.012, 0.032)),
+                "sway_freq": float(rng.uniform(0.8, 1.8)),
+                "sway_phase": float(rng.uniform(0.0, math.tau)),
+                "base_alpha": float(rng.uniform(0.46, 0.86)),
+                "twinkle_freq": float(rng.uniform(1.1, 2.8)),
+                "sprite": fleck_sprites[sp_i],
+                "is_large": False,
+            })
+        # Layer B: 22 delicate 6-pointed dendritic ice-crystal snowflakes
+        for i in range(22):
+            sp_i = int(rng.integers(0, len(crystal_sprites)))
+            self._particles.append({
+                "x0": float(rng.uniform(0.03, 0.97)),
+                "y0": float(rng.uniform(0.0, 1.0)),
+                "speed_y": float(rng.uniform(0.045, 0.095)),
+                "drift_x": float(rng.uniform(-0.020, 0.024)),
+                "sway_amp": float(rng.uniform(0.020, 0.045)),
+                "sway_freq": float(rng.uniform(0.7, 1.5)),
+                "sway_phase": float(rng.uniform(0.0, math.tau)),
+                "base_alpha": float(rng.uniform(0.44, 0.78)),
+                "twinkle_freq": float(rng.uniform(0.9, 2.2)),
+                "sprite": crystal_sprites[sp_i],
+                "is_large": True,
+            })
+        # Layer C: 10 soft out-of-focus foreground winter bokeh orbs biased to outer thirds
+        for i in range(10):
+            sp_i = int(rng.integers(0, len(bokeh_sprites)))
+            x0 = float(rng.uniform(0.01, 0.24)) if (i % 2 == 0) else float(rng.uniform(0.76, 0.99))
+            self._particles.append({
+                "x0": x0,
+                "y0": float(rng.uniform(0.0, 1.0)),
+                "speed_y": float(rng.uniform(0.032, 0.068)),
+                "drift_x": float(rng.uniform(-0.010, 0.012)),
+                "sway_amp": float(rng.uniform(0.014, 0.026)),
+                "sway_freq": float(rng.uniform(0.5, 1.1)),
+                "sway_phase": float(rng.uniform(0.0, math.tau)),
+                "base_alpha": float(rng.uniform(0.11, 0.20)),
+                "twinkle_freq": float(rng.uniform(0.5, 1.2)),
+                "sprite": bokeh_sprites[sp_i],
+                "is_large": True,
+            })
+
+    def advance_and_render(
+        self,
+        frame_bgr: np.ndarray,
+        dt: float,
+        inst_speed: float,
+        sf_curve: float,
+        amount: float,
+        cx_n: float = 0.50,
+        y_top_n: float = 0.12,
+    ) -> np.ndarray:
+        """Advance internal velocity-coupled phase and composite poetic falling snowflakes onto `frame_bgr`."""
+        speed_scale = 0.22 + 0.78 * max(0.20, min(1.30, float(inst_speed)))
+        self.phase += max(0.0, float(dt)) * speed_scale
+
+        amt = max(0.0, min(1.0, float(amount)))
+        if amt <= 0.015:
+            return frame_bgr
+
+        H, W = frame_bgr.shape[:2]
+        gain = amt * (0.76 + 0.28 * max(0.0, min(1.0, float(sf_curve))))
+        face_cy = max(0.10, float(y_top_n) + 0.09)
+        ph = self.phase
+        out = frame_bgr
+
+        for p in self._particles:
+            premul, alpha_m = p["sprite"]
+            sh, sw = alpha_m.shape
+            px_n = (p["x0"] + p["drift_x"] * ph + p["sway_amp"] * math.sin(ph * p["sway_freq"] + p["sway_phase"])) % 1.0
+            py_n = (p["y0"] + p["speed_y"] * ph) % 1.08 - 0.04
+
+            twinkle = 0.84 + 0.16 * math.sin(ph * p["twinkle_freq"] + p["sway_phase"])
+            eff_a = p["base_alpha"] * gain * twinkle
+            if p["is_large"]:
+                fd2 = ((px_n - float(cx_n)) / 0.11) ** 2 + ((py_n - face_cy) / 0.09) ** 2
+                if fd2 < 1.0:
+                    eff_a *= 0.35 + 0.65 * fd2
+            if eff_a <= 0.015:
+                continue
+
+            x0 = int(round(px_n * W - sw * 0.5))
+            y0 = int(round(py_n * H - sh * 0.5))
+            x1 = x0 + sw
+            y1 = y0 + sh
+            dx0, dy0 = max(0, x0), max(0, y0)
+            dx1, dy1 = min(W, x1), min(H, y1)
+            if dx1 <= dx0 or dy1 <= dy0:
+                continue
+            sx0, sy0 = dx0 - x0, dy0 - y0
+            sx1, sy1 = sx0 + (dx1 - dx0), sy0 + (dy1 - dy0)
+
+            sa = (alpha_m[sy0:sy1, sx0:sx1] * eff_a)[:, :, None]
+            sc = premul[sy0:sy1, sx0:sx1, :] * eff_a
+            roi = out[dy0:dy1, dx0:dx1, :].astype(np.float32)
+            out[dy0:dy1, dx0:dx1, :] = np.clip(roi * (1.0 - sa) + sc, 0.0, 255.0).astype(np.uint8)
+        return out
+
+
 def render_dance_subject_focus_video(
     source_video: Path,
     audio_wav: Path,
@@ -1623,7 +2140,7 @@ def render_dance_subject_focus_video(
     drops_sec = np.array([float(x) / 1000.0 for x in (b_dict.get("dropMs") or [])], dtype=np.float64)
 
     # Pre-build frame timelines per segment so total duration matches `audio_wav` accurately
-    seg_timelines: list[tuple[float, float, np.ndarray, np.ndarray, np.ndarray]] = []
+    seg_timelines: list[tuple[float, float, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
     # Compute natural durations first so each clip absorbs slow-mo fairly
     nat_durs = []
     for a, b in segs:
@@ -1636,7 +2153,8 @@ def render_dance_subject_focus_video(
         t_dur = target_total_dur * (nat_durs[idx_s] / nat_sum)
         src_ts, inst_vs = vel_spec.build_timeline(a, b, out_fps=fps, target_out_duration=t_dur)
         entry_ps = compute_slowmo_entry_pulses(inst_vs, fps=fps)
-        seg_timelines.append((a, b, src_ts, inst_vs, entry_ps))
+        wave_progs, entry_swells = compute_slowmo_entry_waves_and_swells(inst_vs, fps=fps)
+        seg_timelines.append((a, b, src_ts, inst_vs, entry_ps, wave_progs, entry_swells))
         total_out_frames += len(src_ts)
 
     # Pass A: Fast 360x640 segmentation + trajectory smoothing across all clips
@@ -1646,7 +2164,7 @@ def render_dance_subject_focus_video(
     q_frame_bytes = work_w * work_h * 3
 
     with SubjectSegmenterTracker(work_w=work_w, work_h=work_h) as tracker:
-        for idx_s, (a, b, _, _, _) in enumerate(seg_timelines):
+        for idx_s, (a, b, _, _, _, _, _) in enumerate(seg_timelines):
             if progress_cb:
                 progress_cb(int(5 + 22 * (idx_s / max(1, len(seg_timelines)))), f"Đang tách nhân vật AI đoạn {idx_s + 1}/{len(seg_timelines)}…")
             logger.info("[DanceFX] Pass A segmenting clip %d/%d (%.2fs -> %.2fs @ %.2ffps)", idx_s + 1, len(seg_timelines), a, b, decode_fps)
@@ -1706,20 +2224,29 @@ def render_dance_subject_focus_video(
     assert enc_proc.stdin is not None
 
     interpolator = OpticalFlowFrameInterpolator(width=width, height=height, flow_w=work_w, flow_h=work_h)
+    karaoke_palette = "rose-champagne" if dcfg["danceFxPreset"] == "capcut-dreamy-slowmo" else "champagne"
     karaoke_overlay = (
-        DanceKaraokeLyricOverlay(lyric_cues, width=width, height=height)
+        DanceKaraokeLyricOverlay(lyric_cues, width=width, height=height, palette=karaoke_palette)
         if (dcfg["danceTextMode"] == "karaoke-bottom" and lyric_cues)
         else None
     )
     if karaoke_overlay is not None:
-        logger.info("[DanceFX] Enabled clean lower-third MV karaoke overlay (%d cues)", len(karaoke_overlay._items))
+        logger.info("[DanceFX] Enabled clean lower-third MV karaoke overlay (%d cues, palette=%s)", len(karaoke_overlay._items), karaoke_palette)
+    snow_amt = float(dcfg["snowfall"])
+    snow_overlay = (
+        DreamySnowfallOverlay(width=width, height=height, seed=int((cfg or {}).get("seed") or 20261224))
+        if snow_amt > 0.015
+        else None
+    )
+    if snow_overlay is not None:
+        logger.info("[DanceFX] Enabled velocity-coupled 3-layer DreamySnowfallOverlay (amount=%.2f)", snow_amt)
     ghost_hist: deque[tuple[np.ndarray, np.ndarray]] = deque(maxlen=10)
     full_frame_bytes = width * height * 3
     ov_frame_bytes = (ov_w * 2) * ov_h * 3 if ov_proc is not None else 0
     out_frame_idx = 0
 
     try:
-        for idx_s, (a, b, src_ts, inst_vs, entry_ps) in enumerate(seg_timelines):
+        for idx_s, (a, b, src_ts, inst_vs, entry_ps, wave_progs, entry_swells) in enumerate(seg_timelines):
             masks_clip = seg_masks[idx_s]
             tracks_clip = seg_tracks[idx_s]
             vx_clip = seg_vx[idx_s]
@@ -1846,7 +2373,21 @@ def render_dance_subject_focus_video(
                     kick_pulse=kp,
                     whip_dir=whip_dir,
                     slowmo_entry_pulse=float(entry_ps[local_i]),
+                    entry_wave_prog=float(wave_progs[local_i]),
+                    slowmo_entry_swell=float(entry_swells[local_i]),
                 )
+                if snow_overlay is not None:
+                    raw_sf_s = max(0.0, min(1.0, (0.92 - inst_v) / 0.54))
+                    sf_c_s = 0.5 * (1.0 - math.cos(math.pi * raw_sf_s))
+                    comp = snow_overlay.advance_and_render(
+                        comp,
+                        dt=1.0 / max(1.0, float(fps)),
+                        inst_speed=inst_v,
+                        sf_curve=sf_c_s,
+                        amount=snow_amt,
+                        cx_n=cx_n,
+                        y_top_n=yt_n,
+                    )
                 if karaoke_overlay is not None:
                     comp = karaoke_overlay.render_onto(comp, t_out)
                 enc_proc.stdin.write(memoryview(comp))
