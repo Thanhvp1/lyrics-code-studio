@@ -1,0 +1,1294 @@
+from __future__ import annotations
+
+import logging
+import math
+import subprocess
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+import cv2
+import numpy as np
+from scipy.signal import savgol_filter
+
+logger = logging.getLogger(__name__)
+
+DANCE_FX_PRESETS: tuple[str, ...] = (
+    "idol-neon-focus",
+    "cyber-saber-club",
+    "dreamy-spotlight-slowmo",
+    "clean-focus-pro",
+)
+DANCE_CUT_MODES: tuple[str, ...] = ("highlight", "full")
+SLOWMO_MODES: tuple[str, ...] = ("off", "optical-flow-60fps")
+
+DANCE_FX_PRESET_LABELS: dict[str, str] = {
+    "idol-neon-focus": "Idol Neon Focus (Tách Nền + Aura)",
+    "cyber-saber-club": "Cyber Saber Club (Dual Rim + Shockwave)",
+    "dreamy-spotlight-slowmo": "Dreamy Spotlight (Vàng Ấm + Slow-Mo)",
+    "clean-focus-pro": "Clean Focus Pro (Spotlight + Bokeh Tự Nhiên)",
+}
+
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / ".cache" / "models" / "selfie_segmenter.tflite"
+
+# Default highlight cuts & slow-motion pose/spin anchors for vertical KTV solo dance clips
+DEFAULT_DANCE_SEGMENTS: list[tuple[float, float]] = [
+    (32.5, 61.8),   # Act 1: Bunny-ear pose + front combo + 360° "Acme de la vie" spin
+    (83.2, 97.1),   # Act 2a: Solo laser groove (before bystander crosses at 97.7s)
+    (99.0, 122.2),  # Act 2b: Laser climax combo + final spin
+]
+DEFAULT_VELOCITY_WINDOWS: list[dict[str, float]] = [
+    {"center_sec": 33.0, "half_width_sec": 0.72, "min_speed": 0.45, "pre_boost": 1.16},
+    {"center_sec": 43.4, "half_width_sec": 0.78, "min_speed": 0.45, "pre_boost": 1.16},
+    {"center_sec": 55.6, "half_width_sec": 0.90, "min_speed": 0.45, "pre_boost": 1.18},
+    {"center_sec": 114.0, "half_width_sec": 0.90, "min_speed": 0.45, "pre_boost": 1.18},
+]
+
+
+@dataclass(frozen=True)
+class DancePresetStyle:
+    # BGR tuples for OpenCV
+    aura_top_bgr: tuple[int, int, int]
+    aura_bot_bgr: tuple[int, int, int]
+    ghost_a_bgr: tuple[int, int, int]
+    ghost_b_bgr: tuple[int, int, int]
+    spark_bgr: tuple[int, int, int]
+    bg_brightness: float
+    bg_gamma: float
+    bg_sat: float
+    fg_brightness: float
+    fg_gamma: float
+    fg_sat: float
+    rgb_whip_scale: float
+    aura_mult: float
+    ghost_mult: float
+
+
+DANCE_PRESET_STYLES: dict[str, DancePresetStyle] = {
+    "idol-neon-focus": DancePresetStyle(
+        aura_top_bgr=(212, 245, 0),    # #00F5D4 Cyan
+        aura_bot_bgr=(147, 46, 255),   # #FF2E93 Magenta
+        ghost_a_bgr=(212, 245, 0),
+        ghost_b_bgr=(147, 46, 255),
+        spark_bgr=(255, 220, 120),
+        bg_brightness=0.02,
+        bg_gamma=1.10,
+        bg_sat=0.90,
+        fg_brightness=0.04,
+        fg_gamma=1.15,
+        fg_sat=1.16,
+        rgb_whip_scale=1.0,
+        aura_mult=1.0,
+        ghost_mult=1.0,
+    ),
+    "cyber-saber-club": DancePresetStyle(
+        aura_top_bgr=(255, 210, 0),    # Electric Blue-Cyan
+        aura_bot_bgr=(92, 32, 255),    # Hot Red-Pink
+        ghost_a_bgr=(255, 190, 20),
+        ghost_b_bgr=(80, 40, 255),
+        spark_bgr=(255, 240, 160),
+        bg_brightness=0.01,
+        bg_gamma=1.04,
+        bg_sat=1.15,
+        fg_brightness=0.05,
+        fg_gamma=1.14,
+        fg_sat=1.22,
+        rgb_whip_scale=1.35,
+        aura_mult=1.20,
+        ghost_mult=1.15,
+    ),
+    "dreamy-spotlight-slowmo": DancePresetStyle(
+        aura_top_bgr=(102, 209, 255),  # #FFD166 Warm Gold
+        aura_bot_bgr=(180, 130, 255),  # Soft Rose
+        ghost_a_bgr=(120, 215, 255),
+        ghost_b_bgr=(190, 145, 255),
+        spark_bgr=(140, 230, 255),
+        bg_brightness=0.04,
+        bg_gamma=1.14,
+        bg_sat=0.94,
+        fg_brightness=0.05,
+        fg_gamma=1.16,
+        fg_sat=1.10,
+        rgb_whip_scale=0.65,
+        aura_mult=0.85,
+        ghost_mult=0.80,
+    ),
+    "clean-focus-pro": DancePresetStyle(
+        aura_top_bgr=(240, 240, 240),
+        aura_bot_bgr=(240, 240, 240),
+        ghost_a_bgr=(220, 220, 220),
+        ghost_b_bgr=(220, 220, 220),
+        spark_bgr=(240, 245, 255),
+        bg_brightness=0.02,
+        bg_gamma=1.06,
+        bg_sat=0.88,
+        fg_brightness=0.04,
+        fg_gamma=1.12,
+        fg_sat=1.10,
+        rgb_whip_scale=0.45,
+        aura_mult=0.0,
+        ghost_mult=0.0,
+    ),
+}
+
+
+def _clamp01(val: Any, default: float) -> float:
+    try:
+        v = float(val)
+    except (TypeError, ValueError):
+        return default
+    if math.isnan(v) or math.isinf(v):
+        return default
+    return max(0.0, min(1.0, v))
+
+
+def normalize_dance_fx(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Normalize 2.5D Dance / Subject Focus FX options inside `project.meta.fxConfig`."""
+    raw = cfg or {}
+    preset = str(raw.get("danceFxPreset") or "idol-neon-focus")
+    if preset not in DANCE_FX_PRESETS:
+        preset = "idol-neon-focus"
+    slowmo = str(raw.get("slowMoMode") or "off")
+    if slowmo not in SLOWMO_MODES:
+        slowmo = "off"
+    cut_mode = str(raw.get("danceCutMode") or "highlight")
+    if cut_mode not in DANCE_CUT_MODES:
+        cut_mode = "highlight"
+
+    return {
+        "subjectFocusMode": bool(raw.get("subjectFocusMode", False)),
+        "danceFxPreset": preset,
+        "neonAura": round(_clamp01(raw.get("neonAura"), 0.78), 3),
+        "ghostTrail": round(_clamp01(raw.get("ghostTrail"), 0.55), 3),
+        "subjectSpotlight": round(_clamp01(raw.get("subjectSpotlight"), 0.65), 3),
+        "bgBokeh": round(_clamp01(raw.get("bgBokeh"), 0.55), 3),
+        "autoTrackCam": bool(raw.get("autoTrackCam", True)),
+        "slowMoMode": slowmo,
+        "textBehindSubject": bool(raw.get("textBehindSubject", True)),
+        "danceCutMode": cut_mode,
+    }
+
+
+@dataclass(frozen=True)
+class VelocityRampWindow:
+    center_sec: float
+    half_width_sec: float = 0.78
+    min_speed: float = 0.45
+    pre_boost: float = 1.16
+
+
+@dataclass
+class VelocityRampSpec:
+    windows: list[VelocityRampWindow] = field(default_factory=list)
+    enabled: bool = True
+
+    def speed_at(self, src_t: float) -> float:
+        if not self.enabled or not self.windows:
+            return 1.0
+        speed = 1.0
+        for w in self.windows:
+            hw = max(0.15, float(w.half_width_sec))
+            dist = src_t - float(w.center_sec)
+            if abs(dist) <= hw:
+                # Smooth raised-cosine dip from 1.0 down to min_speed at center_sec
+                c = 0.5 * (1.0 + math.cos(math.pi * dist / hw))
+                dip_speed = 1.0 - (1.0 - max(0.20, min(1.0, float(w.min_speed)))) * c
+                speed = min(speed, dip_speed)
+            elif -hw * 1.65 <= dist < -hw:
+                # Brief pre-hit acceleration ramp right before entering slow-motion
+                u = (dist + hw * 1.65) / (hw * 0.65)
+                boost = 1.0 + (max(1.0, float(w.pre_boost)) - 1.0) * math.sin(math.pi * u)
+                speed = max(speed, boost)
+        return max(0.20, min(2.0, speed))
+
+    def build_timeline(
+        self,
+        src_start: float,
+        src_end: float,
+        out_fps: int = 60,
+        target_out_duration: float | None = None,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Integrate instantaneous velocity into strictly increasing source timestamps at `out_fps`."""
+        s0 = float(src_start)
+        s1 = float(src_end)
+        if s1 <= s0 + 0.05:
+            return np.array([s0], dtype=np.float64), np.array([1.0], dtype=np.float64)
+        fps = max(1, int(out_fps))
+
+        def _integrate(rate_scale: float) -> tuple[list[float], list[float]]:
+            times: list[float] = []
+            speeds: list[float] = []
+            t = s0
+            while t < s1 - 1e-6:
+                v = self.speed_at(t) * rate_scale
+                times.append(t)
+                speeds.append(v)
+                t += max(1e-4, v / fps)
+            return times, speeds
+
+        times, speeds = _integrate(1.0)
+        if target_out_duration is not None and target_out_duration > 0.2 and len(times) > 1:
+            natural_dur = len(times) / fps
+            rate_scale = max(0.55, min(1.65, natural_dur / float(target_out_duration)))
+            n_target = max(2, int(round(float(target_out_duration) * fps)))
+            # Re-integrate with adjusted rate scale then resample strictly monotonically onto n_target frames
+            times, speeds = _integrate(rate_scale)
+            raw_t = np.array(times, dtype=np.float64)
+            raw_v = np.array(speeds, dtype=np.float64)
+            u_old = np.linspace(0.0, 1.0, len(raw_t))
+            u_new = np.linspace(0.0, 1.0, n_target)
+            out_t = np.interp(u_new, u_old, raw_t)
+            out_v = np.interp(u_new, u_old, raw_v)
+            # Enforce strict monotonic increase
+            out_t[-1] = min(s1, max(out_t[-1], out_t[-2] + 1e-6))
+            for i in range(1, len(out_t)):
+                if out_t[i] <= out_t[i - 1]:
+                    out_t[i] = out_t[i - 1] + 1e-6
+            out_t = np.clip(out_t, s0, s1)
+            return out_t, out_v
+
+        return np.array(times, dtype=np.float64), np.array(speeds, dtype=np.float64)
+
+
+def _make_alpha_weight_luts() -> tuple[np.ndarray, np.ndarray]:
+    idx = np.arange(256, dtype=np.float32)
+    w1 = np.clip((idx - 25.0) / (210.0 - 25.0), 0.0, 1.0).astype(np.float32)
+    w1[210:] = 1.0
+    w1[:26] = 0.0
+    w2 = (1.0 - w1).astype(np.float32)
+    return w1, w2
+
+
+_ALPHA_W1_LUT, _ALPHA_W2_LUT = _make_alpha_weight_luts()
+_COLOR_LUT_CACHE: dict[tuple[float, float], np.ndarray] = {}
+_SAT_MAT_CACHE: dict[float, np.ndarray] = {}
+_SPOT_GRID_CACHE: dict[tuple[int, int], tuple[np.ndarray, np.ndarray]] = {}
+
+
+def _build_color_lut(brightness: float, gamma: float) -> np.ndarray:
+    key = (round(float(brightness), 4), round(float(gamma), 4))
+    cached = _COLOR_LUT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    x = np.arange(256, dtype=np.float32) / 255.0
+    y = np.clip(x + key[0], 0.0, 1.0)
+    y = np.power(y, 1.0 / max(0.25, key[1]))
+    lut = np.clip(y * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    _COLOR_LUT_CACHE[key] = lut
+    return lut
+
+
+def _get_sat_matrix(sat_mult: float) -> np.ndarray:
+    s = round(float(sat_mult), 4)
+    cached = _SAT_MAT_CACHE.get(s)
+    if cached is not None:
+        return cached
+    wb, wg, wr = 0.114, 0.587, 0.299
+    inv = 1.0 - s
+    mat = np.array(
+        [
+            [wb * inv + s, wg * inv, wr * inv],
+            [wb * inv, wg * inv + s, wr * inv],
+            [wb * inv, wg * inv, wr * inv + s],
+        ],
+        dtype=np.float32,
+    )
+    _SAT_MAT_CACHE[s] = mat
+    return mat
+
+
+def _apply_sat_and_lut(bgr: np.ndarray, lut: np.ndarray, sat_mult: float) -> np.ndarray:
+    out = cv2.LUT(bgr, lut)
+    if abs(sat_mult - 1.0) < 0.02:
+        return out
+    return cv2.transform(out, _get_sat_matrix(sat_mult))
+
+
+class OpticalFlowFrameInterpolator:
+    """Fast cached bidirectional DIS optical-flow interpolator (computes flow at low-res, warps full-res)."""
+
+    def __init__(self, width: int, height: int, flow_w: int = 360, flow_h: int = 640) -> None:
+        self.width = int(width)
+        self.height = int(height)
+        self.flow_w = int(flow_w)
+        self.flow_h = int(flow_h)
+        self.sx = self.width / float(self.flow_w)
+        self.sy = self.height / float(self.flow_h)
+        self._dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+        self._cached_pair: tuple[int, int] | None = None
+        self._f01_q: np.ndarray | None = None
+        self._f10_q: np.ndarray | None = None
+        self._f01_full: np.ndarray | None = None
+        self._f10_full: np.ndarray | None = None
+        gy_f, gx_f = np.mgrid[0:self.height, 0:self.width].astype(np.float32)
+        self._gx_full = gx_f
+        self._gy_full = gy_f
+        gy_q, gx_q = np.mgrid[0:self.flow_h, 0:self.flow_w].astype(np.float32)
+        self._gx_q = gx_q
+        self._gy_q = gy_q
+
+    def _ensure_flow(self, pair_key: tuple[int, int], g0_q: np.ndarray, g1_q: np.ndarray) -> None:
+        if self._cached_pair == pair_key and self._f01_q is not None and self._f10_q is not None:
+            return
+        if g0_q.shape != (self.flow_h, self.flow_w):
+            g0_q = cv2.resize(g0_q, (self.flow_w, self.flow_h), interpolation=cv2.INTER_AREA)
+        if g1_q.shape != (self.flow_h, self.flow_w):
+            g1_q = cv2.resize(g1_q, (self.flow_w, self.flow_h), interpolation=cv2.INTER_AREA)
+        f01 = self._dis.calc(g0_q, g1_q, None)
+        f10 = self._dis.calc(g1_q, g0_q, None)
+        self._f01_q = f01
+        self._f10_q = f10
+        f01_up = cv2.resize(f01, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        f10_up = cv2.resize(f10, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
+        f01_up[:, :, 0] *= self.sx
+        f01_up[:, :, 1] *= self.sy
+        f10_up[:, :, 0] *= self.sx
+        f10_up[:, :, 1] *= self.sy
+        self._f01_full = f01_up
+        self._f10_full = f10_up
+        self._cached_pair = pair_key
+
+    def interpolate(
+        self,
+        pair_key: tuple[int, int],
+        f0_bgr: np.ndarray,
+        f1_bgr: np.ndarray,
+        alpha: float,
+        g0_q: np.ndarray | None = None,
+        g1_q: np.ndarray | None = None,
+        m0_q: np.ndarray | None = None,
+        m1_q: np.ndarray | None = None,
+        use_optical_flow: bool = True,
+    ) -> tuple[np.ndarray, np.ndarray | None]:
+        a = max(0.0, min(1.0, float(alpha)))
+        if a <= 0.04:
+            return f0_bgr, m0_q
+        if a >= 0.96:
+            return f1_bgr, m1_q
+        if not use_optical_flow:
+            return (f0_bgr if a < 0.5 else f1_bgr), (m0_q if a < 0.5 else m1_q)
+
+        if g0_q is None:
+            g0_q = cv2.cvtColor(cv2.resize(f0_bgr, (self.flow_w, self.flow_h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+        if g1_q is None:
+            g1_q = cv2.cvtColor(cv2.resize(f1_bgr, (self.flow_w, self.flow_h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+
+        self._ensure_flow(pair_key, g0_q, g1_q)
+        assert self._f01_full is not None and self._f10_full is not None
+        assert self._f01_q is not None and self._f10_q is not None
+
+        w0 = cv2.remap(
+            f0_bgr,
+            self._gx_full - a * self._f01_full[:, :, 0],
+            self._gy_full - a * self._f01_full[:, :, 1],
+            interpolation=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE,
+        )
+        w1 = cv2.remap(
+            f1_bgr,
+            self._gx_full - (1.0 - a) * self._f10_full[:, :, 0],
+            self._gy_full - (1.0 - a) * self._f10_full[:, :, 1],
+            interpolation=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE,
+        )
+        frame_out = cv2.addWeighted(w0, 1.0 - a, w1, a, 0.0)
+
+        mask_out = None
+        if m0_q is not None and m1_q is not None:
+            mh, mw = m0_q.shape[:2]
+            if (mw, mh) == (self.flow_w, self.flow_h):
+                wm0 = cv2.remap(
+                    m0_q,
+                    self._gx_q - a * self._f01_q[:, :, 0],
+                    self._gy_q - a * self._f01_q[:, :, 1],
+                    interpolation=cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
+                wm1 = cv2.remap(
+                    m1_q,
+                    self._gx_q - (1.0 - a) * self._f10_q[:, :, 0],
+                    self._gy_q - (1.0 - a) * self._f10_q[:, :, 1],
+                    interpolation=cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
+                mask_out = cv2.addWeighted(wm0, 1.0 - a, wm1, a, 0.0)
+            else:
+                mask_out = cv2.addWeighted(m0_q, 1.0 - a, m1_q, a, 0.0)
+        return frame_out, mask_out
+
+
+class SubjectSegmenterTracker:
+    """AI person segmentation using MediaPipe Selfie Segmenter + main-dancer affinity lock."""
+
+    def __init__(
+        self,
+        model_path: Path | None = None,
+        use_mediapipe: bool = True,
+        work_w: int = 360,
+        work_h: int = 640,
+    ) -> None:
+        self.work_w = int(work_w)
+        self.work_h = int(work_h)
+        self.model_path = Path(model_path) if model_path is not None else DEFAULT_MODEL_PATH
+        self._segmenter = None
+        self._mp = None
+        self._prev_gray: np.ndarray | None = None
+        self._prev_cx: float | None = None
+        self._dilate_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+        self._core_erode_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+        self._morph_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+
+        if use_mediapipe and self.model_path.is_file():
+            try:
+                import mediapipe as mp
+                from mediapipe.tasks import python as mp_python
+                from mediapipe.tasks.python import vision
+
+                opts = vision.ImageSegmenterOptions(
+                    base_options=mp_python.BaseOptions(model_asset_path=str(self.model_path)),
+                    running_mode=vision.RunningMode.IMAGE,
+                    output_confidence_masks=True,
+                    output_category_mask=False,
+                )
+                self._segmenter = vision.ImageSegmenter.create_from_options(opts)
+                self._mp = mp
+            except Exception as exc:
+                logger.warning("MediaPipe segmenter unavailable (%s); falling back to HSV+motion mask.", exc)
+                self._segmenter = None
+
+    def close(self) -> None:
+        if self._segmenter is not None:
+            try:
+                self._segmenter.close()
+            except Exception:
+                pass
+            self._segmenter = None
+
+    def __enter__(self) -> "SubjectSegmenterTracker":
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        self.close()
+
+    def _raw_confidence_mask(self, bgr_q: np.ndarray, gray_q: np.ndarray) -> np.ndarray:
+        if self._segmenter is not None and self._mp is not None:
+            rgb = cv2.cvtColor(bgr_q, cv2.COLOR_BGR2RGB)
+            mp_img = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))
+            res = self._segmenter.segment(mp_img)
+            if res.confidence_masks:
+                if len(res.confidence_masks) >= 6:
+                    # Multiclass model: 0=background, 1=hair, 2=body-skin, 3=face-skin, 4=clothes, 5=accessories
+                    bg_conf = np.squeeze(res.confidence_masks[0].numpy_view()).astype(np.float32)
+                    conf = 1.0 - bg_conf
+                else:
+                    conf = np.squeeze(res.confidence_masks[0].numpy_view()).astype(np.float32)
+                if conf.shape != (bgr_q.shape[0], bgr_q.shape[1]):
+                    conf = cv2.resize(conf, (bgr_q.shape[1], bgr_q.shape[0]), interpolation=cv2.INTER_LINEAR)
+                return np.clip(conf, 0.0, 1.0)
+
+        # Deterministic offline fallback: HSV warm/crimson outfit + motion energy
+        hsv = cv2.cvtColor(bgr_q, cv2.COLOR_BGR2HSV)
+        h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+        crimson = (((h <= 18) | (h >= 158)) & (s >= 45) & (v >= 28)).astype(np.uint8) * 255
+        if self._prev_gray is not None:
+            diff = cv2.absdiff(gray_q, self._prev_gray)
+            mot = (diff >= 18).astype(np.uint8) * 255
+            raw = cv2.bitwise_or(crimson, mot)
+        else:
+            raw = crimson
+        raw = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, self._morph_k)
+        raw = cv2.morphologyEx(raw, cv2.MORPH_OPEN, self._morph_k)
+        return raw.astype(np.float32) / 255.0
+
+    def segment_frame(self, bgr_q: np.ndarray) -> tuple[np.ndarray, tuple[float, float, float, float]]:
+        """Return `(mask_u8_360x640, (cx_norm, cy_norm, y_top_norm, y_bot_norm))`."""
+        if bgr_q.shape[1] != self.work_w or bgr_q.shape[0] != self.work_h:
+            bgr_q = cv2.resize(bgr_q, (self.work_w, self.work_h), interpolation=cv2.INTER_AREA)
+        gray_q = cv2.cvtColor(bgr_q, cv2.COLOR_BGR2GRAY)
+        raw_conf = self._raw_confidence_mask(bgr_q, gray_q)
+        motion = cv2.absdiff(gray_q, self._prev_gray).astype(np.float32) if self._prev_gray is not None else np.zeros_like(gray_q, dtype=np.float32)
+        mask_u8, bbox = self._isolate_main_dancer_mask(bgr_q, raw_conf, motion)
+        self._prev_gray = gray_q
+        self._prev_cx = bbox[0]
+        return mask_u8, bbox
+
+    def _isolate_main_dancer_mask(
+        self,
+        bgr_q: np.ndarray,
+        raw_conf: np.ndarray,
+        motion: np.ndarray,
+    ) -> tuple[np.ndarray, tuple[float, float, float, float]]:
+        H, W = raw_conf.shape[:2]
+        hsv = cv2.cvtColor(bgr_q, cv2.COLOR_BGR2HSV)
+        h_ch, s_ch, v_ch = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+        crimson_map = (((h_ch <= 16) | (h_ch >= 160)) & (s_ch >= 55) & (v_ch >= 32))
+        # Intersect crimson with person confidence so red wall art / lasers never steal the anchor
+        crimson_person = crimson_map & (raw_conf > 0.28)
+        crimson_person[int(0.80 * H):, :] = False
+
+        nl_c, _, stats_c, _ = cv2.connectedComponentsWithStats(crimson_person.astype(np.uint8), connectivity=8)
+        best_c_area = 0
+        crim_cx: float | None = None
+        crim_box: tuple[int, int, int, int] | None = None
+        for i in range(1, nl_c):
+            area = int(stats_c[i, cv2.CC_STAT_AREA])
+            if area >= 250 and area > best_c_area:
+                best_c_area = area
+                x0 = int(stats_c[i, cv2.CC_STAT_LEFT])
+                y0 = int(stats_c[i, cv2.CC_STAT_TOP])
+                bw = int(stats_c[i, cv2.CC_STAT_WIDTH])
+                bh = int(stats_c[i, cv2.CC_STAT_HEIGHT])
+                crim_cx = (x0 + 0.5 * bw) / float(W)
+                crim_box = (x0, y0, bw, bh)
+
+        if crim_cx is not None:
+            anchor_cx = (0.72 * crim_cx + 0.28 * self._prev_cx) if self._prev_cx is not None else crim_cx
+        else:
+            anchor_cx = self._prev_cx if self._prev_cx is not None else 0.50
+
+        # Suppress static seated bystanders outside dancer's horizontal corridor; allow active moving limbs
+        x_norm = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+        corridor = np.clip(1.0 - (np.abs(x_norm - anchor_cx) - 0.22) / 0.10, 0.0, 1.0)
+        active_limb = (motion >= 14.0).astype(np.float32)
+        eff_conf = raw_conf * np.maximum(corridor, active_limb)
+
+        binary = (eff_conf > 0.30).astype(np.uint8)
+        num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
+
+        target_cx = anchor_cx
+        best_idx = -1
+        best_score = -1.0
+        for i in range(1, num_labels):
+            area = int(stats[i, cv2.CC_STAT_AREA])
+            if area < 1000:
+                continue
+            x0 = int(stats[i, cv2.CC_STAT_LEFT])
+            bw = int(stats[i, cv2.CC_STAT_WIDTH])
+            cx_n = (x0 + 0.5 * bw) / float(W)
+            comp = labels == i
+            crimson_ratio = float(np.mean(crimson_map[comp]))
+            mot_mean = float(np.mean(motion[comp]))
+            aff = math.exp(-3.5 * ((cx_n - target_cx) ** 2))
+            score = (area ** 0.72) * aff * (1.0 + 3.5 * crimson_ratio + 0.08 * min(20.0, mot_mean))
+            if score > best_score:
+                best_score = score
+                best_idx = i
+
+        if best_idx < 0:
+            mask_f = np.clip(eff_conf, 0.0, 1.0)
+            return (mask_f * 255.0).astype(np.uint8), (target_cx, 0.50, 0.12, 0.92)
+
+        win_mask = (labels == best_idx).astype(np.uint8)
+        wx0 = int(stats[best_idx, cv2.CC_STAT_LEFT])
+        wy0 = int(stats[best_idx, cv2.CC_STAT_TOP])
+        wx1 = wx0 + int(stats[best_idx, cv2.CC_STAT_WIDTH])
+        wy1 = wy0 + int(stats[best_idx, cv2.CC_STAT_HEIGHT])
+        pad_x = int(0.10 * W)
+        pad_y = int(0.16 * H)
+        for i in range(1, num_labels):
+            if i == best_idx:
+                continue
+            area = int(stats[i, cv2.CC_STAT_AREA])
+            if area < 180:
+                continue
+            bx0 = int(stats[i, cv2.CC_STAT_LEFT])
+            by0 = int(stats[i, cv2.CC_STAT_TOP])
+            bx1 = bx0 + int(stats[i, cv2.CC_STAT_WIDTH])
+            by1 = by0 + int(stats[i, cv2.CC_STAT_HEIGHT])
+            if bx1 >= wx0 - pad_x and bx0 <= wx1 + pad_x and by1 >= wy0 - pad_y and by0 <= wy1 + pad_y:
+                comp = labels == i
+                if float(np.mean(eff_conf[comp])) >= 0.48:
+                    win_mask[comp] = 1
+
+        # Close and flood-fill external contours so hoodie back prints stay 100% opaque
+        closed = cv2.morphologyEx(win_mask, cv2.MORPH_CLOSE, self._dilate_k)
+        filled = np.zeros_like(closed)
+        contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if contours:
+            cv2.drawContours(filled, contours, -1, 1, thickness=cv2.FILLED)
+        else:
+            filled = closed
+
+        # Back-spin dark-hair crown recovery above crimson hoodie collar when selfie model misses back of head
+        ys_f, _ = np.where(filled > 0)
+        y_top_px = int(ys_f.min()) if len(ys_f) else 0
+        if crim_box is not None and 0.23 * H <= y_top_px <= 0.44 * H:
+            cx0, _, cbw, _ = crim_box
+            top_band = filled[y_top_px:min(H, y_top_px + 32), :]
+            _, txs = np.where(top_band > 0)
+            neck_x = int(np.mean(txs)) if len(txs) else int(cx0 + cbw * 0.5)
+            rx = int(max(24, min(46, cbw * 0.30)))
+            ry = int(max(34, min(62, rx * 1.32)))
+            head_cy = max(ry + 4, y_top_px - int(ry * 0.55))
+            head_el = np.zeros_like(filled)
+            cv2.ellipse(head_el, (neck_x, head_cy), (rx, ry), 0, 0, 360, 1, -1)
+            hair_like = ((v_ch < 92) | (raw_conf > 0.05) | (motion >= 6.0)).astype(np.uint8)
+            head_add = cv2.morphologyEx(head_el & hair_like, cv2.MORPH_CLOSE, self._dilate_k)
+            filled = np.maximum(filled, head_add)
+
+        core_solid = cv2.erode(filled, self._core_erode_k)
+        dil = cv2.dilate(filled, self._dilate_k).astype(np.float32)
+        soft = np.maximum(np.clip(eff_conf * dil, 0.0, 1.0), core_solid.astype(np.float32) * 0.94)
+        soft = cv2.GaussianBlur(soft, (7, 7), 1.5)
+        mask_u8 = np.clip(soft * 255.0 + 0.5, 0, 255).astype(np.uint8)
+
+        ys, xs = np.where(filled > 0)
+        if len(xs) > 0:
+            cx_n = float(np.mean(xs)) / float(W)
+            cy_n = float(np.mean(ys)) / float(H)
+            y_top_n = float(np.min(ys)) / float(H)
+            y_bot_n = float(np.max(ys)) / float(H)
+        else:
+            cx_n, cy_n, y_top_n, y_bot_n = target_cx, 0.50, 0.12, 0.92
+        return mask_u8, (cx_n, cy_n, y_top_n, y_bot_n)
+
+
+def smooth_trajectory(tracks: list[tuple[float, float, float, float]]) -> np.ndarray:
+    """Smooth `(cx, cy, y_top, y_bot)` normalized dancer bounding trajectory via Savitzky-Golay."""
+    arr = np.array(tracks, dtype=np.float32)
+    n = len(arr)
+    if n < 7:
+        return arr
+    win = min(31, n if n % 2 == 1 else n - 1)
+    if win >= 5:
+        for col in range(arr.shape[1]):
+            arr[:, col] = savgol_filter(arr[:, col], window_length=win, polyorder=2)
+    return np.clip(arr, 0.02, 0.98)
+
+
+def _compute_spotlight_gain(w: int, h: int, cx_n: float, cy_n: float, amount: float) -> np.ndarray:
+    """Return `(h, w, 1)` float32 radial spotlight gain map centered on `(cx_n, cy_n)`."""
+    if amount <= 0.01:
+        return np.ones((h, w, 1), dtype=np.float32)
+    key = (int(w), int(h))
+    grid = _SPOT_GRID_CACHE.get(key)
+    if grid is None:
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        grid = (xx / max(1.0, float(w)), yy / max(1.0, float(h)))
+        _SPOT_GRID_CACHE[key] = grid
+    xx_n, yy_n = grid
+    dx = (xx_n - cx_n) / 0.42
+    dy = (yy_n - cy_n) / 0.52
+    d2 = dx * dx + dy * dy
+    spot = np.exp(-1.15 * d2)
+    # Lift subject neighborhood slightly (+14%), dim outer KTV room walls (-38% * amount)
+    gain = (1.0 - 0.38 * amount) + (0.52 * amount) * spot
+    return np.clip(gain, 0.35, 1.18)[:, :, None]
+
+
+def _draw_shockwave_and_sparks(
+    glow_q: np.ndarray,
+    cx_n: float,
+    cy_n: float,
+    spark_bgr: tuple[int, int, int],
+    beat_pulse: float,
+    drop_pulse: float,
+    time_sec: float,
+) -> None:
+    """Draw expanding beat shockwave rings & rising bokeh sparks on quarter-res glow buffer."""
+    gh, gw = glow_q.shape[:2]
+    cx = int(cx_n * gw)
+    cy = int(cy_n * gh)
+    if drop_pulse > 0.08:
+        prog = 1.0 - drop_pulse
+        radius = int(gw * (0.14 + 0.58 * prog))
+        thickness = max(2, int(round(2 + 8 * drop_pulse)))
+        col = tuple(int(c * min(1.0, drop_pulse * 1.15)) for c in spark_bgr)
+        cv2.circle(glow_q, (cx, cy), radius, col, thickness, cv2.LINE_AA)
+        cv2.circle(glow_q, (cx, cy), max(8, radius - 14), tuple(int(c * 0.45) for c in col), max(1, thickness // 2), cv2.LINE_AA)
+
+    # 18 deterministic rising neon sparks drifting around the dancer perimeter
+    n_sparks = 18
+    intensity = 0.38 + 0.62 * max(beat_pulse, drop_pulse)
+    for k in range(n_sparks):
+        seed = (k * 2654435761) & 0xFFFFFFFF
+        px_base = ((seed & 0xFF) / 255.0) * 0.88 + 0.06
+        speed_y = 0.09 + ((seed >> 8) & 0xFF) / 255.0 * 0.14
+        phase = ((seed >> 16) & 0xFF) / 255.0
+        py_n = 1.05 - ((time_sec * speed_y + phase) % 1.15)
+        sway = 0.035 * math.sin(time_sec * 1.8 + k * 1.3)
+        sx = int((px_base + sway) * gw)
+        sy = int(py_n * gh)
+        if 0 <= sx < gw and 0 <= sy < gh:
+            rad = max(1, int(round(1.5 + (k % 3) * 0.8 + 1.4 * beat_pulse)))
+            col = tuple(int(c * intensity * (0.55 + 0.45 * ((k % 4) / 3.0))) for c in spark_bgr)
+            cv2.circle(glow_q, (sx, sy), rad, col, -1, cv2.LINE_AA)
+
+
+def _blend_premul_rgba(canvas_bgr: np.ndarray, rgb_bgr: np.ndarray, alpha_u8: np.ndarray) -> np.ndarray:
+    """Fast integer premultiplied-RGB + 8-bit alpha composite over opaque BGR canvas."""
+    if not np.any(alpha_u8):
+        return canvas_bgr
+    a_u16 = alpha_u8[:, :, None].astype(np.uint16)
+    inv_a = 255 - a_u16
+    base = (canvas_bgr.astype(np.uint16) * inv_a) >> 8
+    return np.clip(base + rgb_bgr.astype(np.uint16), 0, 255).astype(np.uint8)
+
+
+def composite_subject_focus_frame(
+    frame_bgr: np.ndarray,
+    mask_u8: np.ndarray,
+    cx_norm: float = 0.50,
+    cy_norm: float = 0.50,
+    y_top_norm: float = 0.10,
+    y_bot_norm: float = 0.94,
+    preset_id: str = "idol-neon-focus",
+    cfg: dict[str, Any] | None = None,
+    beat_pulse: float = 0.0,
+    drop_pulse: float = 0.0,
+    time_sec: float = 0.0,
+    midground_bgr_premul: np.ndarray | None = None,
+    midground_alpha_u8: np.ndarray | None = None,
+    ghost_history: deque[tuple[np.ndarray, np.ndarray]] | None = None,
+    transition_whip: float = 0.0,
+    preserve_exact_fg_core: bool = False,
+) -> np.ndarray:
+    """Composite the 3-layer 2.5D Depth Sandwich guaranteeing 0% occlusion inside `mask >= 210`.
+
+    Layer 0: Auto-reframed bokeh background + dynamic tracking spotlight.
+    Layer 1: Ghost trail clones + beat shockwave/sparks + behind-subject JIZURA RGBA + dual-tone neon saber aura.
+    Layer 2: Razor-sharp foreground dancer cutout (`mask >= 210` forced strictly opaque `255`).
+    """
+    H, W = frame_bgr.shape[:2]
+    dcfg = normalize_dance_fx(cfg)
+    style = DANCE_PRESET_STYLES.get(preset_id or dcfg["danceFxPreset"], DANCE_PRESET_STYLES["idol-neon-focus"])
+    bp = max(0.0, min(1.0, float(beat_pulse)))
+    dp = max(0.0, min(1.0, float(drop_pulse)))
+    whip = max(0.0, min(1.0, float(transition_whip)))
+
+    # Normalize mask to quarter working size & full size
+    qw, qh = max(90, W // 4), max(160, H // 4)
+    if mask_u8.shape[:2] != (H, W):
+        mask_full = cv2.resize(mask_u8, (W, H), interpolation=cv2.INTER_LINEAR)
+    else:
+        mask_full = mask_u8
+    mask_q = cv2.resize(mask_full, (qw, qh), interpolation=cv2.INTER_AREA)
+
+    # Auto-reframe gimbal + beat zoom (disabled when preserve_exact_fg_core=True for deterministic pixel invariance tests)
+    src_bgr = frame_bgr
+    eff_cx, eff_cy = float(cx_norm), float(cy_norm)
+    if not preserve_exact_fg_core and (dcfg["autoTrackCam"] or bp > 0.01 or whip > 0.01):
+        z = 1.0 + (0.032 if dcfg["autoTrackCam"] else 0.0) + 0.042 * bp + 0.13 * whip
+        if z > 1.005:
+            half_span = 0.5 / z
+            target_x = 0.5 + 0.52 * (eff_cx - 0.5)
+            target_x = max(half_span, min(1.0 - half_span, target_x))
+            # Keep vertical framing protective of both head & feet
+            target_y = 0.5 + 0.15 * (0.5 * (y_top_norm + y_bot_norm) - 0.5)
+            target_y = max(half_span, min(1.0 - half_span, target_y))
+            tx = W * 0.5 - target_x * W * z
+            ty = H * 0.5 - target_y * H * z
+            M = np.array([[z, 0.0, tx], [0.0, z, ty]], dtype=np.float32)
+            src_bgr = cv2.warpAffine(frame_bgr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            mask_full = cv2.warpAffine(mask_full, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            mask_q = cv2.resize(mask_full, (qw, qh), interpolation=cv2.INTER_AREA)
+            eff_cx = max(0.08, min(0.92, (eff_cx * W * z + tx) / float(W)))
+            eff_cy = max(0.12, min(0.88, (eff_cy * H * z + ty) / float(H)))
+
+    # === LAYER 0: Background Bokeh + Tracking Spotlight ===
+    bg_q = cv2.resize(src_bgr, (qw, qh), interpolation=cv2.INTER_AREA)
+    bg_lut = _build_color_lut(style.bg_brightness, style.bg_gamma)
+    bg_q = _apply_sat_and_lut(bg_q, bg_lut, style.bg_sat)
+    bokeh_amt = float(dcfg["bgBokeh"])
+    if bokeh_amt > 0.02:
+        k = max(3, int(round(3 + 18 * bokeh_amt)) | 1)
+        bg_q = cv2.GaussianBlur(bg_q, (k, k), 0)
+    spot_gain = _compute_spotlight_gain(qw, qh, eff_cx, eff_cy, float(dcfg["subjectSpotlight"]))
+    bg_q = np.clip(bg_q.astype(np.float32) * spot_gain, 0, 255).astype(np.uint8)
+
+    # === LAYER 1 (quarter-res sub-effects behind dancer): Ghost Trail + Shockwave/Sparks + Neon Rim Aura ===
+    fg_q = cv2.resize(src_bgr, (qw, qh), interpolation=cv2.INTER_AREA)
+    layer1_q = np.zeros_like(bg_q, dtype=np.float32)
+
+    ghost_strength = float(dcfg["ghostTrail"]) * style.ghost_mult
+    if ghost_strength > 0.02 and ghost_history is not None:
+        offsets = [(-3, style.ghost_a_bgr, 0.50), (-6, style.ghost_b_bgr, 0.34)]
+        hist_len = len(ghost_history)
+        for lag, tint_bgr, mult in offsets:
+            idx = hist_len + lag
+            if 0 <= idx < hist_len:
+                g_bgr, g_mask = ghost_history[idx]
+                gm_f = (g_mask.astype(np.float32) / 255.0)[:, :, None]
+                tint = np.array(tint_bgr, dtype=np.float32)[None, None, :] / 255.0
+                shift_px = int(round((1 if lag == -3 else -1) * (5 + 8 * bp)))
+                if shift_px != 0:
+                    M_g = np.array([[1.0, 0.0, float(shift_px)], [0.0, 1.0, 0.0]], dtype=np.float32)
+                    g_bgr = cv2.warpAffine(g_bgr, M_g, (qw, qh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+                    gm_f = cv2.warpAffine(gm_f[:, :, 0], M_g, (qw, qh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)[:, :, None]
+                echo = (g_bgr.astype(np.float32) * (0.45 + 0.55 * tint)) * gm_f * (ghost_strength * mult)
+                layer1_q += echo
+        ghost_history.append((fg_q.copy(), mask_q.copy()))
+    elif ghost_history is not None:
+        ghost_history.append((fg_q.copy(), mask_q.copy()))
+
+    glow_buf = np.zeros_like(bg_q)
+    _draw_shockwave_and_sparks(glow_buf, eff_cx, eff_cy, style.spark_bgr, bp, dp, time_sec)
+    if np.any(glow_buf):
+        glow_blur = cv2.GaussianBlur(glow_buf, (9, 9), 0)
+        layer1_q += glow_blur.astype(np.float32) * 0.90 + glow_buf.astype(np.float32) * 0.65
+
+    aura_strength = float(dcfg["neonAura"]) * style.aura_mult
+    if aura_strength > 0.02:
+        rad = max(3, int(round(5 + 6 * bp + 4 * dp)))
+        k_el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (rad * 2 + 1, rad * 2 + 1))
+        outer = cv2.dilate(mask_q, k_el)
+        rim = cv2.subtract(outer, mask_q)
+        rim_soft = cv2.GaussianBlur(rim, (13, 13), 0).astype(np.float32) / 255.0
+        # Animated vertical dual-tone saber gradient
+        grad_t = np.linspace(0.0, 1.0, qh, dtype=np.float32)[:, None]
+        grad_t = 0.5 + 0.5 * np.sin((grad_t * 2.0 + time_sec * 0.65) * math.pi)
+        top_c = np.array(style.aura_top_bgr, dtype=np.float32)
+        bot_c = np.array(style.aura_bot_bgr, dtype=np.float32)
+        grad_bgr = (top_c[None, None, :] * (1.0 - grad_t[:, :, None]) + bot_c[None, None, :] * grad_t[:, :, None])
+        layer1_q += grad_bgr * (rim_soft[:, :, None] * (aura_strength * (1.05 + 0.55 * bp)))
+
+    bg_plus_l1_q = np.clip(bg_q.astype(np.float32) + layer1_q, 0, 255).astype(np.uint8)
+
+    # Layer 1c: Behind-subject JIZURA kinetic typography (blended at native overlay resolution BEFORE upscale & Layer 2!)
+    has_mid_text = midground_bgr_premul is not None and midground_alpha_u8 is not None
+    if has_mid_text and dcfg["textBehindSubject"]:
+        mid_rgb = midground_bgr_premul
+        mid_a = midground_alpha_u8
+        mh, mw = mid_rgb.shape[:2]
+        if mid_a.shape[:2] != (mh, mw):
+            mid_a = cv2.resize(mid_a, (mw, mh), interpolation=cv2.INTER_LINEAR)
+        # Defense-in-depth: never let accidental full-screen opaque plates hide the dance video
+        if float((mid_a > 120).mean()) > 0.52:
+            mid_a = ((mid_a.astype(np.uint16) * 56) >> 8).astype(np.uint8)
+            mid_rgb = ((mid_rgb.astype(np.uint16) * 56) >> 8).astype(np.uint8)
+        canvas_mid = cv2.resize(bg_plus_l1_q, (mw, mh), interpolation=cv2.INTER_LINEAR)
+        canvas_mid = _blend_premul_rgba(canvas_mid, mid_rgb, mid_a)
+        canvas_bgr = canvas_mid if (mh, mw) == (H, W) else cv2.resize(canvas_mid, (W, H), interpolation=cv2.INTER_LINEAR)
+    else:
+        canvas_bgr = cv2.resize(bg_plus_l1_q, (W, H), interpolation=cv2.INTER_LINEAR)
+
+    # === LAYER 2: Razor-Sharp Foreground Dancer Cutout (STRICT 0% OCCLUSION CORE) ===
+    if preserve_exact_fg_core:
+        fg_sharp = src_bgr
+    else:
+        fg_lut = _build_color_lut(style.fg_brightness, style.fg_gamma)
+        fg_sharp = _apply_sat_and_lut(src_bgr, fg_lut, style.fg_sat)
+
+    # Map mask >= 210 strictly to 1.000 opaque and <= 25 to 0.0, smooth feather in between
+    w1 = cv2.LUT(mask_full, _ALPHA_W1_LUT)
+    w2 = cv2.LUT(mask_full, _ALPHA_W2_LUT)
+    out = cv2.blendLinear(fg_sharp, canvas_bgr, w1, w2)
+
+    if has_mid_text and not dcfg["textBehindSubject"]:
+        mid_rgb = midground_bgr_premul
+        mid_a = midground_alpha_u8
+        if mid_rgb.shape[:2] != (H, W):
+            mid_rgb = cv2.resize(mid_rgb, (W, H), interpolation=cv2.INTER_LINEAR)
+        if mid_a.shape[:2] != (H, W):
+            mid_a = cv2.resize(mid_a, (W, H), interpolation=cv2.INTER_LINEAR)
+        out = _blend_premul_rgba(out, mid_rgb, mid_a)
+
+    # Brief Beat-Whip transition flash + RGB split right at clip seams
+    if whip > 0.05 and not preserve_exact_fg_core:
+        shift = max(1, int(round(14 * whip * style.rgb_whip_scale)))
+        whipped = out.copy()
+        whipped[:, shift:, 2] = out[:, :-shift, 2]
+        whipped[:, :-shift, 0] = out[:, shift:, 0]
+        flash = int(round(75 * whip))
+        out = np.clip(whipped.astype(np.int16) + flash, 0, 255).astype(np.uint8)
+
+    return out
+
+
+def _probe_video_meta(video_path: Path) -> tuple[int, int, float, float]:
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,avg_frame_rate,r_frame_rate,duration:stream_side_data=rotation",
+            "-of", "json", str(video_path),
+        ],
+        text=True,
+    )
+    import json
+
+    info = json.loads(out)
+    st = info["streams"][0]
+    w, h = int(st["width"]), int(st["height"])
+    rot = 0.0
+    for sd in st.get("side_data_list") or []:
+        if "rotation" in sd:
+            rot = float(sd["rotation"])
+    if abs(rot) in (90.0, 270.0):
+        w, h = h, w
+    fr = st.get("avg_frame_rate") or st.get("r_frame_rate") or "30/1"
+    if "/" in fr:
+        n, d = fr.split("/", 1)
+        fps = float(n) / max(1.0, float(d))
+    else:
+        fps = float(fr)
+    dur = float(st.get("duration") or 0.0)
+    if dur <= 0.0:
+        fmt_out = subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(video_path)],
+            text=True,
+        ).strip()
+        dur = float(fmt_out or 0.0)
+    return w, h, fps, dur
+
+
+def _decode_clip_frames_pipe(video_path: Path, start_sec: float, dur_sec: float, width: int, height: int, fps: float) -> subprocess.Popen[bytes]:
+    vf = f"fps={fps:.4f},scale={width}:{height}:force_original_aspect_ratio=increase:flags=bicubic,crop={width}:{height},format=bgr24"
+    return subprocess.Popen(
+        [
+            "ffmpeg", "-v", "error",
+            "-ss", f"{start_sec:.3f}", "-t", f"{dur_sec:.3f}",
+            "-i", str(video_path),
+            "-vf", vf,
+            "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
+        ],
+        stdout=subprocess.PIPE,
+    )
+
+
+def _compute_pulse(t_sec: float, beats_sec: np.ndarray, drops_sec: np.ndarray) -> tuple[float, float]:
+    bp = 0.0
+    if len(beats_sec):
+        idx = int(np.searchsorted(beats_sec, t_sec))
+        d = 10.0
+        if idx > 0:
+            d = min(d, abs(t_sec - float(beats_sec[idx - 1])))
+        if idx < len(beats_sec):
+            d = min(d, abs(float(beats_sec[idx]) - t_sec))
+        bp = math.exp(-7.5 * d)
+    dp = 0.0
+    if len(drops_sec):
+        idx = int(np.searchsorted(drops_sec, t_sec))
+        for k in (idx - 1, idx):
+            if 0 <= k < len(drops_sec):
+                dt = t_sec - float(drops_sec[k])
+                if -0.04 <= dt <= 0.65:
+                    dp = max(dp, math.exp(-5.0 * max(0.0, dt)))
+    return min(1.0, bp), min(1.0, dp)
+
+
+def _read_exact(stream: Any, n_bytes: int) -> bytes | None:
+    buf = bytearray()
+    while len(buf) < n_bytes:
+        chunk = stream.read(n_bytes - len(buf))
+        if not chunk:
+            return None
+        buf.extend(chunk)
+    return bytes(buf)
+
+
+def render_dance_subject_focus_video(
+    source_video: Path,
+    audio_wav: Path,
+    output_mp4: Path,
+    width: int = 1080,
+    height: int = 1920,
+    fps: int = 60,
+    cfg: dict[str, Any] | None = None,
+    beats: dict[str, Any] | None = None,
+    segments: list[tuple[float, float]] | None = None,
+    velocity_windows: list[dict[str, float]] | None = None,
+    midground_overlay_mp4: Path | None = None,
+    audio_polish: str = "studio-loudness",
+    progress_cb: Callable[[int, str], None] | None = None,
+    ffmpeg_bin: str = "ffmpeg",
+    crf: int = 22,
+) -> dict[str, Any]:
+    """Render a full 2.5D AI Subject-Focus dance video with DIS optical-flow 60fps slow-motion."""
+    from .video_fx import build_audio_polish_filter
+
+    source_video = Path(source_video)
+    audio_wav = Path(audio_wav)
+    output_mp4 = Path(output_mp4)
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    dcfg = normalize_dance_fx(cfg)
+
+    _, _, src_fps_raw, src_dur = _probe_video_meta(source_video)
+    decode_fps = max(24.0, min(60.0, round(src_fps_raw, 2) if src_fps_raw > 10 else 30.0))
+
+    aud_dur_str = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(audio_wav)],
+        text=True,
+    ).strip() if audio_wav.is_file() else ""
+    target_total_dur = float(aud_dur_str) if aud_dur_str else 0.0
+
+    # Resolve clip segments
+    if segments:
+        segs = [(max(0.0, float(a)), min(src_dur, float(b))) for a, b in segments if float(b) - float(a) > 0.5]
+    elif dcfg["danceCutMode"] == "full" or src_dur < 65.0:
+        segs = [(0.0, max(0.5, src_dur))]
+    else:
+        segs = [(max(0.0, a), min(src_dur, b)) for a, b in DEFAULT_DANCE_SEGMENTS if b <= src_dur + 0.5 and b - a > 1.0]
+        if not segs:
+            segs = [(0.0, max(0.5, src_dur))]
+
+    total_src_len = sum(b - a for a, b in segs)
+    if target_total_dur <= 0.2:
+        target_total_dur = total_src_len
+
+    # Velocity windows
+    vel_enabled = dcfg["slowMoMode"] == "optical-flow-60fps"
+    raw_wins = velocity_windows if velocity_windows is not None else (DEFAULT_VELOCITY_WINDOWS if dcfg["danceCutMode"] == "highlight" and src_dur > 100.0 else [])
+    vel_spec = VelocityRampSpec(
+        windows=[
+            VelocityRampWindow(
+                center_sec=float(w.get("center_sec", 0.0)),
+                half_width_sec=float(w.get("half_width_sec", 0.78)),
+                min_speed=float(w.get("min_speed", 0.45)),
+                pre_boost=float(w.get("pre_boost", 1.16)),
+            )
+            for w in raw_wins
+        ],
+        enabled=vel_enabled,
+    )
+
+    # Beat arrays
+    b_dict = beats or {}
+    beats_sec = np.array([float(x) / 1000.0 for x in (b_dict.get("beatsMs") or [])], dtype=np.float64)
+    drops_sec = np.array([float(x) / 1000.0 for x in (b_dict.get("dropMs") or [])], dtype=np.float64)
+
+    # Pre-build frame timelines per segment so total duration matches `audio_wav` accurately
+    seg_timelines: list[tuple[float, float, np.ndarray, np.ndarray]] = []
+    # Compute natural durations first so each clip absorbs slow-mo fairly
+    nat_durs = []
+    for a, b in segs:
+        t_nat, _ = vel_spec.build_timeline(a, b, out_fps=fps, target_out_duration=None)
+        nat_durs.append(len(t_nat) / float(fps))
+    nat_sum = max(0.1, sum(nat_durs))
+
+    total_out_frames = 0
+    for idx_s, (a, b) in enumerate(segs):
+        t_dur = target_total_dur * (nat_durs[idx_s] / nat_sum)
+        src_ts, inst_vs = vel_spec.build_timeline(a, b, out_fps=fps, target_out_duration=t_dur)
+        seg_timelines.append((a, b, src_ts, inst_vs))
+        total_out_frames += len(src_ts)
+
+    # Pass A: Fast 360x640 segmentation + trajectory smoothing across all clips
+    work_w, work_h = 360, 640
+    seg_masks: list[list[np.ndarray]] = []
+    seg_tracks: list[np.ndarray] = []
+    q_frame_bytes = work_w * work_h * 3
+
+    with SubjectSegmenterTracker(work_w=work_w, work_h=work_h) as tracker:
+        for idx_s, (a, b, _, _) in enumerate(seg_timelines):
+            if progress_cb:
+                progress_cb(int(5 + 22 * (idx_s / max(1, len(seg_timelines)))), f"Đang tách nhân vật AI đoạn {idx_s + 1}/{len(seg_timelines)}…")
+            logger.info("[DanceFX] Pass A segmenting clip %d/%d (%.2fs -> %.2fs @ %.2ffps)", idx_s + 1, len(seg_timelines), a, b, decode_fps)
+            proc_q = _decode_clip_frames_pipe(source_video, a, b - a, work_w, work_h, decode_fps)
+            masks_clip: list[np.ndarray] = []
+            tracks_clip: list[tuple[float, float, float, float]] = []
+            assert proc_q.stdout is not None
+            while True:
+                raw = _read_exact(proc_q.stdout, q_frame_bytes)
+                if raw is None:
+                    break
+                bgr_q = np.frombuffer(raw, dtype=np.uint8).reshape((work_h, work_w, 3))
+                m_u8, bbox = tracker.segment_frame(bgr_q)
+                masks_clip.append(m_u8)
+                tracks_clip.append(bbox)
+            proc_q.wait()
+            seg_masks.append(masks_clip)
+            seg_tracks.append(smooth_trajectory(tracks_clip))
+
+    # Optional midground JIZURA side-by-side overlay decoder
+    ov_proc: subprocess.Popen[bytes] | None = None
+    ov_w = ov_h = 0
+    if midground_overlay_mp4 is not None and Path(midground_overlay_mp4).is_file():
+        ow_raw, oh_raw, _, _ = _probe_video_meta(Path(midground_overlay_mp4))
+        ov_w = ow_raw // 2
+        ov_h = oh_raw
+        ov_proc = subprocess.Popen(
+            [
+                ffmpeg_bin, "-v", "error", "-i", str(midground_overlay_mp4),
+                "-f", "rawvideo", "-pix_fmt", "bgr24", "-",
+            ],
+            stdout=subprocess.PIPE,
+        )
+        logger.info("[DanceFX] Streaming behind-subject JIZURA overlay (%dx%d side-by-side)", ow_raw, oh_raw)
+
+    # Start final FFmpeg libx264 + AAC encoder
+    af_polish = build_audio_polish_filter(audio_polish)
+    fade_out_st = max(0.0, target_total_dur - 1.25)
+    af_chain = (f"{af_polish}," if af_polish else "") + f"afade=t=in:st=0:d=0.22,afade=t=out:st={fade_out_st:.3f}:d=1.25"
+    enc_cmd = [
+        ffmpeg_bin, "-y", "-v", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24", "-s:v", f"{width}x{height}", "-r", str(fps), "-i", "-",
+    ]
+    if audio_wav.is_file():
+        enc_cmd += ["-i", str(audio_wav), "-af", af_chain, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2"]
+    else:
+        enc_cmd += ["-an"]
+    enc_cmd += [
+        "-map_metadata", "-1",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", str(int(crf)),
+        "-maxrate", "4600k", "-bufsize", "9200k",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-shortest",
+        str(output_mp4),
+    ]
+    enc_proc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE)
+    assert enc_proc.stdin is not None
+
+    interpolator = OpticalFlowFrameInterpolator(width=width, height=height, flow_w=work_w, flow_h=work_h)
+    ghost_hist: deque[tuple[np.ndarray, np.ndarray]] = deque(maxlen=10)
+    full_frame_bytes = width * height * 3
+    ov_frame_bytes = (ov_w * 2) * ov_h * 3 if ov_proc is not None else 0
+    out_frame_idx = 0
+
+    try:
+        for idx_s, (a, b, src_ts, inst_vs) in enumerate(seg_timelines):
+            masks_clip = seg_masks[idx_s]
+            tracks_clip = seg_tracks[idx_s]
+            n_src = len(masks_clip)
+            if n_src == 0:
+                continue
+            logger.info(
+                "[DanceFX] Pass B compositing clip %d/%d (%d src -> %d out @ %dfps)",
+                idx_s + 1, len(seg_timelines), n_src, len(src_ts), fps,
+            )
+            dec_proc = _decode_clip_frames_pipe(source_video, a, b - a, width, height, decode_fps)
+            assert dec_proc.stdout is not None
+
+            # Streaming reader keeping only (cur_idx, cur_bgr, cur_gray_q) and (next_idx, next_bgr, next_gray_q)
+            loaded_idx = -1
+            buf_frames: dict[int, np.ndarray] = {}
+            buf_gray: dict[int, np.ndarray] = {}
+
+            def _fetch_src(target_i: int) -> tuple[int, np.ndarray]:
+                nonlocal loaded_idx
+                target_i = max(0, min(n_src - 1, target_i))
+                while loaded_idx < target_i:
+                    raw = _read_exact(dec_proc.stdout, full_frame_bytes)
+                    if raw is None:
+                        break
+                    loaded_idx += 1
+                    f_bgr = np.frombuffer(raw, dtype=np.uint8).reshape((height, width, 3)).copy()
+                    buf_frames[loaded_idx] = f_bgr
+                    # Evict old frames beyond window
+                    for old_k in [k for k in buf_frames if k < loaded_idx - 2]:
+                        del buf_frames[old_k]
+                    for old_k in [k for k in buf_gray if k < loaded_idx - 2]:
+                        del buf_gray[old_k]
+                if target_i in buf_frames:
+                    return target_i, buf_frames[target_i]
+                last_k = max(buf_frames.keys())
+                return last_k, buf_frames[last_k]
+
+            def _fetch_gray(frame_i: int, f_bgr: np.ndarray) -> np.ndarray:
+                g_q = buf_gray.get(frame_i)
+                if g_q is None:
+                    g_q = cv2.cvtColor(cv2.resize(f_bgr, (work_w, work_h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+                    buf_gray[frame_i] = g_q
+                return g_q
+
+            last_pct = -10
+            seg_out_len = len(src_ts)
+            for local_i in range(seg_out_len):
+                src_t = float(src_ts[local_i])
+                inst_v = float(inst_vs[local_i])
+                pos = (src_t - a) * decode_fps
+                i0 = max(0, min(n_src - 1, int(math.floor(pos))))
+                i1 = max(0, min(n_src - 1, i0 + 1))
+                alpha = max(0.0, min(1.0, pos - i0))
+
+                k0, f0_bgr = _fetch_src(i0)
+                k1, f1_bgr = _fetch_src(i1) if i1 != i0 else (k0, f0_bgr)
+                m0_q = masks_clip[i0]
+                m1_q = masks_clip[i1]
+                use_flow = vel_enabled and (inst_v < 0.88)
+                g0_q = _fetch_gray(k0, f0_bgr) if use_flow else None
+                g1_q = _fetch_gray(k1, f1_bgr) if use_flow else None
+
+                frame_bgr, mask_q = interpolator.interpolate(
+                    pair_key=(idx_s * 100000 + i0, idx_s * 100000 + i1),
+                    f0_bgr=f0_bgr,
+                    f1_bgr=f1_bgr,
+                    alpha=alpha,
+                    g0_q=g0_q,
+                    g1_q=g1_q,
+                    m0_q=m0_q,
+                    m1_q=m1_q,
+                    use_optical_flow=use_flow,
+                )
+                if mask_q is None:
+                    mask_q = m0_q
+
+                tr0 = tracks_clip[i0]
+                tr1 = tracks_clip[i1]
+                cx_n = float(tr0[0] * (1.0 - alpha) + tr1[0] * alpha)
+                cy_n = float(tr0[1] * (1.0 - alpha) + tr1[1] * alpha)
+                yt_n = float(tr0[2] * (1.0 - alpha) + tr1[2] * alpha)
+                yb_n = float(tr0[3] * (1.0 - alpha) + tr1[3] * alpha)
+
+                t_out = out_frame_idx / float(fps)
+                bp, dp = _compute_pulse(t_out, beats_sec, drops_sec)
+
+                # Beat-Whip transition at start/end seams of highlight cuts
+                whip = 0.0
+                if idx_s > 0 and local_i < 10:
+                    whip = max(whip, (10 - local_i) / 10.0)
+                if idx_s + 1 < len(seg_timelines) and local_i >= seg_out_len - 8:
+                    whip = max(whip, (local_i - (seg_out_len - 8) + 1) / 8.0)
+
+                mid_rgb = mid_a = None
+                if ov_proc is not None and ov_proc.stdout is not None:
+                    raw_ov = _read_exact(ov_proc.stdout, ov_frame_bytes)
+                    if raw_ov is not None:
+                        ov_full = np.frombuffer(raw_ov, dtype=np.uint8).reshape((ov_h, ov_w * 2, 3))
+                        mid_rgb = ov_full[:, :ov_w, :]
+                        mid_a = ov_full[:, ov_w:, 0]
+
+                comp = composite_subject_focus_frame(
+                    frame_bgr=frame_bgr,
+                    mask_u8=mask_q,
+                    cx_norm=cx_n,
+                    cy_norm=cy_n,
+                    y_top_norm=yt_n,
+                    y_bot_norm=yb_n,
+                    preset_id=dcfg["danceFxPreset"],
+                    cfg=dcfg,
+                    beat_pulse=bp,
+                    drop_pulse=dp,
+                    time_sec=t_out,
+                    midground_bgr_premul=mid_rgb,
+                    midground_alpha_u8=mid_a,
+                    ghost_history=ghost_hist,
+                    transition_whip=whip,
+                )
+                enc_proc.stdin.write(memoryview(comp))
+                out_frame_idx += 1
+
+                pct = int(round(100.0 * out_frame_idx / max(1, total_out_frames)))
+                if pct >= last_pct + 10:
+                    last_pct = pct
+                    logger.info("[DanceFX] Render progress: %d%% (%d/%d frames)", pct, out_frame_idx, total_out_frames)
+                    if progress_cb:
+                        progress_cb(min(96, 28 + int(pct * 0.68)), f"Đang ghép 2.5D ({pct}%)…")
+
+            dec_proc.stdout.close()
+            dec_proc.wait()
+            buf_frames.clear()
+            buf_gray.clear()
+    finally:
+        if ov_proc is not None:
+            if ov_proc.stdout is not None:
+                ov_proc.stdout.close()
+            ov_proc.wait()
+        enc_proc.stdin.close()
+        enc_proc.wait()
+
+    if enc_proc.returncode != 0:
+        raise RuntimeError(f"FFmpeg encode failed with return code {enc_proc.returncode}")
+
+    size_bytes = output_mp4.stat().st_size if output_mp4.is_file() else 0
+    return {
+        "engine": "dance-2.5d-opencv",
+        "frames": out_frame_idx,
+        "durationSec": round(out_frame_idx / float(fps), 3),
+        "fps": fps,
+        "width": width,
+        "height": height,
+        "outputBytes": size_bytes,
+        "segments": segs,
+        "preset": dcfg["danceFxPreset"],
+        "slowMoMode": dcfg["slowMoMode"],
+    }

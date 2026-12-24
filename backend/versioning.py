@@ -37,6 +37,13 @@ _DIFF_FX_KEYS = (
     "layoutZone",
     "beatZoom",
     "audioPolish",
+    "subjectFocusMode",
+    "danceFxPreset",
+    "slowMoMode",
+    "neonAura",
+    "ghostTrail",
+    "textBehindSubject",
+    "danceCutMode",
 )
 
 
@@ -174,6 +181,13 @@ def _extract_spec_dict(project_data: dict[str, Any]) -> dict[str, Any]:
         "layoutZone": str(fx.get("layoutZone") or "center-free-tb"),
         "beatZoom": round(float(fx.get("beatZoom", 0.45) if fx.get("beatZoom") is not None else 0.45), 2),
         "audioPolish": str(fx.get("audioPolish") or "off"),
+        "subjectFocusMode": bool(fx.get("subjectFocusMode", False)),
+        "danceFxPreset": str(fx.get("danceFxPreset") or "idol-neon-focus"),
+        "slowMoMode": str(fx.get("slowMoMode") or "off"),
+        "neonAura": round(float(fx.get("neonAura", 0.78) if fx.get("neonAura") is not None else 0.78), 2),
+        "ghostTrail": round(float(fx.get("ghostTrail", 0.55) if fx.get("ghostTrail") is not None else 0.55), 2),
+        "textBehindSubject": bool(fx.get("textBehindSubject", True)),
+        "danceCutMode": str(fx.get("danceCutMode") or "highlight"),
     }
 
 
@@ -250,6 +264,14 @@ def compute_project_diff_summary(
                 tags.append(str(c_spec[key]))
             elif key == "audioPolish":
                 tags.append(str(c_spec[key]))
+            elif key == "subjectFocusMode":
+                tags.append("focus25d" if c_spec[key] else "overlay")
+            elif key == "danceFxPreset":
+                tags.append(str(c_spec[key]))
+            elif key == "slowMoMode":
+                tags.append("slowmo" if c_spec[key] != "off" else "normal-spd")
+            elif key == "danceCutMode":
+                tags.append(str(c_spec[key]))
 
     line_diffs = _count_line_diffs(prev_proj.get("lines") or [], cur_proj.get("lines") or [])
     if line_diffs > 0:
@@ -274,7 +296,10 @@ def build_export_filename(
     ts_str: str | None = None,
 ) -> str:
     spec = _extract_spec_dict(project_data)
-    if spec.get("bgVideo"):
+    if spec.get("subjectFocusMode"):
+        fx_slug = sanitize_tag(spec.get("danceFxPreset") or "idol-neon-focus", max_len=24)
+        mode_part = f"dance-{fx_slug}-{spec['fps']}fps"
+    elif spec.get("bgVideo"):
         fx_slug = sanitize_tag(spec.get("videoFxPreset") or "fx", max_len=14)
         mode_part = f"{spec['visualMode']}-bgvid-{fx_slug}-{spec['fps']}fps"
     elif spec["visualMode"] == "jizura":

@@ -867,6 +867,16 @@ class RenderBody(BaseModel):
     overlayGlow: float | None = None
     layoutZone: str | None = None
     audioPolish: str | None = None
+    subjectFocusMode: bool | None = None
+    danceFxPreset: str | None = None
+    neonAura: float | None = None
+    ghostTrail: float | None = None
+    subjectSpotlight: float | None = None
+    bgBokeh: float | None = None
+    autoTrackCam: bool | None = None
+    slowMoMode: str | None = None
+    textBehindSubject: bool | None = None
+    danceCutMode: str | None = None
     versionTag: str | None = None
     versionNote: str = ""
 
@@ -887,7 +897,7 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
             meta = proj_data.setdefault("meta", {})
             fx_cfg = dict(meta.get("fxConfig") or {})
 
-            # Persist explicit V3/SEEK2MP4/FootageFX choices into project.json before rendering
+            # Persist explicit V3/SEEK2MP4/FootageFX/DanceFX choices into project.json before rendering
             dirty = False
             if body.preset:
                 meta["preset"] = body.preset
@@ -923,6 +933,16 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
                 "overlayGlow",
                 "layoutZone",
                 "audioPolish",
+                "subjectFocusMode",
+                "danceFxPreset",
+                "neonAura",
+                "ghostTrail",
+                "subjectSpotlight",
+                "bgBokeh",
+                "autoTrackCam",
+                "slowMoMode",
+                "textBehindSubject",
+                "danceCutMode",
             ):
                 val = getattr(body, field)
                 if val is not None:
@@ -949,6 +969,90 @@ def render_endpoint(project_id: str, body: RenderBody) -> dict[str, Any]:
             ver_id, ver_num, ver_mp4, resolved_tag, auto_note = allocate_next_export_path(
                 pdir, proj_data, tag=body.versionTag
             )
+
+            want_subject_focus = bool(body.subjectFocusMode if body.subjectFocusMode is not None else fx_cfg.get("subjectFocusMode", False))
+            src_video = _resolve_source_video(pdir)
+            if want_subject_focus and src_video is not None:
+                from .dance_fx import render_dance_subject_focus_video
+                from .runtime_env import find_ffmpeg
+                import time as _time
+
+                t0 = _time.perf_counter()
+                tmp_ov: Path | None = None
+                try:
+                    want_text_behind = bool(fx_cfg.get("textBehindSubject", True))
+                    if want_text_behind and (pdir / "jizura_project.json").is_file():
+                        _set_job(job_id, stage="rendering", progress=10, message=f"[DanceFX · {ver_id}] Đang dựng lớp chữ JIZURA phía sau nhân vật…")
+                        ov_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else ver_mp4.parent
+                        tmp_ov = ov_base / f".dance_srv_ov_{job_id}.mp4"
+                        node_bin = find_node(ROOT_DIR) or "node"
+                        ov_cmd = [
+                            node_bin, str(RENDER_SCRIPT), "video",
+                            "--project", str(pdir),
+                            "--out", str(tmp_ov),
+                            "--visual-mode", "jizura",
+                            "--renderer", chosen_renderer,
+                            "--workers", str(chosen_workers),
+                            "--fps", str(int(meta.get("fps") or 60)),
+                            "--out-width", "540",
+                            "--out-height", "960",
+                            "--overlay-pack",
+                            "--silent-only",
+                            "--scrim", "0",
+                            "--overlay-glow", str(fx_cfg.get("overlayGlow", 0.85)),
+                            "--layout-zone", "full-stage",
+                        ]
+                        subprocess.run(ov_cmd, cwd=str(FRONTEND_DIR), check=True)
+                    raw_segs = meta.get("danceSegments")
+                    segs = [(float(x[0]), float(x[1])) for x in raw_segs] if isinstance(raw_segs, list) and raw_segs else None
+                    vel_wins = meta.get("velocityWindows") if isinstance(meta.get("velocityWindows"), list) else None
+                    music_wav = pdir / str(meta.get("audioFile") or "master_audio.wav")
+                    w = int(meta.get("width") or 1080)
+                    h = int(meta.get("height") or 1920)
+                    if str(meta.get("aspect") or "9:16") == "9:16":
+                        w, h = 1080, 1920
+                    stats = render_dance_subject_focus_video(
+                        source_video=src_video,
+                        audio_wav=music_wav,
+                        output_mp4=ver_mp4,
+                        width=w,
+                        height=h,
+                        fps=int(meta.get("fps") or 60),
+                        cfg=fx_cfg,
+                        beats=proj_data.get("beats"),
+                        segments=segs,
+                        velocity_windows=vel_wins,
+                        midground_overlay_mp4=tmp_ov,
+                        audio_polish=str(fx_cfg.get("audioPolish") or "studio-loudness"),
+                        progress_cb=lambda p, msg: _set_job(job_id, stage="rendering", progress=p, message=f"[DanceFX · {ver_id}] {msg}"),
+                        ffmpeg_bin=find_ffmpeg(ROOT_DIR) or "ffmpeg",
+                    )
+                    stats["totalWallMs"] = int(round((_time.perf_counter() - t0) * 1000))
+                    entry = finalize_export_version(
+                        project_dir=pdir,
+                        version_mp4=ver_mp4,
+                        project_data=proj_data,
+                        version_num=ver_num,
+                        tag=resolved_tag,
+                        note=body.versionNote or "",
+                        diff_summary=auto_note,
+                        render_stats=stats,
+                        make_active=True,
+                    )
+                    _set_job(
+                        job_id,
+                        status="done",
+                        stage="done",
+                        progress=100,
+                        message=f"Đã xuất xong {entry['versionId']}: {entry['filename']}",
+                        videoUrl=f"/api/projects/{project_id}/video",
+                        versionId=entry["versionId"],
+                        exportFilename=entry["filename"],
+                    )
+                    return
+                finally:
+                    if tmp_ov is not None and tmp_ov.exists():
+                        tmp_ov.unlink(missing_ok=True)
 
             node_bin = find_node(ROOT_DIR) or "node"
             cmd = [

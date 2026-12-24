@@ -36,6 +36,17 @@ DEFAULT_FX_CONFIG: dict[str, Any] = {
     "overlayGlow": 0.75,
     "layoutZone": "center-free-tb",
     "audioPolish": "off",
+    # V4.5 2.5D Dance / Subject Focus FX defaults
+    "subjectFocusMode": False,
+    "danceFxPreset": "idol-neon-focus",
+    "neonAura": 0.78,
+    "ghostTrail": 0.55,
+    "subjectSpotlight": 0.65,
+    "bgBokeh": 0.55,
+    "autoTrackCam": True,
+    "slowMoMode": "off",
+    "textBehindSubject": True,
+    "danceCutMode": "highlight",
 }
 
 # Ported & adapted from 852wa/JIZURA/src/08b_omakase.js MOODS table

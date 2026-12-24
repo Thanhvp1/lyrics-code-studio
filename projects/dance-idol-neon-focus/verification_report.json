@@ -1,0 +1,286 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "thanh-do-remix",
+      "track_name": "Thành Đô (Tuấn Siêu Remix)",
+      "artist_name": "Tuấn Siêu",
+      "line_count": 24,
+      "has_synced": true
+    }
+  ],
+  "queries_used": [],
+  "sources_queried": [
+    "thanh-do-remix"
+  ],
+  "overall_confidence": 100.0,
+  "verified_line_count": 24,
+  "total_line_count": 24,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 458,
+      "end_ms": 1311,
+      "text": "Ngày nào mà còn",
+      "raw_asr_text": "Ngày nào mà còn",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 1342,
+      "end_ms": 3895,
+      "text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "raw_asr_text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 4140,
+      "end_ms": 4934,
+      "text": "Ngày nào mà còn",
+      "raw_asr_text": "Ngày nào mà còn",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 3,
+      "start_ms": 4965,
+      "end_ms": 7346,
+      "text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "raw_asr_text": "thiếu vắng bóng em thì ngày còn dài như đêm",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 4,
+      "start_ms": 7656,
+      "end_ms": 8586,
+      "text": "Chừng nào vẫn còn",
+      "raw_asr_text": "Chừng nào vẫn còn",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 8617,
+      "end_ms": 11028,
+      "text": "ai nhắc đến tên thì anh còn chưa thể quên",
+      "raw_asr_text": "ai nhắc đến tên thì anh còn chưa thể quên",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 11234,
+      "end_ms": 12053,
+      "text": "Một mình chơ vơ",
+      "raw_asr_text": "Một mình chơ vơ",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 12084,
+      "end_ms": 13704,
+      "text": "giữa không gian trăm ngàn sắc màu",
+      "raw_asr_text": "giữa không gian trăm ngàn sắc màu",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 13741,
+      "end_ms": 16354,
+      "text": "Cớ sao anh chỉ một màu cô đơn?",
+      "raw_asr_text": "Cớ sao anh chỉ một màu cô đơn?",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 18390,
+      "end_ms": 19170,
+      "text": "Là tại anh luôn",
+      "raw_asr_text": "Là tại anh luôn",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 19202,
+      "end_ms": 21513,
+      "text": "khóa trái con tim mình không để ai bước đến",
+      "raw_asr_text": "khóa trái con tim mình không để ai bước đến",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 21781,
+      "end_ms": 22768,
+      "text": "Vì chấp niệm trong",
+      "raw_asr_text": "Vì chấp niệm trong",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 12,
+      "start_ms": 22800,
+      "end_ms": 24883,
+      "text": "lòng anh từ lâu vẹn nguyên với em",
+      "raw_asr_text": "lòng anh từ lâu vẹn nguyên với em",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 13,
+      "start_ms": 25963,
+      "end_ms": 26793,
+      "text": "Sâu trong vô thức",
+      "raw_asr_text": "Sâu trong vô thức",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 14,
+      "start_ms": 26812,
+      "end_ms": 28024,
+      "text": "anh ngỡ em đang nơi này",
+      "raw_asr_text": "anh ngỡ em đang nơi này",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 15,
+      "start_ms": 28251,
+      "end_ms": 30459,
+      "text": "Ký ức vấn vương về em vơi đầy",
+      "raw_asr_text": "Ký ức vấn vương về em vơi đầy",
+      "source": "thanh_do_chorus",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": false
+    },
+    {
+      "index": 16,
+      "start_ms": 31500,
+      "end_ms": 34200,
+      "text": "DANCE MODE // 134 BPM",
+      "raw_asr_text": "DANCE MODE // 134 BPM",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 17,
+      "start_ms": 35000,
+      "end_ms": 38200,
+      "text": "FEEL THE BASS DROP",
+      "raw_asr_text": "FEEL THE BASS DROP",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 18,
+      "start_ms": 39200,
+      "end_ms": 42400,
+      "text": "FOCUS ON THE VIBE",
+      "raw_asr_text": "FOCUS ON THE VIBE",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 19,
+      "start_ms": 43500,
+      "end_ms": 46600,
+      "text": "LIGHT IT UP // NEON",
+      "raw_asr_text": "LIGHT IT UP // NEON",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 20,
+      "start_ms": 47800,
+      "end_ms": 51200,
+      "text": "SLOW MOTION // 60FPS",
+      "raw_asr_text": "SLOW MOTION // 60FPS",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 21,
+      "start_ms": 52400,
+      "end_ms": 55800,
+      "text": "OWN THE STAGE TONIGHT",
+      "raw_asr_text": "OWN THE STAGE TONIGHT",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 22,
+      "start_ms": 57000,
+      "end_ms": 60600,
+      "text": "TURN UP THE FREQUENCY",
+      "raw_asr_text": "TURN UP THE FREQUENCY",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    },
+    {
+      "index": 23,
+      "start_ms": 61800,
+      "end_ms": 66800,
+      "text": "CLIMAX DROP // ACME VIBE",
+      "raw_asr_text": "CLIMAX DROP // ACME VIBE",
+      "source": "dance_drop_hud",
+      "match_score": 100.0,
+      "matched_track": "Thành Đô (Tuấn Siêu Remix) — 134.4 BPM",
+      "is_english": true
+    }
+  ]
+}

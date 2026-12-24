@@ -624,3 +624,44 @@
   color: #ff99d6;
   font: 700 9.5px/1.2 var(--mono);
 }
+.lcs-dance-sub {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(22, 244, 212, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lcs-dance-sub-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 10.5px/1.2 var(--mono);
+  color: var(--cyan);
+  letter-spacing: 0.04em;
+}
+.lcs-dance-badge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(22, 244, 212, 0.14);
+  border: 1px solid rgba(22, 244, 212, 0.4);
+  color: var(--cyan);
+  font: 700 9px/1.2 var(--mono);
+}
+.lcs-dance-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lcs-dance-opts[hidden] {
+  display: none !important;
+}
+.lcs-dance-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.lcs-dance-sub input[type="range"] {
+  accent-color: #16f4d4;
+}
+

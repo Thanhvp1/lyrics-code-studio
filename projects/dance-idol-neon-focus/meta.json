@@ -1,0 +1,27 @@
+{
+  "source": "https://drive.google.com/file/d/1FagWXXZhvhURWb34882Ad5yvjtagkRPN/view?usp=drivesdk",
+  "is_url": true,
+  "title": "Dance Idol Neon Focus (Thành Đô Remix 134.4 BPM)",
+  "artist": "Tuấn Siêu Remix × 2.5D AI Subject FX",
+  "track": "Dance Idol Neon Focus",
+  "description": "Video nhảy tách nền AI 2.5D không che nhân vật, slow-motion DIS optical flow 60fps",
+  "hashtags": [
+    "dance",
+    "neon",
+    "slowmo",
+    "2.5d",
+    "jizura"
+  ],
+  "duration_ms": 68638,
+  "master_audio_path": "master_audio.wav",
+  "analysis_16k_path": "master_audio.wav",
+  "audio_sha256": "",
+  "embedded_subtitles": [],
+  "source_url": "https://drive.google.com/file/d/1FagWXXZhvhURWb34882Ad5yvjtagkRPN/view?usp=drivesdk",
+  "uploader": "",
+  "has_source_video": true,
+  "source_video_path": "source_video.mp4",
+  "video_width": 1080,
+  "video_height": 1920,
+  "video_fps": 30.003
+}

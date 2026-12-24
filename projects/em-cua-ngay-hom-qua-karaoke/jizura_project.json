@@ -2743,7 +2743,27 @@
       "scrimAmount": 0.42,
       "overlayGlow": 0.78,
       "layoutZone": "center-free-tb",
-      "audioPolish": "live-karaoke"
+      "audioPolish": "live-karaoke",
+      "subjectFocusMode": false,
+      "danceFxPreset": "idol-neon-focus",
+      "neonAura": 0.78,
+      "ghostTrail": 0.55,
+      "subjectSpotlight": 0.65,
+      "bgBokeh": 0.55,
+      "autoTrackCam": true,
+      "slowMoMode": "off",
+      "textBehindSubject": true,
+      "danceCutMode": "highlight"
+    }
+  },
+  "enabled": {
+    "layout": {
+      "subtitleBar": false,
+      "splitScreen": false,
+      "shoji": false,
+      "shadowPlay": false,
+      "wall": false,
+      "panels": false
     }
   }
 }

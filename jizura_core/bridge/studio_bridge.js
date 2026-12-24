@@ -53,6 +53,16 @@
     scrimAmount: 0.40,
     overlayGlow: 0.75,
     audioPolish: 'live-karaoke',
+    subjectFocusMode: false,
+    danceFxPreset: 'idol-neon-focus',
+    neonAura: 0.78,
+    ghostTrail: 0.55,
+    subjectSpotlight: 0.65,
+    bgBokeh: 0.55,
+    autoTrackCam: true,
+    slowMoMode: 'off',
+    textBehindSubject: true,
+    danceCutMode: 'highlight',
     bgVideoEl: null,
     bgFgCanvas: null,
     bgFgCtx: null,
@@ -65,6 +75,20 @@
     ['dreamy-glow', 'Mộng Mơ Halation'],
     ['cyber-club', 'Cyberpunk RGB Club'],
     ['natural-clean', 'Màu Gốc Tự Nhiên'],
+  ];
+  const DANCE_FX_PRESETS = [
+    ['idol-neon-focus', 'Idol Neon Focus (Tách nền + Aura)'],
+    ['cyber-saber-club', 'Cyber Saber Club (Dual Rim)'],
+    ['dreamy-spotlight-slowmo', 'Dreamy Spotlight (Vàng ấm)'],
+    ['clean-focus-pro', 'Clean Focus Pro (Tự nhiên)'],
+  ];
+  const SLOWMO_MODES = [
+    ['optical-flow-60fps', 'Optical-Flow 60fps (0.45x Mượt)'],
+    ['off', 'Tốc độ gốc (Không Slow-Mo)'],
+  ];
+  const DANCE_CUT_MODES = [
+    ['highlight', 'Cắt Highlight (Loại đoạn bị che)'],
+    ['full', 'Giữ nguyên độ dài gốc'],
   ];
   const LAYOUT_ZONES = [
     ['center-free-tb', 'Né mặt giữa (Trên/Dưới)'],
@@ -783,8 +807,12 @@
   function applyLayoutZoneToJizura(zone, shouldReplan = false) {
     const J = getJ();
     if (!J || !J.ui || !J.ui.project) return;
-    if (ST.bgVideo && ST.hasSourceVideo) {
+    if ((ST.bgVideo || ST.subjectFocusMode) && ST.hasSourceVideo) {
       J.ui.project.keyBg = 'off';
+      const OPAQUE_PLATE_LAYOUTS = ['subtitleBar', 'splitScreen', 'shoji', 'shadowPlay', 'wall', 'panels'];
+      J.ui.project.enabled = Object.assign({}, J.ui.project.enabled || {});
+      J.ui.project.enabled.layout = Object.assign({}, J.ui.project.enabled.layout || {});
+      for (const k of OPAQUE_PLATE_LAYOUTS) J.ui.project.enabled.layout[k] = false;
       if (zone === 'center-free-tb') {
         J.ui.project.centerFree = true;
         J.ui.project.centerDir = 'tb';
@@ -816,6 +844,10 @@
       ['lcsBeatFlashRange', 'lcsBeatFlashVal', ST.beatFlash],
       ['lcsOverlayGlowRange', 'lcsOverlayGlowVal', ST.overlayGlow],
       ['lcsScrimRange', 'lcsScrimVal', ST.scrimAmount],
+      ['lcsNeonAuraRange', 'lcsNeonAuraVal', ST.neonAura],
+      ['lcsGhostTrailRange', 'lcsGhostTrailVal', ST.ghostTrail],
+      ['lcsSpotlightRange', 'lcsSpotlightVal', ST.subjectSpotlight],
+      ['lcsBgBokehRange', 'lcsBgBokehVal', ST.bgBokeh],
     ];
     pairs.forEach(([rId, vId, val]) => {
       const pct = Math.round(Math.max(0, Math.min(1, Number(val || 0))) * 100);
@@ -824,6 +856,20 @@
       if (rEl) rEl.value = String(pct);
       if (vEl) vEl.textContent = `${pct}%`;
     });
+    const sfChk = $('lcsSubjectFocusChk');
+    if (sfChk) sfChk.checked = Boolean(ST.subjectFocusMode);
+    const sfOpts = $('lcsDanceOpts');
+    if (sfOpts) sfOpts.hidden = !ST.subjectFocusMode;
+    const dfSel = $('lcsDancePresetSel');
+    if (dfSel) dfSel.value = ST.danceFxPreset;
+    const smSel = $('lcsSlowMoSel');
+    if (smSel) smSel.value = ST.slowMoMode;
+    const dcSel = $('lcsDanceCutSel');
+    if (dcSel) dcSel.value = ST.danceCutMode;
+    const tbChk = $('lcsTextBehindChk');
+    if (tbChk) tbChk.checked = Boolean(ST.textBehindSubject);
+    const atChk = $('lcsAutoTrackChk');
+    if (atChk) atChk.checked = Boolean(ST.autoTrackCam);
   }
 
   async function loadServerProject(projectId, autoSeek = true) {
@@ -836,6 +882,7 @@
       ST.activeExportFilename = null;
       ST.hasSourceVideo = false;
       ST.bgVideo = false;
+      ST.subjectFocusMode = false;
       loadBgVideoSource(null);
       syncVideoFxUI();
       renderVersionsPanel();
@@ -880,9 +927,20 @@
         ST.scrimAmount = fc.scrimAmount != null ? Number(fc.scrimAmount) : 0.40;
         ST.overlayGlow = fc.overlayGlow != null ? Number(fc.overlayGlow) : 0.75;
         ST.audioPolish = fc.audioPolish || (ST.hasSourceVideo ? 'live-karaoke' : 'off');
+        ST.subjectFocusMode = Boolean(fc.subjectFocusMode);
+        ST.danceFxPreset = fc.danceFxPreset || 'idol-neon-focus';
+        ST.neonAura = fc.neonAura != null ? Number(fc.neonAura) : 0.78;
+        ST.ghostTrail = fc.ghostTrail != null ? Number(fc.ghostTrail) : 0.55;
+        ST.subjectSpotlight = fc.subjectSpotlight != null ? Number(fc.subjectSpotlight) : 0.65;
+        ST.bgBokeh = fc.bgBokeh != null ? Number(fc.bgBokeh) : 0.55;
+        ST.autoTrackCam = fc.autoTrackCam !== false;
+        ST.slowMoMode = fc.slowMoMode || 'off';
+        ST.textBehindSubject = fc.textBehindSubject !== false;
+        ST.danceCutMode = fc.danceCutMode || 'highlight';
         syncCodeControlsUI();
       } else {
         ST.bgVideo = false;
+        ST.subjectFocusMode = false;
       }
       loadBgVideoSource(ST.hasSourceVideo ? data.sourceVideoUrl : null);
       syncVideoFxUI();
@@ -964,6 +1022,16 @@
                 overlayGlow: Number(ST.overlayGlow),
                 layoutZone: ST.layoutZone,
                 audioPolish: ST.audioPolish,
+                subjectFocusMode: Boolean(ST.subjectFocusMode),
+                danceFxPreset: ST.danceFxPreset,
+                neonAura: Number(ST.neonAura),
+                ghostTrail: Number(ST.ghostTrail),
+                subjectSpotlight: Number(ST.subjectSpotlight),
+                bgBokeh: Number(ST.bgBokeh),
+                autoTrackCam: Boolean(ST.autoTrackCam),
+                slowMoMode: ST.slowMoMode,
+                textBehindSubject: Boolean(ST.textBehindSubject),
+                danceCutMode: ST.danceCutMode,
               }
             : undefined,
         }),
@@ -1247,6 +1315,16 @@
         scrimAmount: Number(ST.scrimAmount),
         overlayGlow: Number(ST.overlayGlow),
         audioPolish: ST.audioPolish,
+        subjectFocusMode: Boolean(ST.hasSourceVideo && ST.subjectFocusMode),
+        danceFxPreset: ST.danceFxPreset,
+        neonAura: Number(ST.neonAura),
+        ghostTrail: Number(ST.ghostTrail),
+        subjectSpotlight: Number(ST.subjectSpotlight),
+        bgBokeh: Number(ST.bgBokeh),
+        autoTrackCam: Boolean(ST.autoTrackCam),
+        slowMoMode: ST.slowMoMode,
+        textBehindSubject: Boolean(ST.textBehindSubject),
+        danceCutMode: ST.danceCutMode,
         versionTag: ST.versionTag.trim() || null,
         versionNote: ST.versionNote.trim() || '',
       };
@@ -1361,7 +1439,7 @@
             });
           }
           try {
-            origFrame(ST.bgFgCtx, plan, t, Object.assign({}, opt || {}, { transparent: true }));
+            origFrame(ST.bgFgCtx, plan, t, Object.assign({}, opt || {}, { transparent: true, noTrans: true }));
           } finally {
             if (origSchemes) plan.style.schemes = origSchemes;
           }
@@ -1687,6 +1765,30 @@
           '<label><span><b>Drop Flash</b><i id="lcsBeatFlashVal">35%</i></span><input type="range" id="lcsBeatFlashRange" min="0" max="100" value="35" /></label>' +
           '<label><span><b>Neon Glow</b><i id="lcsOverlayGlowVal">75%</i></span><input type="range" id="lcsOverlayGlowRange" min="0" max="100" value="75" /></label>' +
           '<label><span><b>Scrim Nổi Chữ</b><i id="lcsScrimVal">40%</i></span><input type="range" id="lcsScrimRange" min="0" max="100" value="40" /></label>' +
+        '</div>' +
+        '<div class="lcs-dance-sub">' +
+          '<div class="lcs-dance-sub-h">' +
+            '<span>✨ SUBJECT FOCUS & DANCE SLOW-MO</span>' +
+            '<span class="lcs-dance-badge">2.5D AI</span>' +
+          '</div>' +
+          '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsSubjectFocusChk" /> Tách nhân vật 2.5D (0% che mặt/người)</label>' +
+          '<div id="lcsDanceOpts" class="lcs-dance-opts" hidden>' +
+            '<div class="lcs-vfx-grid">' +
+              `<label style="grid-column:span 2">Preset Tập Trung Nhân Vật<select id="lcsDancePresetSel">${optHtml(DANCE_FX_PRESETS)}</select></label>` +
+              `<label>Slow-Motion<select id="lcsSlowMoSel">${optHtml(SLOWMO_MODES)}</select></label>` +
+              `<label>Chế Độ Cắt<select id="lcsDanceCutSel">${optHtml(DANCE_CUT_MODES)}</select></label>` +
+            '</div>' +
+            '<div class="lcs-dance-checks">' +
+              '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsTextBehindChk" checked /> Chữ sau lưng</label>' +
+              '<label class="lcs-vfx-toggle"><input type="checkbox" id="lcsAutoTrackChk" checked /> Bám nhân vật</label>' +
+            '</div>' +
+            '<div class="lcs-vfx-sliders">' +
+              '<label><span><b>Neon Aura</b><i id="lcsNeonAuraVal">78%</i></span><input type="range" id="lcsNeonAuraRange" min="0" max="100" value="78" /></label>' +
+              '<label><span><b>Ghost Trail</b><i id="lcsGhostTrailVal">55%</i></span><input type="range" id="lcsGhostTrailRange" min="0" max="100" value="55" /></label>' +
+              '<label><span><b>Spotlight</b><i id="lcsSpotlightVal">65%</i></span><input type="range" id="lcsSpotlightRange" min="0" max="100" value="65" /></label>' +
+              '<label><span><b>BG Bokeh</b><i id="lcsBgBokehVal">55%</i></span><input type="range" id="lcsBgBokehRange" min="0" max="100" value="55" /></label>' +
+            '</div>' +
+          '</div>' +
         '</div>';
       colRight.insertBefore(vfxPanel, panel);
 
@@ -1712,11 +1814,40 @@
         ST.audioPolish = e.target.value;
         triggerVfxRedraw(false);
       });
+      $('lcsSubjectFocusChk').addEventListener('change', (e) => {
+        ST.subjectFocusMode = Boolean(e.target.checked);
+        if (ST.subjectFocusMode) ST.bgVideo = true;
+        triggerVfxRedraw(false);
+      });
+      $('lcsDancePresetSel').addEventListener('change', (e) => {
+        ST.danceFxPreset = e.target.value;
+        triggerVfxRedraw(false);
+      });
+      $('lcsSlowMoSel').addEventListener('change', (e) => {
+        ST.slowMoMode = e.target.value;
+        triggerVfxRedraw(false);
+      });
+      $('lcsDanceCutSel').addEventListener('change', (e) => {
+        ST.danceCutMode = e.target.value;
+        triggerVfxRedraw(false);
+      });
+      $('lcsTextBehindChk').addEventListener('change', (e) => {
+        ST.textBehindSubject = Boolean(e.target.checked);
+        triggerVfxRedraw(false);
+      });
+      $('lcsAutoTrackChk').addEventListener('change', (e) => {
+        ST.autoTrackCam = Boolean(e.target.checked);
+        triggerVfxRedraw(false);
+      });
       [
         ['lcsBeatZoomRange', 'beatZoom'],
         ['lcsBeatFlashRange', 'beatFlash'],
         ['lcsOverlayGlowRange', 'overlayGlow'],
         ['lcsScrimRange', 'scrimAmount'],
+        ['lcsNeonAuraRange', 'neonAura'],
+        ['lcsGhostTrailRange', 'ghostTrail'],
+        ['lcsSpotlightRange', 'subjectSpotlight'],
+        ['lcsBgBokehRange', 'bgBokeh'],
       ].forEach(([id, key]) => {
         $(id).addEventListener('input', (e) => {
           ST[key] = Math.max(0, Math.min(1, Number(e.target.value || 0) / 100));

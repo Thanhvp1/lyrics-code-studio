@@ -68,6 +68,12 @@ export type LayoutZoneId = 'center-free-tb' | 'center-free-lr' | 'full-stage';
 
 export type AudioPolishId = 'off' | 'live-karaoke' | 'studio-loudness';
 
+export type DanceFxPresetId = 'idol-neon-focus' | 'cyber-saber-club' | 'dreamy-spotlight-slowmo' | 'clean-focus-pro';
+
+export type DanceCutModeId = 'highlight' | 'full';
+
+export type SlowMoModeId = 'off' | 'optical-flow-60fps';
+
 export type LineRole = 'intro' | 'narrative' | 'branch' | 'accent' | 'kime' | 'outro';
 
 export interface FxConfig {
@@ -107,6 +113,17 @@ export interface FxConfig {
   overlayGlow?: number;
   layoutZone?: LayoutZoneId;
   audioPolish?: AudioPolishId;
+  // V4.5 2.5D Dance / Subject Focus FX controls
+  subjectFocusMode?: boolean;
+  danceFxPreset?: DanceFxPresetId;
+  neonAura?: number;
+  ghostTrail?: number;
+  subjectSpotlight?: number;
+  bgBokeh?: number;
+  autoTrackCam?: boolean;
+  slowMoMode?: SlowMoModeId;
+  textBehindSubject?: boolean;
+  danceCutMode?: DanceCutModeId;
 }
 
 export interface LineChoreography {

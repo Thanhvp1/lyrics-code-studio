@@ -216,9 +216,11 @@ def project_json_to_jizura(
     bass_env_raw = beats.get("bassEnvelope") or beats.get("bass_envelope") or []
 
     video_overlay: dict[str, Any] | None = None
-    if fx_cfg.get("bgVideo"):
+    if fx_cfg.get("bgVideo") or fx_cfg.get("subjectFocusMode"):
         zone = str(fx_cfg.get("layoutZone") or "center-free-tb")
-        if zone == "center-free-tb":
+        if fx_cfg.get("subjectFocusMode") and fx_cfg.get("textBehindSubject", True):
+            jz["centerFree"] = False
+        elif zone == "center-free-tb":
             jz["centerFree"] = True
             jz["centerDir"] = "tb"
         elif zone == "center-free-lr":
@@ -227,8 +229,15 @@ def project_json_to_jizura(
         else:
             jz["centerFree"] = False
         jz["keyBg"] = "off"
+        opaque_layouts = ("subtitleBar", "splitScreen", "shoji", "shadowPlay", "wall", "panels")
+        en_map = dict(jz.get("enabled") or {}) if isinstance(jz.get("enabled"), dict) else {}
+        lay_map = dict(en_map.get("layout") or {}) if isinstance(en_map.get("layout"), dict) else {}
+        for lk in opaque_layouts:
+            lay_map[lk] = False
+        en_map["layout"] = lay_map
+        jz["enabled"] = en_map
         video_overlay = {
-            "bgVideo": True,
+            "bgVideo": bool(fx_cfg.get("bgVideo", True)),
             "videoFxPreset": str(fx_cfg.get("videoFxPreset") or "neon-ktv"),
             "beatZoom": float(fx_cfg.get("beatZoom", 0.45)),
             "beatFlash": float(fx_cfg.get("beatFlash", 0.35)),
@@ -236,6 +245,16 @@ def project_json_to_jizura(
             "overlayGlow": float(fx_cfg.get("overlayGlow", 0.75)),
             "layoutZone": zone,
             "audioPolish": str(fx_cfg.get("audioPolish") or "live-karaoke"),
+            "subjectFocusMode": bool(fx_cfg.get("subjectFocusMode", False)),
+            "danceFxPreset": str(fx_cfg.get("danceFxPreset") or "idol-neon-focus"),
+            "neonAura": float(fx_cfg.get("neonAura", 0.78)),
+            "ghostTrail": float(fx_cfg.get("ghostTrail", 0.55)),
+            "subjectSpotlight": float(fx_cfg.get("subjectSpotlight", 0.65)),
+            "bgBokeh": float(fx_cfg.get("bgBokeh", 0.55)),
+            "autoTrackCam": bool(fx_cfg.get("autoTrackCam", True)),
+            "slowMoMode": str(fx_cfg.get("slowMoMode") or "off"),
+            "textBehindSubject": bool(fx_cfg.get("textBehindSubject", True)),
+            "danceCutMode": str(fx_cfg.get("danceCutMode") or "highlight"),
         }
 
     studio_meta_out: dict[str, Any] = {
@@ -573,7 +592,11 @@ def jizura_to_project_json(
         fx_cfg["visualMode"] = studio_meta["visualMode"]
     if isinstance(studio_meta.get("videoOverlay"), dict):
         vo = studio_meta["videoOverlay"]
-        for k in ("bgVideo", "videoFxPreset", "beatZoom", "beatFlash", "scrimAmount", "overlayGlow", "layoutZone", "audioPolish"):
+        for k in (
+            "bgVideo", "videoFxPreset", "beatZoom", "beatFlash", "scrimAmount", "overlayGlow", "layoutZone", "audioPolish",
+            "subjectFocusMode", "danceFxPreset", "neonAura", "ghostTrail", "subjectSpotlight", "bgBokeh",
+            "autoTrackCam", "slowMoMode", "textBehindSubject", "danceCutMode",
+        ):
             if k in vo and vo[k] is not None:
                 fx_cfg[k] = vo[k]
 

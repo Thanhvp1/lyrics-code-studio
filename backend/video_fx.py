@@ -120,7 +120,9 @@ def normalize_video_fx(cfg: dict[str, Any] | None, has_source_video: bool = Fals
     if audio_polish not in AUDIO_POLISH_MODES:
         audio_polish = default_polish
 
-    return {
+    from .dance_fx import normalize_dance_fx
+
+    out = {
         "bgVideo": bg_video,
         "videoFxPreset": preset,
         "beatZoom": round(_clamp01(raw.get("beatZoom"), 0.45), 3),
@@ -130,6 +132,8 @@ def normalize_video_fx(cfg: dict[str, Any] | None, has_source_video: bool = Fals
         "layoutZone": zone,
         "audioPolish": audio_polish,
     }
+    out.update(normalize_dance_fx(raw))
+    return out
 
 
 def _compact_drop_terms(drop_ms: list[int] | None, start_sec: float = 0.0, duration_sec: float = 60.0, decay: float = 9.5, limit: int = 10) -> list[str]:

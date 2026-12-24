@@ -316,6 +316,14 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec, overl
 
   if (OVERLAY.enabled) {
     JIZURA_PROJECT.keyBg = 'off';
+    const OPAQUE_PLATE_LAYOUTS = ['subtitleBar', 'splitScreen', 'shoji', 'shadowPlay', 'wall', 'panels'];
+    JIZURA_PROJECT.enabled = Object.assign({}, JIZURA_PROJECT.enabled || {});
+    JIZURA_PROJECT.enabled.layout = Object.assign({}, JIZURA_PROJECT.enabled.layout || {});
+    for (const k of OPAQUE_PLATE_LAYOUTS) JIZURA_PROJECT.enabled.layout[k] = false;
+    JIZURA_PROJECT.enabled.trans = Object.assign({}, JIZURA_PROJECT.enabled.trans || {});
+    if (window.J && typeof window.J.order === 'function') {
+      for (const k of window.J.order('trans')) JIZURA_PROJECT.enabled.trans[k] = false;
+    }
     if (OVERLAY.layoutZone === 'center-free-tb') {
       JIZURA_PROJECT.centerFree = true;
       JIZURA_PROJECT.centerDir = 'tb';
@@ -356,6 +364,9 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec, overl
     : null;
 
   const plan = window.J.plan(JIZURA_PROJECT, audioLike);
+  if (OVERLAY.enabled && plan && Array.isArray(plan.cuts)) {
+    for (const c of plan.cuts) c.trans = null;
+  }
   if (OVERLAY.enabled && plan && plan.style && Array.isArray(plan.style.schemes)) {
     const lumFn = window.J.lum || (() => 1);
     plan.style.schemes = plan.style.schemes.map((sc) => {
@@ -446,7 +457,7 @@ function writeJizuraSeekRunner(projectDir, jizuraProject, beats, startSec, overl
     fgCtx.globalAlpha = 1;
     fgCtx.filter = 'none';
     fgCtx.clearRect(0, 0, W, H);
-    renderer.frame(fgCtx, plan, absT, { scale, transparent: true });
+    renderer.frame(fgCtx, plan, absT, { scale, transparent: true, noTrans: true });
 
     compCtx.setTransform(1, 0, 0, 1, 0, 0);
     compCtx.globalCompositeOperation = 'source-over';
@@ -592,8 +603,8 @@ async function main() {
   if (durSec <= 0.1) throw new Error(`Invalid duration (${durSec}s)`);
 
   const targetFps = Number(project.meta.fps || 30);
-  const targetWidth = Number(project.meta.width || 1080);
-  const targetHeight = Number(project.meta.height || 1920);
+  const targetWidth = args['out-width'] ? Math.max(64, Math.round(Number(args['out-width']) / 2) * 2) : Number(project.meta.width || 1080);
+  const targetHeight = args['out-height'] ? Math.max(64, Math.round(Number(args['out-height']) / 2) * 2) : Number(project.meta.height || 1920);
   const scale = args.scale ? Number(args.scale) : 1;
   const totalFrames = Math.max(1, Math.round(durSec * targetFps));
   const crf = Number(args.crf || 20);
@@ -611,7 +622,9 @@ async function main() {
   fxConfigOverride.visualMode = visualMode;
 
   const baseFxCfg = project.meta?.fxConfig || {};
-  const wantBgVideo = Boolean(fxConfigOverride.bgVideo ?? baseFxCfg.bgVideo ?? false);
+  const overlayPackOnly = Boolean(args['overlay-pack']);
+  const silentOnly = Boolean(args['silent-only']);
+  const wantBgVideo = !silentOnly && Boolean(fxConfigOverride.bgVideo ?? baseFxCfg.bgVideo ?? false);
   const sourceVideoPath = args['source-video']
     ? path.resolve(String(args['source-video']))
     : path.join(projectDir, project.meta?.sourceVideoFile || 'source_video.mp4');
@@ -742,7 +755,7 @@ async function main() {
   const tRender0 = performance.now();
   let seekRes = null;
 
-  const jizuraOverlayMode = useBgVideo && visualMode === 'jizura' && Boolean(jizuraProject);
+  const jizuraOverlayMode = (useBgVideo || overlayPackOnly) && visualMode === 'jizura' && Boolean(jizuraProject);
 
   if (reusingSilent) {
     console.log(`[Renderer] Reusing pre-rendered silent overlay: ${activeSilentMp4}`);
@@ -886,7 +899,23 @@ async function main() {
   const audioPolishFilter = buildAudioPolishFilter(videoFxCfg.audioPolish);
 
   const tMux0 = performance.now();
-  if (useBgVideo) {
+  if (silentOnly) {
+    console.log(`[Renderer] Silent-only mode: saving ${activeSilentMp4} -> ${outMp4}`);
+    if (reusingSilent) {
+      fs.copyFileSync(activeSilentMp4, outMp4);
+    } else {
+      try {
+        fs.renameSync(silentMp4, outMp4);
+      } catch (err) {
+        if (err && err.code === 'EXDEV') {
+          fs.copyFileSync(silentMp4, outMp4);
+          fs.unlinkSync(silentMp4);
+        } else {
+          throw err;
+        }
+      }
+    }
+  } else if (useBgVideo) {
     console.log(
       `[FFmpeg] Compositing ${visualMode.toUpperCase()} overlay onto source video (${videoFxCfg.presetId}, zone=${videoFxCfg.layoutZone}, zoom=${videoFxCfg.beatZoom}, flash=${videoFxCfg.beatFlash}, audioPolish=${videoFxCfg.audioPolish}) -> ${outMp4}`,
     );

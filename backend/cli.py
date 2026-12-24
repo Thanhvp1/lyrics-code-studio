@@ -7,10 +7,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .dance_fx import DANCE_CUT_MODES, DANCE_FX_PRESETS, SLOWMO_MODES, render_dance_subject_focus_video
 from .packager import build_release_packages
 from .pipeline.foley_sfx import render_project_foley
 from .pipeline.orchestrator import run_analyze_pipeline
-from .runtime_env import collect_doctor_report, ensure_runtime_env, find_node
+from .runtime_env import collect_doctor_report, ensure_runtime_env, find_ffmpeg, find_node
 from .video_fx import AUDIO_POLISH_MODES, LAYOUT_ZONES, VIDEO_FX_PRESETS
 from .versioning import (
     activate_project_version,
@@ -58,6 +59,19 @@ def _add_fx_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--overlay-glow", type=float, default=None, help="Neon accent glow/drop-shadow halo around overlay text (0.0-1.0)")
     parser.add_argument("--layout-zone", choices=list(LAYOUT_ZONES), default=None, help="Subject-safe text zone when compositing on video")
     parser.add_argument("--audio-polish", choices=list(AUDIO_POLISH_MODES), default=None, help="Audio polish chain (off|live-karaoke|studio-loudness)")
+    parser.add_argument("--subject-focus", action="store_true", help="Enable 2.5D AI subject segmentation & non-occlusion dance FX")
+    parser.add_argument("--no-subject-focus", action="store_true", help="Disable 2.5D subject focus mode")
+    parser.add_argument("--dance-fx-preset", choices=list(DANCE_FX_PRESETS), default=None, help="2.5D dance/subject focus preset")
+    parser.add_argument("--neon-aura", type=float, default=None, help="Dual-tone neon rim aura intensity (0.0-1.0)")
+    parser.add_argument("--ghost-trail", type=float, default=None, help="Motion ghost trail intensity (0.0-1.0)")
+    parser.add_argument("--spotlight", type=float, default=None, help="Subject tracking spotlight intensity (0.0-1.0)")
+    parser.add_argument("--bg-bokeh", type=float, default=None, help="Background bokeh blur intensity (0.0-1.0)")
+    parser.add_argument("--no-auto-track", action="store_true", help="Disable auto-reframe gimbal tracking main dancer")
+    parser.add_argument("--slowmo", choices=list(SLOWMO_MODES), default=None, help="Slow-motion interpolation mode (off|optical-flow-60fps)")
+    parser.add_argument("--text-behind-subject", action="store_true", help="Composite JIZURA kinetic text behind the dancer mask")
+    parser.add_argument("--no-text-behind-subject", action="store_true", help="Composite JIZURA text in front of the subject")
+    parser.add_argument("--dance-cut", choices=list(DANCE_CUT_MODES), default=None, help="Dance cut mode (highlight|full)")
+    parser.add_argument("--music-source", default=None, help="Optional music track path/URL for dance edit audio")
     parser.add_argument("--reuse-silent", type=str, default=None, help="Reuse a pre-rendered silent overlay MP4")
     parser.add_argument("--stats-json", default=None, help="Write structured render timing telemetry to JSON file")
     parser.add_argument("--tag", default=None, help="Optional version tag label for exported MP4 (e.g. draft, final, tiktok, karaoke)")
@@ -195,21 +209,47 @@ def _build_effective_project_snapshot(project_dir: Path, args: argparse.Namespac
         fx_cfg["layoutZone"] = str(args.layout_zone)
     if getattr(args, "audio_polish", None):
         fx_cfg["audioPolish"] = str(args.audio_polish)
+    if getattr(args, "subject_focus", False):
+        fx_cfg["subjectFocusMode"] = True
+    if getattr(args, "no_subject_focus", False):
+        fx_cfg["subjectFocusMode"] = False
+    if getattr(args, "dance_fx_preset", None):
+        fx_cfg["danceFxPreset"] = str(args.dance_fx_preset)
+    if getattr(args, "neon_aura", None) is not None:
+        fx_cfg["neonAura"] = float(args.neon_aura)
+    if getattr(args, "ghost_trail", None) is not None:
+        fx_cfg["ghostTrail"] = float(args.ghost_trail)
+    if getattr(args, "spotlight", None) is not None:
+        fx_cfg["subjectSpotlight"] = float(args.spotlight)
+    if getattr(args, "bg_bokeh", None) is not None:
+        fx_cfg["bgBokeh"] = float(args.bg_bokeh)
+    if getattr(args, "no_auto_track", False):
+        fx_cfg["autoTrackCam"] = False
+    if getattr(args, "slowmo", None):
+        fx_cfg["slowMoMode"] = str(args.slowmo)
+    if getattr(args, "text_behind_subject", False):
+        fx_cfg["textBehindSubject"] = True
+    if getattr(args, "no_text_behind_subject", False):
+        fx_cfg["textBehindSubject"] = False
+    if getattr(args, "dance_cut", None):
+        fx_cfg["danceCutMode"] = str(args.dance_cut)
     meta["fxConfig"] = fx_cfg
     return proj_data
 
 
 def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> Path:
+    import os as _os
     import tempfile
+    import time as _time
 
     is_project_default = out_mp4.resolve() == (project_dir / "output.mp4").resolve()
     node_bin = find_node(ROOT_DIR) or "node"
     render_target = out_mp4
     version_ctx: tuple[int, str, str, dict] | None = None
     tmp_stats_path: Path | None = None
+    eff_proj = _build_effective_project_snapshot(project_dir, args)
 
     if is_project_default:
-        eff_proj = _build_effective_project_snapshot(project_dir, args)
         _vid, vnum, ver_mp4, resolved_tag, auto_note = allocate_next_export_path(
             project_dir, eff_proj, tag=getattr(args, "tag", None)
         )
@@ -217,9 +257,92 @@ def _run_render(args: argparse.Namespace, project_dir: Path, out_mp4: Path) -> P
         version_ctx = (vnum, resolved_tag, auto_note, eff_proj)
         if not getattr(args, "stats_json", None):
             fd, sp = tempfile.mkstemp(prefix="lcs_stats_", suffix=".json")
-            import os as _os
             _os.close(fd)
             tmp_stats_path = Path(sp)
+
+    eff_meta = eff_proj.get("meta") or {}
+    eff_fx = eff_meta.get("fxConfig") or {}
+    src_video = project_dir / str(eff_meta.get("sourceVideoFile") or "source_video.mp4")
+
+    if eff_fx.get("subjectFocusMode") and src_video.is_file():
+        t0 = _time.perf_counter()
+        tmp_ov_path: Path | None = None
+        try:
+            reuse_silent = getattr(args, "reuse_silent", None)
+            if reuse_silent and Path(reuse_silent).is_file():
+                ov_mp4: Path | None = Path(reuse_silent).resolve()
+            elif eff_fx.get("textBehindSubject", True) and (project_dir / "jizura_project.json").is_file():
+                ov_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else render_target.parent
+                tmp_ov_path = ov_base / f".dance_midground_{_os.getpid()}.mp4"
+                ov_cmd = [
+                    node_bin, str(RENDER_SCRIPT), "video",
+                    "--project", str(project_dir),
+                    "--out", str(tmp_ov_path),
+                    "--visual-mode", "jizura",
+                    "--renderer", str(getattr(args, "renderer", None) or "seek2mp4"),
+                    "--workers", str(getattr(args, "workers", None) or 4),
+                    "--fps", str(int(eff_meta.get("fps") or 60)),
+                    "--out-width", "540",
+                    "--out-height", "960",
+                    "--overlay-pack",
+                    "--silent-only",
+                    "--scrim", "0",
+                    "--overlay-glow", str(eff_fx.get("overlayGlow", 0.85)),
+                    "--layout-zone", "full-stage",
+                ]
+                print(f"[DanceFX] Rendering fast half-res JIZURA behind-subject RGBA overlay -> {tmp_ov_path}")
+                subprocess.run(ov_cmd, cwd=str(FRONTEND_DIR), check=True)
+                ov_mp4 = tmp_ov_path
+            else:
+                ov_mp4 = None
+
+            music_wav = Path(args.music_source).resolve() if getattr(args, "music_source", None) else (project_dir / str(eff_meta.get("audioFile") or "master_audio.wav"))
+            raw_segs = eff_meta.get("danceSegments")
+            segs = [(float(x[0]), float(x[1])) for x in raw_segs] if isinstance(raw_segs, list) and raw_segs else None
+            vel_wins = eff_meta.get("velocityWindows") if isinstance(eff_meta.get("velocityWindows"), list) else None
+            ffmpeg_bin = find_ffmpeg(ROOT_DIR) or "ffmpeg"
+            w = int(eff_meta.get("width") or 1080)
+            h = int(eff_meta.get("height") or 1920)
+            fps = int(eff_meta.get("fps") or 60)
+            if str(eff_meta.get("aspect") or "9:16") == "9:16":
+                w, h = 1080, 1920
+            stats = render_dance_subject_focus_video(
+                source_video=src_video,
+                audio_wav=music_wav,
+                output_mp4=render_target,
+                width=w,
+                height=h,
+                fps=fps,
+                cfg=eff_fx,
+                beats=eff_proj.get("beats"),
+                segments=segs,
+                velocity_windows=vel_wins,
+                midground_overlay_mp4=ov_mp4,
+                audio_polish=str(eff_fx.get("audioPolish") or "studio-loudness"),
+                ffmpeg_bin=ffmpeg_bin,
+            )
+            stats["totalWallMs"] = int(round((_time.perf_counter() - t0) * 1000))
+            if version_ctx is not None:
+                vnum, resolved_tag, auto_note, snap_proj = version_ctx
+                entry = finalize_export_version(
+                    project_dir=project_dir,
+                    version_mp4=render_target,
+                    project_data=snap_proj,
+                    version_num=vnum,
+                    tag=resolved_tag,
+                    note=str(getattr(args, "note", "") or ""),
+                    diff_summary=auto_note,
+                    render_stats=stats,
+                    make_active=True,
+                )
+                print(f"[Version] Saved {entry['versionId']}: {entry['filename']} -> active output.mp4")
+                return render_target
+            return render_target
+        finally:
+            if tmp_ov_path is not None and tmp_ov_path.exists():
+                tmp_ov_path.unlink(missing_ok=True)
+            if tmp_stats_path is not None and tmp_stats_path.exists():
+                tmp_stats_path.unlink(missing_ok=True)
 
     cmd = [node_bin, str(RENDER_SCRIPT), "video", "--project", str(project_dir), "--out", str(render_target)]
     if getattr(args, "preset", None):
