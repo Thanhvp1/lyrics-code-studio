@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "anh-chi-la-nguoi-thay-the-water-remix",
+  "activeVersion": "v01",
+  "latestVersion": "v01",
+  "versions": [
+    {
+      "versionId": "v01",
+      "versionNumber": 1,
+      "filename": "anh-chi-la-nguoi-thay-the-water-remix__v01__code3d-ts-60fps__neon-water-remix-v1__20261226-1923.mp4",
+      "relPath": "exports/anh-chi-la-nguoi-thay-the-water-remix__v01__code3d-ts-60fps__neon-water-remix-v1__20261226-1923.mp4",
+      "snapshotPath": "exports/snapshots/v01_project.json",
+      "createdAt": "2026-12-26T19:25:16+00:00",
+      "tag": "neon-water-remix-v1",
+      "note": "Bản v01: Video Lyrics phong cách Neon Water Remix 16:9 60fps (Intro bình luận TikTok + Tiêu đề Neon Hồng + Sóng nhạc + Chữ chuyển dải mờ + Phản chiếu mặt nước & Giọt mưa)",
+      "diffSummary": "Phiên bản xuất đầu tiên (v01)",
+      "sizeBytes": 9084968,
+      "sizeMB": 8.66,
+      "durationMs": 36340,
+      "visualMode": "code3d",
+      "language": "ts",
+      "fps": 60,
+      "preset": "neon-water-remix",
+      "aspect": "16:9",
+      "cameraMode": "editorial-steady",
+      "entranceMode": "congabuon-flow",
+      "lyricStageMode": "pure-macro-code",
+      "mood": "emotional",
+      "renderEngine": "seek2mp4",
+      "renderWallMs": 83845,
+      "projectId": "anh-chi-la-nguoi-thay-the-water-remix"
+    }
+  ]
+}

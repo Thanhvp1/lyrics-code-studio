@@ -419,6 +419,12 @@ def get_project(project_id: str) -> dict[str, Any]:
         report = json.loads(rp.read_text(encoding="utf-8"))
     has_audio = _has_source_audio(pdir)
     src_vid = _resolve_source_video(pdir)
+    backdrop_rel = str((project.get("meta") or {}).get("backdropFile") or "").strip()
+    backdrop_path = None
+    for cand in ([pdir / backdrop_rel] if backdrop_rel else []) + [pdir / "backdrop_art.jpg", pdir / "backdrop_art.png"]:
+        if cand.is_file():
+            backdrop_path = cand
+            break
     vinfo = _enrich_versions_payload(project_id, pdir)
     return {
         "project": project,
@@ -429,6 +435,7 @@ def get_project(project_id: str) -> dict[str, Any]:
         "videoUrl": f"/api/projects/{project_id}/video" if (pdir / "output.mp4").exists() else None,
         "hasSourceVideo": src_vid is not None,
         "sourceVideoUrl": f"/api/projects/{project_id}/source-video" if src_vid is not None else None,
+        "backdropUrl": f"/api/projects/{project_id}/backdrop" if backdrop_path is not None else None,
         "activeVersion": vinfo["activeVersion"],
         "latestVersion": vinfo["latestVersion"],
         "activeExportFilename": vinfo["activeExportFilename"],
@@ -479,6 +486,27 @@ def get_project_source_video(project_id: str) -> FileResponse:
     if vid is None or not vid.exists():
         raise HTTPException(status_code=404, detail="Source video not found")
     return FileResponse(str(vid), media_type="video/mp4")
+
+
+@app.api_route("/api/projects/{project_id}/backdrop", methods=["GET", "HEAD"])
+def get_project_backdrop(project_id: str) -> FileResponse:
+    pdir = _safe_project_dir(project_id)
+    pj = pdir / "project.json"
+    cands: list[Path] = []
+    if pj.is_file():
+        try:
+            meta = json.loads(pj.read_text(encoding="utf-8")).get("meta") or {}
+            rel = str(meta.get("backdropFile") or "").strip()
+            if rel:
+                cands.append((pdir / rel).resolve())
+        except Exception:
+            pass
+    cands += [(pdir / "backdrop_art.jpg").resolve(), (pdir / "backdrop_art.png").resolve()]
+    for cand in cands:
+        if cand.parent == pdir.resolve() and cand.is_file():
+            mime = "image/png" if cand.suffix.lower() == ".png" else "image/jpeg"
+            return FileResponse(str(cand), media_type=mime)
+    raise HTTPException(status_code=404, detail="Backdrop image not found")
 
 
 @app.api_route("/api/projects/{project_id}/video", methods=["GET", "HEAD"])

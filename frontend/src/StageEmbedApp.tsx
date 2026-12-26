@@ -26,6 +26,7 @@ export const StageEmbedApp: React.FC<StageEmbedProps> = ({ project, mode, player
       transparentBg: mode === 'hybrid',
       visualMode: mode === 'hybrid' ? 'code3d' : mode,
       jizuraProject: null,
+      backdropUrl: project.meta?.backdropUrl || null,
     };
   }, [project, mode]);
 

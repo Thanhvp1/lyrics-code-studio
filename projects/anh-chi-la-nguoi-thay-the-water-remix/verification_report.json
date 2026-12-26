@@ -1,0 +1,668 @@
+{
+  "language": "vi",
+  "identified_tracks": [
+    {
+      "source": "tiktok_reference_verified",
+      "track_name": "Anh Chỉ Là Người Thay Thế",
+      "artist_name": "Huy Remix",
+      "line_count": 12,
+      "has_synced": true,
+      "duration_sec": 36.34
+    }
+  ],
+  "queries_used": [
+    "Anh Chỉ Là Người Thay Thế Huy Remix"
+  ],
+  "sources_queried": [
+    "tiktok_ref_zst89",
+    "stable_ts_align"
+  ],
+  "overall_confidence": 100.0,
+  "verified_line_count": 12,
+  "total_line_count": 12,
+  "dropped_hallucinations": 0,
+  "lines": [
+    {
+      "index": 0,
+      "start_ms": 5650,
+      "end_ms": 7210,
+      "text": "Anh vẫn chưa hề quên được ai đó",
+      "raw_asr_text": "Anh vẫn chưa hề quên được ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 5650,
+          "end_ms": 5790,
+          "confidence": 1.0
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 5790,
+          "end_ms": 5830,
+          "confidence": 1.0
+        },
+        {
+          "word": "chưa",
+          "start_ms": 5830,
+          "end_ms": 5865,
+          "confidence": 1.0
+        },
+        {
+          "word": "hề",
+          "start_ms": 5865,
+          "end_ms": 5900,
+          "confidence": 1.0
+        },
+        {
+          "word": "quên",
+          "start_ms": 5900,
+          "end_ms": 6090,
+          "confidence": 1.0
+        },
+        {
+          "word": "được",
+          "start_ms": 6150,
+          "end_ms": 6370,
+          "confidence": 1.0
+        },
+        {
+          "word": "ai",
+          "start_ms": 6370,
+          "end_ms": 6830,
+          "confidence": 1.0
+        },
+        {
+          "word": "đó",
+          "start_ms": 6830,
+          "end_ms": 7210,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 1,
+      "start_ms": 7210,
+      "end_ms": 10710,
+      "text": "Anh vẫn đang còn nhớ về ai đó",
+      "raw_asr_text": "Anh vẫn đang còn nhớ về ai đó",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 7210,
+          "end_ms": 7610,
+          "confidence": 1.0
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 7610,
+          "end_ms": 8010,
+          "confidence": 1.0
+        },
+        {
+          "word": "đang",
+          "start_ms": 8010,
+          "end_ms": 8510,
+          "confidence": 1.0
+        },
+        {
+          "word": "còn",
+          "start_ms": 8510,
+          "end_ms": 8890,
+          "confidence": 1.0
+        },
+        {
+          "word": "nhớ",
+          "start_ms": 8890,
+          "end_ms": 9530,
+          "confidence": 1.0
+        },
+        {
+          "word": "về",
+          "start_ms": 9530,
+          "end_ms": 9910,
+          "confidence": 1.0
+        },
+        {
+          "word": "ai",
+          "start_ms": 9930,
+          "end_ms": 10290,
+          "confidence": 1.0
+        },
+        {
+          "word": "đó",
+          "start_ms": 10290,
+          "end_ms": 10710,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 2,
+      "start_ms": 10710,
+      "end_ms": 13730,
+      "text": "Babe please don't don't hold me",
+      "raw_asr_text": "Babe please don't don't hold me",
+      "words": [
+        {
+          "word": "Babe",
+          "start_ms": 10710,
+          "end_ms": 11170,
+          "confidence": 1.0
+        },
+        {
+          "word": "please",
+          "start_ms": 11170,
+          "end_ms": 12030,
+          "confidence": 1.0
+        },
+        {
+          "word": "don't",
+          "start_ms": 12030,
+          "end_ms": 12790,
+          "confidence": 1.0
+        },
+        {
+          "word": "don't",
+          "start_ms": 12790,
+          "end_ms": 12910,
+          "confidence": 1.0
+        },
+        {
+          "word": "hold",
+          "start_ms": 12910,
+          "end_ms": 13270,
+          "confidence": 1.0
+        },
+        {
+          "word": "me",
+          "start_ms": 13270,
+          "end_ms": 13730,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": true
+    },
+    {
+      "index": 3,
+      "start_ms": 13730,
+      "end_ms": 17510,
+      "text": "Babe please don't don't don't touch me",
+      "raw_asr_text": "Babe please don't don't don't touch me",
+      "words": [
+        {
+          "word": "Babe",
+          "start_ms": 13730,
+          "end_ms": 14610,
+          "confidence": 1.0
+        },
+        {
+          "word": "please",
+          "start_ms": 14610,
+          "end_ms": 15510,
+          "confidence": 1.0
+        },
+        {
+          "word": "don't",
+          "start_ms": 15510,
+          "end_ms": 16270,
+          "confidence": 1.0
+        },
+        {
+          "word": "don't",
+          "start_ms": 16270,
+          "end_ms": 16670,
+          "confidence": 1.0
+        },
+        {
+          "word": "don't",
+          "start_ms": 16670,
+          "end_ms": 16830,
+          "confidence": 1.0
+        },
+        {
+          "word": "touch",
+          "start_ms": 16830,
+          "end_ms": 17110,
+          "confidence": 1.0
+        },
+        {
+          "word": "me",
+          "start_ms": 17110,
+          "end_ms": 17510,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": true
+    },
+    {
+      "index": 4,
+      "start_ms": 17510,
+      "end_ms": 21030,
+      "text": "Anh vẫn chưa hề quên được quá khứ",
+      "raw_asr_text": "Anh vẫn chưa hề quên được quá khứ",
+      "words": [
+        {
+          "word": "Anh",
+          "start_ms": 17510,
+          "end_ms": 17790,
+          "confidence": 1.0
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 17790,
+          "end_ms": 18030,
+          "confidence": 1.0
+        },
+        {
+          "word": "chưa",
+          "start_ms": 18030,
+          "end_ms": 18830,
+          "confidence": 1.0
+        },
+        {
+          "word": "hề",
+          "start_ms": 18830,
+          "end_ms": 19290,
+          "confidence": 1.0
+        },
+        {
+          "word": "quên",
+          "start_ms": 19290,
+          "end_ms": 19910,
+          "confidence": 1.0
+        },
+        {
+          "word": "được",
+          "start_ms": 19910,
+          "end_ms": 20230,
+          "confidence": 1.0
+        },
+        {
+          "word": "quá",
+          "start_ms": 20230,
+          "end_ms": 20570,
+          "confidence": 1.0
+        },
+        {
+          "word": "khứ",
+          "start_ms": 20570,
+          "end_ms": 21030,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 5,
+      "start_ms": 21030,
+      "end_ms": 24610,
+      "text": "Sao vẫn chấp nhận nói lời yêu em",
+      "raw_asr_text": "Sao vẫn chấp nhận nói lời yêu em",
+      "words": [
+        {
+          "word": "Sao",
+          "start_ms": 21030,
+          "end_ms": 21630,
+          "confidence": 1.0
+        },
+        {
+          "word": "vẫn",
+          "start_ms": 21630,
+          "end_ms": 21870,
+          "confidence": 1.0
+        },
+        {
+          "word": "chấp",
+          "start_ms": 21870,
+          "end_ms": 22330,
+          "confidence": 1.0
+        },
+        {
+          "word": "nhận",
+          "start_ms": 22330,
+          "end_ms": 22730,
+          "confidence": 1.0
+        },
+        {
+          "word": "nói",
+          "start_ms": 22730,
+          "end_ms": 23370,
+          "confidence": 1.0
+        },
+        {
+          "word": "lời",
+          "start_ms": 23370,
+          "end_ms": 23750,
+          "confidence": 1.0
+        },
+        {
+          "word": "yêu",
+          "start_ms": 23750,
+          "end_ms": 24230,
+          "confidence": 1.0
+        },
+        {
+          "word": "em",
+          "start_ms": 24230,
+          "end_ms": 24610,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 6,
+      "start_ms": 24610,
+      "end_ms": 26450,
+      "text": "Như vậy em chẳng qua",
+      "raw_asr_text": "Như vậy em chẳng qua",
+      "words": [
+        {
+          "word": "Như",
+          "start_ms": 24610,
+          "end_ms": 25030,
+          "confidence": 1.0
+        },
+        {
+          "word": "vậy",
+          "start_ms": 25030,
+          "end_ms": 25350,
+          "confidence": 1.0
+        },
+        {
+          "word": "em",
+          "start_ms": 25350,
+          "end_ms": 25810,
+          "confidence": 1.0
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 25810,
+          "end_ms": 26130,
+          "confidence": 1.0
+        },
+        {
+          "word": "qua",
+          "start_ms": 26130,
+          "end_ms": 26450,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 7,
+      "start_ms": 26450,
+      "end_ms": 28170,
+      "text": "Chỉ là người thay thế",
+      "raw_asr_text": "Chỉ là người thay thế",
+      "words": [
+        {
+          "word": "Chỉ",
+          "start_ms": 26450,
+          "end_ms": 26870,
+          "confidence": 1.0
+        },
+        {
+          "word": "là",
+          "start_ms": 26870,
+          "end_ms": 27090,
+          "confidence": 1.0
+        },
+        {
+          "word": "người",
+          "start_ms": 27090,
+          "end_ms": 27210,
+          "confidence": 1.0
+        },
+        {
+          "word": "thay",
+          "start_ms": 27210,
+          "end_ms": 27630,
+          "confidence": 1.0
+        },
+        {
+          "word": "thế",
+          "start_ms": 27630,
+          "end_ms": 28170,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 8,
+      "start_ms": 28170,
+      "end_ms": 29910,
+      "text": "Như vậy em chẳng qua",
+      "raw_asr_text": "Như vậy em chẳng qua",
+      "words": [
+        {
+          "word": "Như",
+          "start_ms": 28170,
+          "end_ms": 28770,
+          "confidence": 1.0
+        },
+        {
+          "word": "vậy",
+          "start_ms": 28770,
+          "end_ms": 28950,
+          "confidence": 1.0
+        },
+        {
+          "word": "em",
+          "start_ms": 28950,
+          "end_ms": 29350,
+          "confidence": 1.0
+        },
+        {
+          "word": "chẳng",
+          "start_ms": 29350,
+          "end_ms": 29590,
+          "confidence": 1.0
+        },
+        {
+          "word": "qua",
+          "start_ms": 29590,
+          "end_ms": 29910,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 9,
+      "start_ms": 29910,
+      "end_ms": 31450,
+      "text": "Chỉ là người thay thế thôi",
+      "raw_asr_text": "Chỉ là người thay thế thôi",
+      "words": [
+        {
+          "word": "Chỉ",
+          "start_ms": 29910,
+          "end_ms": 30160,
+          "confidence": 1.0
+        },
+        {
+          "word": "là",
+          "start_ms": 30160,
+          "end_ms": 30340,
+          "confidence": 1.0
+        },
+        {
+          "word": "người",
+          "start_ms": 30340,
+          "end_ms": 30620,
+          "confidence": 1.0
+        },
+        {
+          "word": "thay",
+          "start_ms": 30620,
+          "end_ms": 30920,
+          "confidence": 1.0
+        },
+        {
+          "word": "thế",
+          "start_ms": 30920,
+          "end_ms": 31180,
+          "confidence": 1.0
+        },
+        {
+          "word": "thôi",
+          "start_ms": 31180,
+          "end_ms": 31450,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 10,
+      "start_ms": 31450,
+      "end_ms": 33860,
+      "text": "Giờ đây anh đang tay nắm tay ai",
+      "raw_asr_text": "Giờ đây anh đang tay nắm tay ai",
+      "words": [
+        {
+          "word": "Giờ",
+          "start_ms": 31450,
+          "end_ms": 31750,
+          "confidence": 1.0
+        },
+        {
+          "word": "đây",
+          "start_ms": 31750,
+          "end_ms": 32050,
+          "confidence": 1.0
+        },
+        {
+          "word": "anh",
+          "start_ms": 32050,
+          "end_ms": 32320,
+          "confidence": 1.0
+        },
+        {
+          "word": "đang",
+          "start_ms": 32320,
+          "end_ms": 32600,
+          "confidence": 1.0
+        },
+        {
+          "word": "tay",
+          "start_ms": 32600,
+          "end_ms": 32890,
+          "confidence": 1.0
+        },
+        {
+          "word": "nắm",
+          "start_ms": 32890,
+          "end_ms": 33180,
+          "confidence": 1.0
+        },
+        {
+          "word": "tay",
+          "start_ms": 33180,
+          "end_ms": 33560,
+          "confidence": 1.0
+        },
+        {
+          "word": "ai",
+          "start_ms": 33560,
+          "end_ms": 33860,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    },
+    {
+      "index": 11,
+      "start_ms": 33860,
+      "end_ms": 36140,
+      "text": "Vui cười sáng nay trên con đường",
+      "raw_asr_text": "Vui cười sáng nay trên con đường",
+      "words": [
+        {
+          "word": "Vui",
+          "start_ms": 33860,
+          "end_ms": 34220,
+          "confidence": 1.0
+        },
+        {
+          "word": "cười",
+          "start_ms": 34220,
+          "end_ms": 34420,
+          "confidence": 1.0
+        },
+        {
+          "word": "sáng",
+          "start_ms": 34420,
+          "end_ms": 34940,
+          "confidence": 1.0
+        },
+        {
+          "word": "nay",
+          "start_ms": 34940,
+          "end_ms": 35340,
+          "confidence": 1.0
+        },
+        {
+          "word": "trên",
+          "start_ms": 35340,
+          "end_ms": 35660,
+          "confidence": 1.0
+        },
+        {
+          "word": "con",
+          "start_ms": 35660,
+          "end_ms": 35860,
+          "confidence": 1.0
+        },
+        {
+          "word": "đường",
+          "start_ms": 35860,
+          "end_ms": 36140,
+          "confidence": 1.0
+        }
+      ],
+      "source": "reference_verified",
+      "match_score": 100.0,
+      "matched_track": "Anh Chỉ Là Người Thay Thế - Huy Remix",
+      "is_english": false
+    }
+  ]
+}

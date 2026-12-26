@@ -13,6 +13,7 @@ import {
 } from './GimbalCameraSolver';
 import { JizuraEngineCanvas } from './JizuraEngineCanvas';
 import { JizuraLyricStage } from './JizuraLyricStage';
+import { NeonWaterRemixStage } from './NeonWaterRemixStage';
 import { getVisibleSlice, InterludeProgressRow, renderCleanTokens, WavyErrorSquiggle } from './SmoothCodeTokens';
 
 // Tokyo Night / One Dark hybrid palette matching reference TikTok @congabuon aesthetic
@@ -95,6 +96,18 @@ export const MacroCodeLyrics: React.FC<CompositionProps> = (props) => {
           />
         </div>
       </AbsoluteFill>
+    );
+  }
+  const presetChoice = props.presetOverride || props.project?.meta?.preset || 'macro-3d-vscode';
+  if (presetChoice === 'neon-water-remix') {
+    return (
+      <NeonWaterRemixStage
+        project={props.project}
+        audioUrl={props.audioUrl}
+        includeAudio={props.includeAudio}
+        startOffsetMs={props.startOffsetMs}
+        backdropUrl={props.backdropUrl || props.project?.meta?.backdropUrl || null}
+      />
     );
   }
   return <MacroCodeLyricsInner {...props} />;

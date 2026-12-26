@@ -793,6 +793,7 @@ export const App: React.FC = () => {
                   <option value="macos-split-console">macOS Split Console</option>
                   <option value="hologram-hud">Sci-Fi Hologram HUD</option>
                   <option value="jizura-kinetic-hybrid">JIZURA Kinetic Hybrid</option>
+                  <option value="neon-water-remix">Neon Water Remix (Mặt Nước)</option>
                 </select>
                 <button
                   className="btn sm"

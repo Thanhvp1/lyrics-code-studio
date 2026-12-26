@@ -131,6 +131,7 @@
     ['macos-split-console', 'macOS Split Console'],
     ['hologram-hud', 'Hologram HUD'],
     ['jizura-kinetic-hybrid', 'JIZURA Kinetic Hybrid'],
+    ['neon-water-remix', 'Neon Water Remix (Mặt Nước TikTok)'],
   ];
   const CAMERAS = [
     ['congabuon-gimbal', 'Gimbal @congabuon'],
@@ -936,6 +937,9 @@
       ST.activeVersion = data.activeVersion || null;
       ST.activeExportFilename = data.activeExportFilename || null;
       renderVersionsPanel();
+      if (data.project && data.project.meta && data.backdropUrl) {
+        data.project.meta.backdropUrl = data.backdropUrl;
+      }
       bumpCodeProject(data.project || null);
       ST.hasSourceVideo = Boolean(data.hasSourceVideo && data.sourceVideoUrl);
       if (data.project && data.project.meta) {

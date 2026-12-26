@@ -14,7 +14,8 @@ export type PresetId =
   | 'cyberpunk-terminal'
   | 'macos-split-console'
   | 'hologram-hud'
-  | 'jizura-kinetic-hybrid';
+  | 'jizura-kinetic-hybrid'
+  | 'neon-water-remix';
 
 export type FxMood =
   | 'auto-dynamic'
@@ -198,6 +199,23 @@ export interface CodeLine {
   fxLock?: boolean;
 }
 
+export interface CommentHookCard {
+  author: string;
+  badge?: string;
+  text: string;
+  timeAgo?: string;
+  startMs: number;
+  endMs: number;
+  compact?: boolean;
+}
+
+export interface LyricCoupletSpec {
+  line1: string;
+  line2: string;
+  startMs: number;
+  endMs: number;
+}
+
 export interface ProjectMeta {
   title: string;
   artist: string;
@@ -221,6 +239,13 @@ export interface ProjectMeta {
   fxConfig?: FxConfig;
   hasSourceVideo?: boolean;
   sourceVideoFile?: string | null;
+  commentHooks?: CommentHookCard[];
+  lyricCouplets?: LyricCoupletSpec[];
+  titleLines?: string[];
+  creatorBadge?: string;
+  verifiedBadge?: boolean;
+  backdropFile?: string | null;
+  backdropUrl?: string | null;
 }
 
 export interface BeatData {
@@ -265,6 +290,7 @@ export interface CompositionProps {
   jizuraProject?: Record<string, unknown> | null;
   overlayAlphaPack?: boolean;
   stageWidthOverride?: number;
+  backdropUrl?: string | null;
 }
 
 export interface VerificationReport {

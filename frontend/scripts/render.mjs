@@ -89,6 +89,18 @@ export async function ensureBundle(forceRebuild = false) {
       if (fs.existsSync(pubEng) && (!fs.existsSync(bdlEng) || fs.statSync(pubEng).mtimeMs > fs.statSync(bdlEng).mtimeMs)) {
         fs.copyFileSync(pubEng, bdlEng);
       }
+      const pubFonts = path.join(FRONTEND_DIR, 'public', 'fonts');
+      const bdlFonts = path.join(BUNDLE_CACHE, 'fonts');
+      if (fs.existsSync(pubFonts)) {
+        fs.mkdirSync(bdlFonts, { recursive: true });
+        for (const fn of fs.readdirSync(pubFonts)) {
+          const srcF = path.join(pubFonts, fn);
+          const dstF = path.join(bdlFonts, fn);
+          if (!fs.existsSync(dstF) || fs.statSync(srcF).mtimeMs > fs.statSync(dstF).mtimeMs) {
+            fs.copyFileSync(srcF, dstF);
+          }
+        }
+      }
       return BUNDLE_CACHE;
     }
   }
@@ -104,6 +116,14 @@ export async function ensureBundle(forceRebuild = false) {
   const pubEng = path.join(FRONTEND_DIR, 'public', 'jizura_engine.js');
   if (fs.existsSync(pubEng)) {
     fs.copyFileSync(pubEng, path.join(BUNDLE_CACHE, 'jizura_engine.js'));
+  }
+  const pubFonts = path.join(FRONTEND_DIR, 'public', 'fonts');
+  const bdlFonts = path.join(BUNDLE_CACHE, 'fonts');
+  if (fs.existsSync(pubFonts)) {
+    fs.mkdirSync(bdlFonts, { recursive: true });
+    for (const fn of fs.readdirSync(pubFonts)) {
+      fs.copyFileSync(path.join(pubFonts, fn), path.join(bdlFonts, fn));
+    }
   }
   fs.writeFileSync(stampFile, String(maxMtime));
   return serveUrl;
@@ -657,7 +677,23 @@ async function main() {
     }
   }
 
-  const codeOverlayPackMode = (useBgVideo || overlayPackOnly) && visualMode !== 'jizura';
+  let backdropUrl = null;
+  const backdropRel = String(project.meta?.backdropFile || '').trim();
+  const backdropCands = [
+    ...(backdropRel ? [path.join(projectDir, backdropRel)] : []),
+    path.join(projectDir, 'backdrop_art.jpg'),
+    path.join(projectDir, 'backdrop_art.png'),
+  ];
+  for (const bc of backdropCands) {
+    if (fs.existsSync(bc)) {
+      const mime = bc.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+      backdropUrl = `data:${mime};base64,${fs.readFileSync(bc).toString('base64')}`;
+      break;
+    }
+  }
+
+  const effectivePreset = String(args.preset || project.meta?.preset || 'macro-3d-vscode');
+  const codeOverlayPackMode = (useBgVideo || overlayPackOnly) && visualMode !== 'jizura' && effectivePreset !== 'neon-water-remix';
   const startOffsetMs = Math.round(startSec * 1000);
   const inputProps = {
     project,
@@ -671,6 +707,7 @@ async function main() {
     jizuraProject,
     transparentBg: codeOverlayPackMode,
     overlayAlphaPack: codeOverlayPackMode,
+    backdropUrl,
   };
 
   const tBundle0 = performance.now();
@@ -816,7 +853,7 @@ async function main() {
       const renderW = codeOverlayPackMode ? targetWidth * 2 : targetWidth;
       const renderCrf = codeOverlayPackMode ? Math.min(crf, 18) : crf;
       const renderPreset = codeOverlayPackMode ? 'fast' : 'balanced';
-      const useCompositeTransforms = (visualMode === 'hybrid' || codeOverlayPackMode) ? false : compositeTransforms;
+      const useCompositeTransforms = (visualMode === 'hybrid' || codeOverlayPackMode || effectivePreset === 'neon-water-remix') ? false : compositeTransforms;
       console.log(
         `[SEEK2MP4] Rendering ${visualMode.toUpperCase()}${codeOverlayPackMode ? ' RGBA-DUALBG-OVERLAY' : ''} ${totalFrames} frames (${exactDurationSec.toFixed(2)}s @ ${targetFps}fps, ${renderW}x${targetHeight}, preset=${project.meta.preset}, workers=${workers}, subframes=${subframes}, compositeTransforms=${useCompositeTransforms}, crf=${renderCrf}, shm=${Boolean(shmScratchDir)})...`,
       );
